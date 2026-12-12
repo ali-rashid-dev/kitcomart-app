@@ -4,6 +4,8 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@better-auth/expo": "^1.7.30",
+    "@expo-google-fonts/fraunces": "^0.4.3",
+    "@expo-google-fonts/manrope": "^0.4.3",
     "@expo/ui": "~58.1.1",
     "@hookform/resolvers": "^7.0.13",
     "@react-native-google-signin/google-signin": "^17.0.0",

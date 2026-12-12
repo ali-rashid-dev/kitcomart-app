@@ -29,13 +29,25 @@ export function revokeAllSessions() {
   return authClient.revokeSessions();
 }
 
-export function requestPasswordReset(email: string) {
-  return authClient.requestPasswordReset({
+export async function requestPasswordReset(email: string) {
+  const { data, error } = await authClient.requestPasswordReset({
     email,
-    redirectTo: new URL('/reset-password', process.env.EXPO_PUBLIC_API_URL!).toString(),
+    redirectTo: 'kitcomart://reset-password',
   });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
 }
 
-export function resetPassword(input: { token: string; newPassword: string }) {
-  return authClient.resetPassword(input);
+export async function resetPassword(input: { token: string; newPassword: string }) {
+  const { data, error } = await authClient.resetPassword(input);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
 }

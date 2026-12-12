@@ -9,47 +9,48 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#2B2420',
+    background: '#FAF6F0',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#F0E9DE',
+    textSecondary: '#7A6F63',
+    primary: '#D96C3F',
+    primaryForeground: '#211811',
+    secondary: '#2D4A3E',
+    secondaryForeground: '#FFFFFF',
+    accent: '#F5E9DE',
+    success: '#7A8B5C',
+    successText: '#52633D',
+    destructive: '#C9483A',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F7F2EA',
+    background: '#1D1915',
+    backgroundElement: '#28221D',
+    backgroundSelected: '#40372E',
+    textSecondary: '#B9AA98',
+    primary: '#E17C4E',
+    primaryForeground: '#211811',
+    secondary: '#355747',
+    secondaryForeground: '#F7F2EA',
+    accent: '#3A2B20',
+    success: '#8BA27F',
+    successText: '#B5C69A',
+    destructive: '#E26B57',
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColor = keyof typeof Colors.light;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export const Fonts = {
+  sans: 'Manrope',
+  sansMedium: 'ManropeMedium',
+  sansSemiBold: 'ManropeSemiBold',
+  sansBold: 'ManropeBold',
+  display: 'Fraunces',
+  displaySemiBold: 'FrauncesSemiBold',
+  mono: 'monospace',
+} as const;
 
 export const Spacing = {
   half: 2,

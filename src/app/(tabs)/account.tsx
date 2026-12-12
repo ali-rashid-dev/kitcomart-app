@@ -8,8 +8,10 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { logoutUser } from '@/features/auth/logout';
 import { useAuth } from '@/features/auth/use-auth';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function AccountScreen() {
+  const theme = useTheme();
   const { user, loading, status, error } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -33,7 +35,7 @@ export default function AccountScreen() {
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.content}>
-          <ThemedText style={styles.brand}>Kitcomart</ThemedText>
+          <ThemedText style={[styles.brand, { color: theme.primary }]}>Kitcomart</ThemedText>
           <ThemedText type="subtitle" style={styles.title}>
             Your account
           </ThemedText>
@@ -64,9 +66,10 @@ export default function AccountScreen() {
                 onPress={() => void handleSignOut()}
                 style={({ pressed }) => [
                   styles.signOutButton,
+                  { backgroundColor: theme.primary },
                   (pressed || isSigningOut) && styles.pressed,
                 ]}>
-                <ThemedText style={styles.signOutButtonText}>
+                <ThemedText style={[styles.signOutButtonText, { color: theme.primaryForeground }]}>
                   {isSigningOut ? 'Signing out...' : 'Sign out'}
                 </ThemedText>
               </Pressable>
@@ -94,7 +97,6 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
   brand: {
-    color: '#208AEF',
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.6,
@@ -120,10 +122,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: '#208AEF',
   },
   signOutButtonText: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
   },

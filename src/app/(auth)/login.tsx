@@ -101,7 +101,7 @@ export default function LoginScreen() {
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled">
             <View style={styles.header}>
-              <ThemedText style={styles.brand}>Kitcomart</ThemedText>
+              <ThemedText style={[styles.brand, { color: theme.primary }]}>Kitcomart</ThemedText>
               <ThemedText type="subtitle" style={styles.title}>
                 Welcome back
               </ThemedText>
@@ -183,6 +183,11 @@ export default function LoginScreen() {
                 {errors.password?.message && (
                   <ThemedText style={styles.errorText}>{errors.password.message}</ThemedText>
                 )}
+                <Link href="./forgot-password" asChild>
+                  <Pressable accessibilityRole="link" style={styles.forgotPasswordLink}>
+                    <ThemedText type="linkPrimary">Forgot password?</ThemedText>
+                  </Pressable>
+                </Link>
               </View>
 
               {apiError && (
@@ -198,9 +203,10 @@ export default function LoginScreen() {
                 onPress={() => void handleSubmit(onSubmit)()}
                 style={({ pressed }) => [
                   styles.submitButton,
+                  { backgroundColor: theme.primary },
                   (pressed || isSubmitting) && styles.pressed,
                 ]}>
-                <ThemedText style={styles.submitButtonText}>
+                <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>
                   {isSubmitting ? 'Signing in...' : 'Login'}
                 </ThemedText>
               </Pressable>
@@ -271,7 +277,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.five,
   },
   brand: {
-    color: '#208AEF',
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.6,
@@ -305,11 +310,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: '#208AEF',
     marginTop: Spacing.one,
   },
   submitButtonText: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
   },
@@ -346,6 +349,9 @@ const styles = StyleSheet.create({
   },
   footerLink: {
     fontWeight: '700',
+  },
+  forgotPasswordLink: {
+    alignSelf: 'flex-end',
   },
   homeLink: {
     alignSelf: 'center',

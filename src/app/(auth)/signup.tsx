@@ -101,7 +101,7 @@ export default function SignupScreen() {
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled">
             <View style={styles.header}>
-              <ThemedText style={styles.brand}>Kitcomart</ThemedText>
+              <ThemedText style={[styles.brand, { color: theme.primary }]}>Kitcomart</ThemedText>
               <ThemedText type="subtitle" style={styles.title}>
                 {created ? "You're all set" : 'Create your account'}
               </ThemedText>
@@ -116,8 +116,8 @@ export default function SignupScreen() {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.replace('/')}
-                style={({ pressed }) => [styles.submitButton, pressed && styles.pressed]}>
-                <ThemedText style={styles.submitButtonText}>Continue</ThemedText>
+                style={({ pressed }) => [styles.submitButton, { backgroundColor: theme.primary }, pressed && styles.pressed]}>
+                <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>Continue</ThemedText>
               </Pressable>
             ) : (
               <View style={styles.form}>
@@ -182,9 +182,10 @@ export default function SignupScreen() {
                   onPress={() => void handleSubmit(onSubmit)()}
                   style={({ pressed }) => [
                     styles.submitButton,
+                    { backgroundColor: theme.primary },
                     (pressed || isSubmitting) && styles.pressed,
                   ]}>
-                  <ThemedText style={styles.submitButtonText}>
+                    <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>
                     {isSubmitting ? 'Creating account...' : 'Create account'}
                   </ThemedText>
                 </Pressable>
@@ -230,7 +231,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.five,
   },
   brand: {
-    color: '#208AEF',
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.6,
@@ -264,11 +264,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: '#208AEF',
     marginTop: Spacing.one,
   },
   submitButtonText: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
   },

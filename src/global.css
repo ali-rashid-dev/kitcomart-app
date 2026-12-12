@@ -1,9 +1,23 @@
 :root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
+  --font-display: Fraunces, Georgia, serif;
+  --font-sans: Manrope, ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --background: #FAF6F0;
+  --foreground: #2B2420;
+  --primary: #D96C3F;
+  --secondary: #2D4A3E;
+  --muted: #F2ECE3;
+  --muted-foreground: #7A6F63;
+  --border: #F0E9DE;
+}
+
+.dark {
+  --background: #1D1915;
+  --foreground: #F7F2EA;
+  --primary: #E17C4E;
+  --secondary: #355747;
+  --muted: #302921;
+  --muted-foreground: #B9AA98;
+  --border: #40372E;
 }

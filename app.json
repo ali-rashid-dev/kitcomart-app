@@ -30,9 +30,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#2D4A3E",
+          "image": "./assets/images/kitcomart-logo.png",
+          "imageWidth": 210
         }
       ],
       "expo-secure-store",

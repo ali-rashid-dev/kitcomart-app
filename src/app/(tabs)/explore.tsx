@@ -8,7 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { StoreProductCard } from '@/components/store-product-card';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { getCategories, getProducts, type CatalogCategory, type CatalogProduct } from '@/services/catalog';
+import { getAllProducts, getCategories, type CatalogCategory, type CatalogProduct } from '@/services/catalog';
 
 export default function ExploreScreen() {
   const theme = useTheme();
@@ -20,14 +20,16 @@ export default function ExploreScreen() {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
-    Promise.all([getCategories(), getProducts(50)])
-      .then(([categoryResult, productResult]) => {
+    Promise.all([getCategories(), getAllProducts()])
+      .then(([categoryResult, allProducts]) => {
         if (!active) return;
         setCategories(categoryResult.data);
-        setProducts(productResult.data);
+        setProducts(allProducts);
+        setError(undefined);
       })
       .catch((cause) => {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load products.');
@@ -39,7 +41,13 @@ export default function ExploreScreen() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadAttempt]);
+
+  function retryCatalogLoad() {
+    setError(undefined);
+    setLoading(true);
+    setLoadAttempt((attempt) => attempt + 1);
+  }
 
   const visibleProducts = products.filter((product) => {
     const matchesCategory = !selectedCategory || product.category?.id === selectedCategory;
@@ -96,6 +104,14 @@ export default function ExploreScreen() {
             <ThemedView type="backgroundElement" style={styles.emptyState}>
               <ThemedText style={styles.emptyTitle}>Products are unavailable</ThemedText>
               <ThemedText themeColor="textSecondary">{error}</ThemedText>
+              <Pressable
+                accessibilityRole="button"
+                onPress={retryCatalogLoad}
+                style={[styles.retryButton, { backgroundColor: theme.primary }]}>
+                <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>
+                  Try again
+                </ThemedText>
+              </Pressable>
             </ThemedView>
           ) : visibleProducts.length ? (
             <View style={styles.productGrid}>
@@ -175,5 +191,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: 'Fraunces',
     fontSize: 18,
+  },
+  retryButton: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+    borderRadius: 10,
+    paddingHorizontal: Spacing.three,
   },
 });

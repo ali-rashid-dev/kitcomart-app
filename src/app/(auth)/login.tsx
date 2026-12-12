@@ -55,9 +55,11 @@ export default function LoginScreen() {
         router.replace('/(tabs)/account');
       }
     } catch (error) {
-      setApiError(
-        error instanceof Error ? error.message : 'Unable to sign in. Please try again.',
-      );
+      if (screenVisit.current === activeVisit) {
+        setApiError(
+          error instanceof Error ? error.message : 'Unable to sign in. Please try again.',
+        );
+      }
     }
   }
 

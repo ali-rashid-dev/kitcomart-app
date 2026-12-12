@@ -34,6 +34,19 @@ export type CatalogProduct = {
   }[];
 };
 
+export type CatalogProductPage = ApiSuccess<CatalogProduct[]> & {
+  meta: {
+    pagination: {
+      page: number;
+      limit: number;
+      totalItems: number;
+      totalPages: number;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+    };
+  };
+};
+
 export type CatalogHome = {
   promotionalBanners: {
     id: string;
@@ -54,6 +67,26 @@ export function getCategories(): Promise<ApiSuccess<CatalogCategory[]>> {
   return apiRequest<CatalogCategory[]>('/categories', {}, { includeAuthCookie: false });
 }
 
-export function getProducts(limit = 40): Promise<ApiSuccess<CatalogProduct[]>> {
-  return apiRequest<CatalogProduct[]>(`/products?limit=${limit}`, {}, { includeAuthCookie: false });
+export async function getProducts(limit = 100, page = 1): Promise<CatalogProductPage> {
+  const result = await apiRequest<CatalogProduct[]>(
+    `/products?limit=${limit}&page=${page}`,
+    {},
+    { includeAuthCookie: false },
+  );
+  return result as CatalogProductPage;
+}
+
+export async function getAllProducts(): Promise<CatalogProduct[]> {
+  const products: CatalogProduct[] = [];
+  let page = 1;
+  let hasNextPage = true;
+
+  while (hasNextPage) {
+    const result = await getProducts(100, page);
+    products.push(...result.data);
+    hasNextPage = result.meta.pagination.hasNextPage;
+    page += 1;
+  }
+
+  return products;
 }

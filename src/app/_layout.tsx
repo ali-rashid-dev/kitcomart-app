@@ -1,4 +1,4 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { useFonts, Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
 import {
   useFonts as useManropeFonts,
@@ -30,6 +30,7 @@ export default function RootLayout() {
     ManropeBold: Manrope_700Bold,
   });
   const { status } = useAuth();
+  const rootNavigationState = useRootNavigationState();
   const segments = useSegments();
   const router = useRouter();
   const isProtectedRoute = segments.some((segment) =>
@@ -37,10 +38,10 @@ export default function RootLayout() {
   );
 
   useEffect(() => {
-    if (status === 'unauthenticated' && isProtectedRoute) {
+    if (rootNavigationState?.key && status === 'unauthenticated' && isProtectedRoute) {
       router.replace('/(auth)/login');
     }
-  }, [isProtectedRoute, router, status]);
+  }, [isProtectedRoute, rootNavigationState?.key, router, status]);
 
   if ((!frauncesLoaded && !frauncesError) || (!manropeLoaded && !manropeError)) {
     return null;

@@ -49,7 +49,7 @@ export const Fonts = {
   sansBold: 'ManropeBold',
   display: 'Fraunces',
   displaySemiBold: 'FrauncesSemiBold',
-  mono: 'monospace',
+  mono: Platform.select({ ios: 'ui-monospace', default: 'monospace' }) ?? 'monospace',
 } as const;
 
 export const Spacing = {

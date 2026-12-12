@@ -10,7 +10,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  const { isAuthenticated, loading } = useAuth();
+  const { status } = useAuth();
   const segments = useSegments();
   const router = useRouter();
   const isProtectedRoute = segments.some((segment) =>
@@ -18,10 +18,10 @@ export default function RootLayout() {
   );
 
   useEffect(() => {
-    if (!loading && !isAuthenticated && isProtectedRoute) {
+    if (status === 'unauthenticated' && isProtectedRoute) {
       router.replace('/(auth)/login');
     }
-  }, [isAuthenticated, isProtectedRoute, loading, router]);
+  }, [isProtectedRoute, router, status]);
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>

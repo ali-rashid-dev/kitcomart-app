@@ -10,7 +10,7 @@ import { logoutUser } from '@/features/auth/logout';
 import { useAuth } from '@/features/auth/use-auth';
 
 export default function AccountScreen() {
-  const { user, loading } = useAuth();
+  const { user, loading, status, error } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
 
@@ -39,7 +39,11 @@ export default function AccountScreen() {
           </ThemedText>
 
           {loading ? (
-            <ThemedText themeColor="textSecondary">Loading account...</ThemedText>
+            <ThemedText themeColor="textSecondary">
+              {status === 'unknown'
+                ? error?.message ?? 'Unable to verify your session. Check your connection and try again.'
+                : 'Loading account...'}
+            </ThemedText>
           ) : user ? (
             <>
               <View style={styles.userCard}>

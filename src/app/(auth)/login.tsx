@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, router } from 'expo-router';
-import { useState } from 'react';
+import { Link, router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   KeyboardAvoidingView,
@@ -16,12 +16,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { googleLogin } from '@/features/auth/google-login';
 import { useTheme } from '@/hooks/use-theme';
 import { loginSchema, loginUser, type LoginFormValues } from '@/features/auth/login';
+import { authClient } from '@/lib/auth-client';
 
 export default function LoginScreen() {
   const theme = useTheme();
+  const screenVisit = useRef(0);
   const [apiError, setApiError] = useState<string>();
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const {
     control,
     handleSubmit,
@@ -31,15 +35,59 @@ export default function LoginScreen() {
     defaultValues: { email: '', password: '' },
   });
 
+  useFocusEffect(
+    useCallback(() => {
+      const activeVisit = ++screenVisit.current;
+      return () => {
+        if (screenVisit.current === activeVisit) {
+          screenVisit.current += 1;
+        }
+      };
+    }, []),
+  );
+
   async function onSubmit({ email, password }: LoginFormValues) {
+    const activeVisit = screenVisit.current;
     setApiError(undefined);
     try {
       await loginUser(email, password);
-      router.replace('/(tabs)/account');
+      if (screenVisit.current === activeVisit) {
+        router.replace('/(tabs)/account');
+      }
     } catch (error) {
       setApiError(
         error instanceof Error ? error.message : 'Unable to sign in. Please try again.',
       );
+    }
+  }
+
+  async function onGoogleLogin() {
+    const activeVisit = screenVisit.current;
+    setApiError(undefined);
+    setIsGoogleSubmitting(true);
+    try {
+      const signedIn = await googleLogin();
+      if (!signedIn) {
+        return;
+      }
+
+      const { data: session, error } = await authClient.getSession();
+      if (error) {
+        throw new Error(error.message);
+      }
+      if (session?.user && screenVisit.current === activeVisit) {
+        router.replace('/(tabs)/account');
+      } else if (screenVisit.current === activeVisit) {
+        setApiError('Google sign-in did not complete. Please try again.');
+      }
+    } catch (error) {
+      if (screenVisit.current === activeVisit) {
+        setApiError(
+          error instanceof Error ? error.message : 'Google sign-in failed. Please try again.',
+        );
+      }
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   }
 
@@ -156,6 +204,29 @@ export default function LoginScreen() {
                   {isSubmitting ? 'Signing in...' : 'Login'}
                 </ThemedText>
               </Pressable>
+
+              <View style={styles.separator}>
+                <View style={[styles.separatorLine, { backgroundColor: theme.backgroundSelected }]} />
+                <ThemedText type="small" themeColor="textSecondary">
+                  or
+                </ThemedText>
+                <View style={[styles.separatorLine, { backgroundColor: theme.backgroundSelected }]} />
+              </View>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: isGoogleSubmitting }}
+                disabled={isGoogleSubmitting}
+                onPress={() => void onGoogleLogin()}
+                style={({ pressed }) => [
+                  styles.googleButton,
+                  { borderColor: theme.backgroundSelected },
+                  (pressed || isGoogleSubmitting) && styles.pressed,
+                ]}>
+                <ThemedText style={styles.googleButtonText}>
+                  {isGoogleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}
+                </ThemedText>
+              </Pressable>
             </View>
 
             <View style={styles.footer}>
@@ -239,6 +310,27 @@ const styles = StyleSheet.create({
   },
   submitButtonText: {
     color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  separator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  separatorLine: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
+  },
+  googleButton: {
+    minHeight: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    borderWidth: 1,
+    backgroundColor: 'transparent',
+  },
+  googleButtonText: {
     fontSize: 16,
     fontWeight: '700',
   },

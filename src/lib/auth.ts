@@ -1,4 +1,5 @@
 import { authClient } from './auth-client';
+import { googleLogin } from '@/features/auth/google-login';
 
 export function signUpWithEmail(input: { name: string; email: string; password: string }) {
   return authClient.signUp.email(input);
@@ -9,7 +10,7 @@ export function signInWithEmail(input: { email: string; password: string }) {
 }
 
 export function signInWithGoogle() {
-  return authClient.signIn.social({ provider: 'google', callbackURL: '/' });
+  return googleLogin();
 }
 
 export function getSession() {

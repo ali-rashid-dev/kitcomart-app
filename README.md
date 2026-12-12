@@ -29,15 +29,27 @@ You can start developing by editing the files inside the **src/app** directory. 
 
 The Better Auth client and native operations are in `src/lib/auth.ts`. Set
 `EXPO_PUBLIC_API_URL` to the reachable origin of the Better Auth server before
-starting the app. For an Android emulator, use `http://10.0.2.2:3000`; for an
-iOS simulator, `http://localhost:3000` works. A physical device needs the
-development server's LAN address, and production must use HTTPS. The default
-is `http://localhost:3000`.
+starting the app; there is no default. Use `https://www.kitcomart.com` for
+production. Local development requires a reachable development-server address:
+Android emulators can use `http://10.0.2.2:3000`, iOS simulators can use
+`http://localhost:3000`, and physical devices need the development server's LAN
+address.
 
-The server uses the Expo plugin and trusts the `kitcomartapp://` app scheme.
-Google login also requires the backend's `GOOGLE_CLIENT_ID` and
-`GOOGLE_CLIENT_SECRET`. Native Google sign-in returns to the app without
-automatically navigating, so the calling screen should navigate after success.
+The server uses the Expo plugin and permits the `kitcomart://` app origin for
+native requests. OAuth callback endpoints do not trust custom app schemes, so
+the Expo plugin cannot forward a session cookie through a deep-link URL. Native
+Google sign-in uses Google's native SDK and exchanges its ID token directly
+with Better Auth; it does not use a redirect callback.
+
+Configure `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` to the same OAuth client ID as the
+backend's `GOOGLE_CLIENT_ID`. For iOS, also set
+`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` to the iOS OAuth client ID. These are public
+client IDs, not secrets. The iOS ID is used to configure the native URL scheme;
+rebuild the native app after adding or changing it. The backend still requires
+`GOOGLE_CLIENT_SECRET`, which must remain server-side. Android Google OAuth
+must be configured for the app's package name and signing certificate in
+Google Cloud Console. Native sign-in requires a development or production
+build; it is not supported in Expo Go.
 Password-reset emails open the existing `/reset-password` web flow; the client
 also exports `resetPassword` for a native screen that receives a reset token.
 

@@ -34,17 +34,17 @@ export type CatalogProduct = {
   }[];
 };
 
+export type CatalogProductPagination = {
+  page: number;
+  limit: number;
+  totalItems: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+};
+
 export type CatalogProductPage = ApiSuccess<CatalogProduct[]> & {
-  meta: {
-    pagination: {
-      page: number;
-      limit: number;
-      totalItems: number;
-      totalPages: number;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-    };
-  };
+  meta?: Record<string, unknown> & { pagination?: CatalogProductPagination };
 };
 
 export type CatalogHome = {
@@ -67,13 +67,58 @@ export function getCategories(): Promise<ApiSuccess<CatalogCategory[]>> {
   return apiRequest<CatalogCategory[]>('/categories', {}, { includeAuthCookie: false });
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value);
+}
+
+function parsePaginationMeta(
+  meta: unknown,
+  expectedPage: number,
+  expectedLimit: number,
+): CatalogProductPagination | undefined {
+  if (!isRecord(meta) || !isRecord(meta.pagination)) return undefined;
+
+  const pagination = meta.pagination;
+  if (
+    pagination.page !== expectedPage ||
+    pagination.limit !== expectedLimit ||
+    !isInteger(pagination.page) ||
+    !isInteger(pagination.limit) ||
+    !isInteger(pagination.totalItems) ||
+    !isInteger(pagination.totalPages) ||
+    typeof pagination.hasNextPage !== 'boolean' ||
+    typeof pagination.hasPreviousPage !== 'boolean'
+  ) {
+    return undefined;
+  }
+
+  return {
+    page: pagination.page,
+    limit: pagination.limit,
+    totalItems: pagination.totalItems,
+    totalPages: pagination.totalPages,
+    hasNextPage: pagination.hasNextPage,
+    hasPreviousPage: pagination.hasPreviousPage,
+  };
+}
+
 export async function getProducts(limit = 100, page = 1): Promise<CatalogProductPage> {
   const result = await apiRequest<CatalogProduct[]>(
     `/products?limit=${limit}&page=${page}`,
     {},
     { includeAuthCookie: false },
   );
-  return result as CatalogProductPage;
+  const pagination = parsePaginationMeta(result.meta, page, limit);
+  const meta = isRecord(result.meta) ? result.meta : {};
+
+  return {
+    ...result,
+    meta: { ...meta, pagination },
+  };
 }
 
 export async function getAllProducts(): Promise<CatalogProduct[]> {
@@ -84,7 +129,7 @@ export async function getAllProducts(): Promise<CatalogProduct[]> {
   while (hasNextPage) {
     const result = await getProducts(100, page);
     products.push(...result.data);
-    hasNextPage = result.meta.pagination.hasNextPage;
+    hasNextPage = result.meta?.pagination?.hasNextPage ?? result.data.length === 100;
     page += 1;
   }
 

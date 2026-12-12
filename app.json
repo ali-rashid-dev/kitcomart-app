@@ -1,16 +1,18 @@
 {
   "expo": {
-    "name": "kitcomart-app",
-    "slug": "kitcomart-app",
+    "name": "Kitcomart",
+    "slug": "kitcomart-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "kitcomartapp",
+    "scheme": "kitcomart",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.kitcomart.mobile",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.kitcomart.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -32,7 +34,9 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,

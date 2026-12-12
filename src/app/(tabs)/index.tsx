@@ -1,5 +1,6 @@
 import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -40,8 +41,21 @@ export default function HomeScreen() {
         </ThemedView>
 
         <ThemedText type="code" style={styles.code}>
-          get started
+          hi
         </ThemedText>
+
+        <Link href="../(auth)/signup" asChild>
+          <Pressable style={styles.signupButton}>
+            <ThemedText style={styles.signupButtonText}>Create a Kitcomart account</ThemedText>
+          </Pressable>
+        </Link>
+        <Link href="../(auth)/login" asChild>
+          <Pressable style={styles.loginButton}>
+            <ThemedText type="linkPrimary" style={styles.loginButtonText}>
+              Log in
+            </ThemedText>
+          </Pressable>
+        </Link>
 
         <ThemedView type="backgroundElement" style={styles.stepContainer}>
           <HintRow
@@ -87,6 +101,26 @@ const styles = StyleSheet.create({
   },
   code: {
     textTransform: 'uppercase',
+  },
+  signupButton: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    paddingVertical: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    borderRadius: Spacing.three,
+    backgroundColor: '#208AEF',
+  },
+  signupButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  loginButton: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    paddingVertical: Spacing.two,
+  },
+  loginButtonText: {
+    fontWeight: '700',
   },
   stepContainer: {
     gap: Spacing.three,

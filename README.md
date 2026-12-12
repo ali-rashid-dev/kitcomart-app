@@ -25,6 +25,32 @@ In the output, you'll find options to open the app in a
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Native authentication
+
+The Better Auth client and native operations are in `src/lib/auth.ts`. Set
+`EXPO_PUBLIC_API_URL` to the reachable origin of the Better Auth server before
+starting the app. For an Android emulator, use `http://10.0.2.2:3000`; for an
+iOS simulator, `http://localhost:3000` works. A physical device needs the
+development server's LAN address, and production must use HTTPS. The default
+is `http://localhost:3000`.
+
+The server uses the Expo plugin and trusts the `kitcomartapp://` app scheme.
+Google login also requires the backend's `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET`. Native Google sign-in returns to the app without
+automatically navigating, so the calling screen should navigate after success.
+Password-reset emails open the existing `/reset-password` web flow; the client
+also exports `resetPassword` for a native screen that receives a reset token.
+
+The exported operations are `signUpWithEmail`, `signInWithEmail`,
+`signInWithGoogle`, `getSession`, `renewSession`, `logout`,
+`revokeAllSessions`, `requestPasswordReset`, and `resetPassword`. Session and
+cookie data are stored with Expo SecureStore.
+
+For an end-to-end check, verify email signup and login, session retrieval after
+relaunch, Google sign-in and return, forced session retrieval, logout, revocation
+of all sessions, and password reset with the new password. The app typecheck
+also verifies these operations against the installed Better Auth client API.
+
 ## Get a fresh project
 
 When you're ready, run:

@@ -1,12 +1,15 @@
 import { Image } from 'expo-image';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { HomeHero } from '@/components/home-hero';
+import { StoreTopBar } from '@/components/store-top-bar';
 import { StoreProductCard } from '@/components/store-product-card';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -15,8 +18,13 @@ import { getHome, type CatalogHome } from '@/services/catalog';
 export default function HomeScreen() {
   const theme = useTheme();
   const [home, setHome] = useState<CatalogHome>();
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
+
+  function openSearch() {
+    router.push({ pathname: '/(tabs)/explore', params: { query: query.trim() } });
+  }
 
   useEffect(() => {
     let active = true;
@@ -43,27 +51,8 @@ export default function HomeScreen() {
   return (
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
+        <StoreTopBar />
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.header}>
-            <Image
-              accessibilityLabel="Kitcomart"
-              contentFit="contain"
-              source={require('@/assets/images/kitcomart-logo.png')}
-              style={styles.logo}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Open account"
-              onPress={() => router.push('/(tabs)/account')}
-              style={[styles.accountButton, { backgroundColor: theme.accent }]}>
-              <SymbolView
-                name={{ ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' }}
-                size={22}
-                tintColor={theme.secondary}
-              />
-            </Pressable>
-          </View>
-
           {home?.promotionalBanners[0] ? (
             <Image
               accessibilityLabel={home.promotionalBanners[0].altText}
@@ -74,39 +63,34 @@ export default function HomeScreen() {
             />
           ) : null}
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/(tabs)/explore')}
-            style={[styles.searchBar, { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }]}>
-            <SymbolView
-              name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
-              size={18}
-              tintColor={theme.textSecondary}
+          <View
+            style={[
+              styles.searchBar,
+              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+            ]}>
+            <MaterialCommunityIcons name="magnify" size={20} color={theme.textSecondary} />
+            <TextInput
+              accessibilityLabel="Search groceries and essentials"
+              autoCapitalize="none"
+              maxLength={100}
+              onChangeText={setQuery}
+              onSubmitEditing={openSearch}
+              placeholder="Search groceries and essentials"
+              placeholderTextColor={theme.textSecondary}
+              returnKeyType="search"
+              style={[styles.searchInput, { color: theme.text }]}
+              value={query}
             />
-            <ThemedText themeColor="textSecondary">Search groceries and essentials</ThemedText>
-          </Pressable>
-
-          <View style={styles.hero}>
-            <View style={styles.heroCopy}>
-              <ThemedText style={styles.location}>EVERYDAY ESSENTIALS</ThemedText>
-              <ThemedText style={styles.heroTitle}>
-                Ghar Ka Har{'\n'}<ThemedText style={styles.heroAccent}>Zaroori</ThemedText> Saaman.
-              </ThemedText>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push('/(tabs)/explore')}
-                style={({ pressed }) => [styles.shopButton, { backgroundColor: theme.primary }, pressed && styles.pressed]}>
-                <ThemedText style={[styles.shopButtonText, { color: theme.primaryForeground }]}>Shop now  ›</ThemedText>
-              </Pressable>
-            </View>
-            <ThemedText accessibilityElementsHidden style={styles.heroWordmark}>kitcomart</ThemedText>
-            <Image
-              accessibilityLabel="Kitcomart shopper with groceries"
-              contentFit="contain"
-              source={require('@/assets/images/kitcomart-hero.png')}
-              style={styles.heroImage}
-            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Submit search"
+              onPress={openSearch}
+              style={styles.searchAction}>
+              <MaterialCommunityIcons name="arrow-right" size={19} color={theme.primary} />
+            </Pressable>
           </View>
+
+          <HomeHero />
 
           <View style={styles.sectionHeader}>
             <View>
@@ -237,100 +221,31 @@ const styles = StyleSheet.create({
     paddingBottom: 112,
     gap: Spacing.four,
   },
-  header: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  logo: {
-    width: 166,
-    height: 58,
-  },
-  accountButton: {
-    width: 42,
-    height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 21,
-  },
   searchBar: {
-    minHeight: 48,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
     borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.three,
-  },
-  hero: {
-    minHeight: 200,
-    overflow: 'hidden',
-    justifyContent: 'center',
     borderRadius: 16,
-    backgroundColor: '#2D4A3E',
-    padding: Spacing.three,
+    paddingLeft: Spacing.three,
   },
-  heroCopy: {
-    width: '58%',
-    gap: Spacing.two,
-    zIndex: 1,
+  searchInput: {
+    flex: 1,
+    height: 44,
+    paddingVertical: 0,
+    fontSize: 14,
   },
-  location: {
-    color: '#D5E7D9',
-    fontSize: 9,
-    fontWeight: '700',
-  },
-  heroTitle: {
-    color: '#FFFFFF',
-    fontFamily: 'Fraunces',
-    fontSize: 27,
-    lineHeight: 31,
-    fontWeight: '700',
-  },
-  heroAccent: {
-    color: '#A8D4B8',
-    fontFamily: 'Fraunces',
-    fontWeight: '700',
-  },
-  heroWordmark: {
-    position: 'absolute',
-    top: 24,
-    left: 18,
-    color: 'rgba(255,255,255,0.07)',
-    fontFamily: 'Fraunces',
-    fontSize: 46,
-    fontWeight: '700',
-    letterSpacing: -2,
-  },
-  shopButton: {
-    alignSelf: 'flex-start',
-    minHeight: 40,
+  searchAction: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 11,
-    paddingHorizontal: Spacing.three,
-    marginTop: Spacing.one,
-    shadowColor: '#D96C3F',
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
-  },
-  shopButtonText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  heroImage: {
-    position: 'absolute',
-    width: '52%',
-    height: '100%',
-    right: -8,
-    bottom: 0,
   },
   promoImage: {
     width: '100%',
     aspectRatio: 2.5,
-    borderRadius: 12,
+    borderRadius: 18,
     backgroundColor: '#F2ECE3',
   },
   promoCallout: {
@@ -338,7 +253,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 22,
+    borderRadius: 24,
     padding: Spacing.four,
   },
   promoCalloutCopy: {
@@ -388,8 +303,8 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginTop: Spacing.one,
     fontFamily: 'Fraunces',
-    fontSize: 21,
-    lineHeight: 27,
+    fontSize: 23,
+    lineHeight: 29,
   },
   productCount: {
     fontSize: 12,
@@ -410,7 +325,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderRadius: 15,
+    borderRadius: 18,
   },
   categoryName: {
     textAlign: 'center',
@@ -440,8 +355,5 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: 'Fraunces',
     fontSize: 18,
-  },
-  pressed: {
-    opacity: 0.78,
   },
 });

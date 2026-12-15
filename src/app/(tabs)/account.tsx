@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,10 +36,15 @@ export default function AccountScreen() {
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.content}>
-          <ThemedText style={[styles.brand, { color: theme.primary }]}>Kitcomart</ThemedText>
-          <ThemedText type="subtitle" style={styles.title}>
-            Your account
-          </ThemedText>
+          <View style={styles.heading}>
+            <View style={[styles.headingIcon, { backgroundColor: theme.accent }]}>
+              <MaterialCommunityIcons name="account-outline" size={24} color={theme.secondary} />
+            </View>
+            <ThemedText style={[styles.brand, { color: theme.primary }]}>KITCOMART</ThemedText>
+            <ThemedText type="subtitle" style={styles.title}>
+              Your account
+            </ThemedText>
+          </View>
 
           {loading ? (
             <ThemedText themeColor="textSecondary">
@@ -50,8 +56,16 @@ export default function AccountScreen() {
             <>
               <View style={styles.userCard}>
                 <ThemedView type="backgroundElement" style={styles.userCardContent}>
-                  <ThemedText type="smallBold">Welcome, {user.name}</ThemedText>
-                  <ThemedText themeColor="textSecondary">{user.email}</ThemedText>
+                  <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
+                    <ThemedText style={[styles.avatarText, { color: theme.secondary }]}>
+                      {user.name?.charAt(0).toUpperCase() || 'K'}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.userCopy}>
+                    <ThemedText themeColor="textSecondary" style={styles.welcomeLabel}>WELCOME BACK</ThemedText>
+                    <ThemedText type="smallBold" style={styles.userName}>{user.name}</ThemedText>
+                    <ThemedText themeColor="textSecondary">{user.email}</ThemedText>
+                  </View>
                 </ThemedView>
               </View>
               {errorMessage && (
@@ -93,25 +107,61 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     justifyContent: 'center',
-    gap: Spacing.three,
+    gap: Spacing.four,
     padding: Spacing.four,
   },
+  heading: {
+    gap: Spacing.two,
+  },
+  headingIcon: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 24,
+  },
   brand: {
-    fontSize: 16,
+    fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 0.6,
+    letterSpacing: 1.4,
   },
   title: {
     fontSize: 32,
     lineHeight: 38,
   },
   userCard: {
-    borderRadius: 12,
+    borderRadius: 20,
     overflow: 'hidden',
   },
   userCardContent: {
-    gap: Spacing.two,
-    padding: Spacing.three,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.four,
+  },
+  avatar: {
+    width: 56,
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 28,
+  },
+  avatarText: {
+    fontFamily: 'Fraunces',
+    fontSize: 24,
+  },
+  userCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  welcomeLabel: {
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  userName: {
+    fontFamily: 'Fraunces',
+    fontSize: 18,
   },
   errorText: {
     color: '#D92D20',

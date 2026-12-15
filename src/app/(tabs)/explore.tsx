@@ -34,12 +34,19 @@ const SORT_OPTIONS: { label: string; value: CatalogProductSort }[] = [
 ];
 
 export default function ExploreScreen() {
-  const params = useLocalSearchParams<{ category?: string | string[] }>();
+  const params = useLocalSearchParams<{ category?: string | string[]; query?: string | string[] }>();
   const initialCategory = typeof params.category === 'string' ? params.category : '';
-  return <ExploreContent key={initialCategory} initialCategory={initialCategory} />;
+  const initialQuery = typeof params.query === 'string' ? params.query : '';
+  return (
+    <ExploreContent
+      key={`${initialCategory}:${initialQuery}`}
+      initialCategory={initialCategory}
+      initialQuery={initialQuery}
+    />
+  );
 }
 
-function ExploreContent({ initialCategory }: { initialCategory: string }) {
+function ExploreContent({ initialCategory, initialQuery }: { initialCategory: string; initialQuery: string }) {
   const theme = useTheme();
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
   const [products, setProducts] = useState<CatalogProduct[]>([]);
@@ -50,8 +57,8 @@ function ExploreContent({ initialCategory }: { initialCategory: string }) {
     pagination?: CatalogProductPagination;
   }>();
   const [productFilterKey, setProductFilterKey] = useState('');
-  const [query, setQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [minimumPrice, setMinimumPrice] = useState('');
   const [maximumPrice, setMaximumPrice] = useState('');
   const [appliedMinimumPrice, setAppliedMinimumPrice] = useState('');
@@ -445,13 +452,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: 'Fraunces',
-    fontSize: 30,
-    lineHeight: 37,
+    fontSize: 34,
+    lineHeight: 41,
   },
   searchInput: {
     minHeight: 50,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingHorizontal: Spacing.three,
     fontFamily: 'Manrope',
     fontSize: 14,

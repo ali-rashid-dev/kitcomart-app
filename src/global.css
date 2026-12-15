@@ -3,13 +3,13 @@
   --font-sans: Manrope, ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --background: #FAF6F0;
-  --foreground: #2B2420;
-  --primary: #D96C3F;
-  --secondary: #2D4A3E;
-  --muted: #F2ECE3;
-  --muted-foreground: #7A6F63;
-  --border: #F0E9DE;
+  --background: #F7F3EC;
+  --foreground: #322D27;
+  --primary: #C96F4B;
+  --secondary: #59634A;
+  --muted: #F0E8DC;
+  --muted-foreground: #817669;
+  --border: #EAE1D4;
 }
 
 .dark {

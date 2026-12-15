@@ -6,7 +6,7 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
@@ -23,13 +23,16 @@ export default function AppTabs() {
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+            <TabButton icon="home-variant">Home</TabButton>
           </TabTrigger>
           <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+            <TabButton icon="storefront">Shop</TabButton>
+          </TabTrigger>
+          <TabTrigger name="orders" href="/orders" asChild>
+            <TabButton icon="receipt">Order</TabButton>
           </TabTrigger>
           <TabTrigger name="account" href="/account" asChild>
-            <TabButton>Account</TabButton>
+            <TabButton icon="account-circle">Account</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -37,20 +40,23 @@ export default function AppTabs() {
   );
 }
 
-type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
+type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & {
+    icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
+  };
 
-export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
+export function TabButton({ children, icon, isFocused, ...props }: TabButtonProps) {
   const theme = useTheme();
 
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
+    <Pressable {...props} style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}>
       <ThemedView
         type={isFocused ? 'accent' : 'backgroundElement'}
         style={styles.tabButtonView}>
-        <SymbolView
-          name={children === 'Home' ? { ios: 'house.fill', android: 'home', web: 'home' } : children === 'Explore' ? { ios: 'magnifyingglass', android: 'search', web: 'search' } : { ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' }}
-          size={18}
-          tintColor={isFocused ? theme.primary : theme.textSecondary}
+        <MaterialCommunityIcons
+          name={icon}
+          size={20}
+          color={isFocused ? theme.primary : theme.textSecondary}
         />
         <ThemedText type="small" themeColor={isFocused ? 'primary' : 'textSecondary'}>
           {children}
@@ -100,11 +106,14 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
   },
+  tabButton: {
+    flex: 1,
+  },
   tabButtonView: {
-    minWidth: 76,
+    width: '100%',
     alignItems: 'center',
     paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.one,
     borderRadius: 10,
     gap: Spacing.one,
   },

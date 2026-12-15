@@ -102,9 +102,14 @@ const styles = StyleSheet.create({
   card: {
     width: '48%',
     overflow: 'hidden',
-    borderWidth: 1,
-    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 18,
     marginBottom: Spacing.three,
+    shadowColor: '#3D342A',
+    shadowOpacity: 0.055,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 2,
   },
   imageFrame: {
     aspectRatio: 1,
@@ -151,7 +156,7 @@ const styles = StyleSheet.create({
   },
   details: {
     gap: Spacing.one,
-    padding: Spacing.three,
+    padding: 14,
   },
   category: {
     fontSize: 10,

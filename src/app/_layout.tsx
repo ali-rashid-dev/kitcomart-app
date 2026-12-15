@@ -37,7 +37,7 @@ export default function RootLayout() {
   const didResolveInitialAuth = useRef(false);
   const [initialAuthResolved, setInitialAuthResolved] = useState(false);
   const isProtectedRoute = segments.some((segment) =>
-    ['account', 'checkout', 'profile'].includes(segment),
+    ['account', 'cart', 'checkout', 'profile'].includes(segment),
   );
 
   useEffect(() => {
@@ -49,6 +49,8 @@ export default function RootLayout() {
         router.replace('/(auth)/login');
       } else if (segments[0] === '(auth)' && isAuthenticated) {
         router.replace('/(tabs)');
+      } else if (isProtectedRoute && !isAuthenticated) {
+        router.replace('/(auth)/login');
       }
     } else if (status === 'unauthenticated' && isProtectedRoute) {
       router.replace('/(auth)/login');

@@ -4,10 +4,14 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AddToCartButton } from '@/components/add-to-cart-button';
+import { CartQuantityControl } from '@/components/cart-quantity-control';
+import { QuantityStepper } from '@/components/quantity-stepper';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { cartStore, useCartState } from '@/services/cart';
 import { getProduct, type CatalogProduct } from '@/services/catalog';
 
 function formatPrice(value: string) {
@@ -25,9 +29,11 @@ function formatVariantAttributes(attributes: Record<string, string>) {
 
 export default function ProductDetailsScreen() {
   const theme = useTheme();
+  const cart = useCartState();
   const { slug: slugParam } = useLocalSearchParams<{ slug?: string | string[] }>();
   const slug = typeof slugParam === 'string' ? slugParam : undefined;
   const [selectedVariantId, setSelectedVariantId] = useState<string>();
+  const [quantity, setQuantity] = useState(1);
   const [detailState, setDetailState] = useState<{
     key: string;
     pending: boolean;
@@ -102,6 +108,20 @@ export default function ProductDetailsScreen() {
       : product?.availability === 'available'
         ? 'Available'
         : 'Unavailable';
+  const canPurchase = Boolean(
+    product &&
+    product.availability !== 'unavailable' &&
+    (!product.variantsEnabled || selectedVariant?.available),
+  );
+  const cartLine = product
+    ? cart.lines.find((line) =>
+        line.productId === product.id &&
+        line.variantId === (product.variantsEnabled ? selectedVariant?.id ?? null : null))
+    : undefined;
+
+  useEffect(() => {
+    void cartStore.load();
+  }, []);
 
   function selectVariantAttribute(name: string, value: string) {
     if (!product?.variantsEnabled) return;
@@ -290,6 +310,50 @@ export default function ProductDetailsScreen() {
                 </View>
               ) : null}
 
+              <View
+                style={[
+                  styles.purchasePanel,
+                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+                ]}>
+                {cartLine ? (
+                  <View style={styles.inCartActions}>
+                    <CartQuantityControl
+                      productId={product.id}
+                      variantId={cartLine.variantId}
+                      quantity={cartLine.quantity}
+                      max={cartLine.maxQuantity}
+                      label={product.name}
+                    />
+                    <ThemedText style={[styles.inCartLabel, { color: theme.successText }]}>
+                      In your basket
+                    </ThemedText>
+                  </View>
+                ) : (
+                  <View style={styles.purchaseActions}>
+                    <QuantityStepper
+                      value={quantity}
+                      onChange={setQuantity}
+                      disabled={!canPurchase}
+                      label={product.name}
+                    />
+                    <AddToCartButton
+                      disabled={!canPurchase}
+                      productId={product.id}
+                      productName={product.name}
+                      quantity={quantity}
+                      variantId={selectedVariant?.id}
+                    />
+                  </View>
+                )}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="View cart"
+                  onPress={() => router.push('/cart')}
+                  style={styles.viewCartButton}>
+                  <ThemedText type="linkPrimary">View cart</ThemedText>
+                </Pressable>
+              </View>
+
               {product.description ? (
                 <View style={styles.descriptionSection}>
                   <ThemedText style={styles.sectionTitle}>About this product</ThemedText>
@@ -398,6 +462,33 @@ const styles = StyleSheet.create({
   },
   variantSection: {
     gap: Spacing.three,
+  },
+  purchasePanel: {
+    gap: Spacing.two,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 18,
+    padding: Spacing.three,
+  },
+  purchaseActions: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+  },
+  inCartActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
+  inCartLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  viewCartButton: {
+    minHeight: 36,
+    alignSelf: 'flex-end',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.two,
   },
   attributeGroup: {
     gap: Spacing.two,

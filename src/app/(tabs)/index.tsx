@@ -3,7 +3,15 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -11,12 +19,17 @@ import { ThemedView } from '@/components/themed-view';
 import { HomeHero } from '@/components/home-hero';
 import { StoreTopBar } from '@/components/store-top-bar';
 import { StoreProductCard } from '@/components/store-product-card';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getHome, type CatalogHome } from '@/services/catalog';
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const isCompact = width < 600;
+  const isTablet = width >= 600 && width < 960;
+  const productWidth = isCompact ? '48%' : isTablet ? '31.3%' : '23.5%';
+  const contentPadding = isCompact ? Spacing.three : isTablet ? Spacing.four : Spacing.five;
   const [home, setHome] = useState<CatalogHome>();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -52,13 +65,24 @@ export default function HomeScreen() {
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
         <StoreTopBar />
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            {
+              maxWidth: isCompact ? 800 : 1120,
+              paddingHorizontal: contentPadding,
+            },
+          ]}
+          showsVerticalScrollIndicator={false}>
           {home?.promotionalBanners[0] ? (
             <Image
               accessibilityLabel={home.promotionalBanners[0].altText}
               contentFit="cover"
               source={{ uri: home.promotionalBanners[0].imageUrl }}
-              style={styles.promoImage}
+              style={[
+                styles.promoImage,
+                { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
+              ]}
               transition={200}
             />
           ) : null}
@@ -94,22 +118,35 @@ export default function HomeScreen() {
 
           <View style={styles.sectionHeader}>
             <View>
-              <ThemedText style={[styles.eyebrow, { color: theme.primary }]}>AISLES</ThemedText>
-              <ThemedText style={styles.sectionTitle}>Shop groceries & essentials</ThemedText>
+              <ThemedText style={styles.sectionTitle}>Shop groceries</ThemedText>
             </View>
             <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')}>
               <ThemedText type="linkPrimary">See all  ›</ThemedText>
             </Pressable>
           </View>
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.categoryList,
+              !isCompact && styles.categoryListWide,
+            ]}>
             {home?.categories.map((category) => (
               <Pressable
                 accessibilityRole="button"
                 key={category.id}
                 onPress={() => router.push({ pathname: '/(tabs)/explore', params: { category: category.id } })}
-                style={styles.categoryItem}>
-                <View style={[styles.categoryImageFrame, { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }]}>
+                style={[styles.categoryItem, !isCompact && styles.categoryItemWide]}>
+                <View
+                  style={[
+                    styles.categoryImageFrame,
+                    !isCompact && styles.categoryImageFrameWide,
+                    {
+                      backgroundColor: theme.backgroundElement,
+                      borderColor: theme.backgroundSelected,
+                    },
+                  ]}>
                   {category.imageUrl ? (
                     <Image contentFit="cover" source={{ uri: category.imageUrl }} style={StyleSheet.absoluteFill} />
                   ) : (
@@ -133,35 +170,22 @@ export default function HomeScreen() {
             ) : null}
           </ScrollView>
 
-          <View style={[styles.promoCallout, { backgroundColor: theme.secondary }]}>
-            <View style={styles.promoCalloutCopy}>
-              <ThemedText style={styles.promoEyebrow}>EVERYDAY ESSENTIALS</ThemedText>
-              <ThemedText style={styles.promoTitle}>Stock up, made simple</ThemedText>
-              <ThemedText style={styles.promoDescription}>
-                Pantry staples and household favorites, all in one place.
-              </ThemedText>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/(tabs)/explore')}
-              style={[styles.promoButton, { backgroundColor: theme.primary }]}>
-              <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>Browse products  ›</ThemedText>
-            </Pressable>
-          </View>
 
           {home?.promotionalBanners[1] ? (
             <Image
               accessibilityLabel={home.promotionalBanners[1].altText}
               contentFit="cover"
               source={{ uri: home.promotionalBanners[1].imageUrl }}
-              style={styles.promoImage}
+              style={[
+                styles.promoImage,
+                { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
+              ]}
               transition={200}
             />
           ) : null}
 
           <View style={styles.sectionHeader}>
             <View>
-              <ThemedText style={[styles.eyebrow, { color: theme.primary }]}>THE MARKET</ThemedText>
               <ThemedText style={styles.sectionTitle}>Browse products</ThemedText>
             </View>
             <ThemedText themeColor="textSecondary" style={styles.productCount}>
@@ -181,7 +205,9 @@ export default function HomeScreen() {
             </ThemedView>
           ) : products.length ? (
             <View style={styles.productGrid}>
-              {products.map((product) => <StoreProductCard key={product.id} product={product} />)}
+              {products.map((product) => (
+                <StoreProductCard key={product.id} product={product} width={productWidth} />
+              ))}
             </View>
           ) : (
             <ThemedView type="backgroundElement" style={styles.emptyState}>
@@ -195,7 +221,10 @@ export default function HomeScreen() {
               accessibilityLabel={home.promotionalBanners[2].altText}
               contentFit="cover"
               source={{ uri: home.promotionalBanners[2].imageUrl }}
-              style={styles.promoImage}
+              style={[
+                styles.promoImage,
+                { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
+              ]}
               transition={200}
             />
           ) : null}
@@ -214,9 +243,7 @@ const styles = StyleSheet.create({
   },
   content: {
     width: '100%',
-    maxWidth: MaxContentWidth,
     alignSelf: 'center',
-    paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
     paddingBottom: 112,
     gap: Spacing.four,
@@ -244,7 +271,6 @@ const styles = StyleSheet.create({
   },
   promoImage: {
     width: '100%',
-    aspectRatio: 2.5,
     borderRadius: 18,
     backgroundColor: '#F2ECE3',
   },
@@ -313,10 +339,16 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingBottom: Spacing.one,
   },
+  categoryListWide: {
+    gap: Spacing.four,
+  },
   categoryItem: {
     width: 80,
     alignItems: 'center',
     gap: 6,
+  },
+  categoryItemWide: {
+    width: 96,
   },
   categoryImageFrame: {
     width: 64,
@@ -326,6 +358,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderRadius: 18,
+  },
+  categoryImageFrameWide: {
+    width: 72,
+    height: 72,
   },
   categoryName: {
     textAlign: 'center',

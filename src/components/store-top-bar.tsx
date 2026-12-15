@@ -1,12 +1,21 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { cartStore, useCartState } from '@/services/cart';
 
 export function StoreTopBar() {
   const theme = useTheme();
+  const { totals } = useCartState();
+
+  useEffect(() => {
+    void cartStore.load();
+  }, []);
 
   return (
     <View
@@ -39,10 +48,10 @@ export function StoreTopBar() {
             ]}>
             <MaterialCommunityIcons name="bell-outline" size={22} color={theme.secondary} />
           </View>
-          <View
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel="Shopping cart"
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Shopping cart, ${totals.itemCount} items`}
+            onPress={() => router.push('/cart')}
             style={[
               styles.iconButton,
               {
@@ -51,7 +60,14 @@ export function StoreTopBar() {
               },
             ]}>
             <MaterialCommunityIcons name="cart-outline" size={22} color={theme.secondary} />
-          </View>
+            {totals.itemCount > 0 ? (
+              <View style={[styles.cartBadge, { backgroundColor: theme.destructive }]}>
+                <ThemedText style={styles.cartBadgeText}>
+                  {totals.itemCount > 99 ? '99+' : totals.itemCount}
+                </ThemedText>
+              </View>
+            ) : null}
+          </Pressable>
         </View>
       </View>
     </View>
@@ -93,5 +109,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 12,
     borderWidth: 1,
+  },
+  cartBadge: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    minWidth: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 9,
+    paddingHorizontal: 4,
+  },
+  cartBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 9,
+    fontWeight: '700',
   },
 });

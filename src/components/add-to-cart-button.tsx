@@ -1,0 +1,128 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { ApiRequestError } from '@/services/api';
+import { cartStore } from '@/services/cart';
+
+export function AddToCartButton({
+  productId,
+  productName,
+  quantity = 1,
+  variantId,
+  disabled = false,
+}: {
+  productId: string;
+  productName: string;
+  quantity?: number;
+  variantId?: string;
+  disabled?: boolean;
+}) {
+  const theme = useTheme();
+  const [status, setStatus] = useState<'idle' | 'loading' | 'added' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+  }, []);
+
+  async function addItem() {
+    if (disabled || status === 'loading') return;
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    setStatus('loading');
+    setErrorMessage('');
+    try {
+      await cartStore.add(productId, quantity, variantId);
+      setStatus('added');
+      resetTimer.current = setTimeout(() => setStatus('idle'), 1600);
+    } catch (cause) {
+      setStatus('error');
+      if (cause instanceof ApiRequestError && cause.status === 401) {
+        setErrorMessage('Sign in to add items to your cart.');
+        router.replace('/(auth)/login');
+      } else {
+        setErrorMessage(cause instanceof Error ? cause.message : 'Unable to add this item.');
+      }
+    }
+  }
+
+  const backgroundColor = disabled
+    ? theme.backgroundSelected
+    : status === 'added'
+      ? theme.success
+      : status === 'error'
+        ? theme.destructive
+        : theme.primary;
+
+  return (
+    <View style={styles.container}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={status === 'added' ? `${productName} added to cart` : `Add ${productName} to cart`}
+        accessibilityState={{ disabled: disabled || status === 'loading' }}
+        disabled={disabled || status === 'loading'}
+        onPress={() => void addItem()}
+        style={({ pressed }) => [
+          styles.button,
+          { backgroundColor, opacity: pressed ? 0.84 : 1 },
+        ]}>
+        <MaterialCommunityIcons
+          color={disabled ? theme.textSecondary : theme.primaryForeground}
+          name={status === 'added' ? 'check' : status === 'loading' ? 'loading' : 'cart-plus'}
+          size={18}
+        />
+        <ThemedText
+          numberOfLines={1}
+          style={[
+            styles.label,
+            { color: disabled ? theme.textSecondary : theme.primaryForeground },
+          ]}>
+          {status === 'loading'
+            ? 'Adding…'
+            : status === 'added'
+              ? 'Added!'
+              : status === 'error'
+                ? 'Try again'
+                : disabled
+                  ? 'Unavailable'
+                  : 'Add to cart'}
+        </ThemedText>
+      </Pressable>
+      {status === 'error' ? (
+        <ThemedText accessibilityRole="alert" style={[styles.error, { color: theme.destructive }]}>
+          {errorMessage} Try again.
+        </ThemedText>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    gap: Spacing.one,
+  },
+  button: {
+    minHeight: 42,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+    borderRadius: 12,
+    paddingHorizontal: Spacing.two,
+  },
+  label: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  error: {
+    fontSize: 10,
+    lineHeight: 14,
+    textAlign: 'center',
+  },
+});

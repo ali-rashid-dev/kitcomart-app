@@ -7,7 +7,7 @@ import {
   Manrope_600SemiBold,
   Manrope_700Bold,
 } from '@expo-google-fonts/manrope';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 
@@ -35,6 +35,7 @@ export default function RootLayout() {
   const router = useRouter();
   const isAuthenticated = status === 'authenticated';
   const didResolveInitialAuth = useRef(false);
+  const [initialAuthResolved, setInitialAuthResolved] = useState(false);
   const isProtectedRoute = segments.some((segment) =>
     ['account', 'checkout', 'profile'].includes(segment),
   );
@@ -49,13 +50,23 @@ export default function RootLayout() {
       } else if (segments[0] === '(auth)' && isAuthenticated) {
         router.replace('/(tabs)');
       }
-      return;
-    }
-
-    if (status === 'unauthenticated' && isProtectedRoute) {
+    } else if (status === 'unauthenticated' && isProtectedRoute) {
       router.replace('/(auth)/login');
     }
-  }, [isAuthenticated, isProtectedRoute, rootNavigationState?.key, router, segments, status]);
+
+    if (!initialAuthResolved) {
+      const frame = requestAnimationFrame(() => setInitialAuthResolved(true));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [
+    initialAuthResolved,
+    isAuthenticated,
+    isProtectedRoute,
+    rootNavigationState?.key,
+    router,
+    segments,
+    status,
+  ]);
 
   const isStartupGroup = segments[0] === '(tabs)' || segments[0] === '(auth)';
   const initialRouteResolved =
@@ -65,7 +76,7 @@ export default function RootLayout() {
     Boolean(manropeLoaded || manropeError) &&
     status !== 'loading' &&
     Boolean(rootNavigationState?.key) &&
-    initialRouteResolved;
+    (initialAuthResolved || initialRouteResolved);
 
   if ((!frauncesLoaded && !frauncesError) || (!manropeLoaded && !manropeError)) {
     return null;

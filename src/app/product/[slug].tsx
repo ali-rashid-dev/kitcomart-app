@@ -47,7 +47,11 @@ export default function ProductDetailsScreen() {
     getProduct(slug, controller.signal)
       .then((result) => {
         if (active) {
-          setSelectedVariantId(result.variants.find((variant) => variant.available)?.id);
+          setSelectedVariantId(
+            result.variantsEnabled
+              ? result.variants.find((variant) => variant.available)?.id
+              : undefined,
+          );
           setDetailState({ key: requestKey, pending: false, product: result });
         }
       })
@@ -74,8 +78,10 @@ export default function ProductDetailsScreen() {
     : detailState.key === requestKey
       ? detailState.error
       : undefined;
-  const selectedVariant = product?.variants.find((variant) => variant.id === selectedVariantId);
-  const variantAttributeNames = product
+  const selectedVariant = product?.variantsEnabled
+    ? product.variants.find((variant) => variant.id === selectedVariantId)
+    : undefined;
+  const variantAttributeNames = product?.variantsEnabled
     ? [...new Set(product.variants.flatMap((variant) => Object.keys(variant.attributes)))]
     : [];
   const displayedPrice = selectedVariant?.effectivePrice ?? product?.effectivePrice;
@@ -98,7 +104,7 @@ export default function ProductDetailsScreen() {
         : 'Unavailable';
 
   function selectVariantAttribute(name: string, value: string) {
-    if (!product) return;
+    if (!product?.variantsEnabled) return;
     const matches = product.variants.filter(
       (variant) =>
         variant.available &&

@@ -43,7 +43,12 @@ function ExploreContent({ initialCategory }: { initialCategory: string }) {
   const theme = useTheme();
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
   const [products, setProducts] = useState<CatalogProduct[]>([]);
-  const [pagination, setPagination] = useState<CatalogProductPagination>();
+  const [lastSuccessfulPage, setLastSuccessfulPage] = useState<{
+    filterKey: string;
+    page: number;
+    length: number;
+    pagination?: CatalogProductPagination;
+  }>();
   const [productFilterKey, setProductFilterKey] = useState('');
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -55,6 +60,7 @@ function ExploreContent({ initialCategory }: { initialCategory: string }) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [sort, setSort] = useState<CatalogProductSort>('newest');
   const [page, setPage] = useState(1);
+  const [requestRetry, setRequestRetry] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
   const [completedRefreshKey, setCompletedRefreshKey] = useState(0);
   const [requestStatus, setRequestStatus] = useState<{
@@ -100,7 +106,7 @@ function ExploreContent({ initialCategory }: { initialCategory: string }) {
     sort,
     refreshKey,
   ]);
-  const requestKey = `${filterKey}:${page}`;
+  const requestKey = `${filterKey}:${page}:${requestRetry}`;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -123,11 +129,14 @@ function ExploreContent({ initialCategory }: { initialCategory: string }) {
         setProducts((current) => page === 1 ? result.data : [...current, ...result.data]);
         if (page === 1) {
           setProductFilterKey(filterKey);
-          setPagination(result.meta?.pagination);
           setCompletedRefreshKey(refreshKey);
-        } else {
-          setPagination(result.meta?.pagination);
         }
+        setLastSuccessfulPage({
+          filterKey,
+          page,
+          length: result.data.length,
+          pagination: result.meta?.pagination,
+        });
         setRequestStatus({ key: requestKey, pending: false });
       })
       .catch((cause: unknown) => {
@@ -162,7 +171,11 @@ function ExploreContent({ initialCategory }: { initialCategory: string }) {
   const loading = page === 1 && pending;
   const loadingMore = page > 1 && pending;
   const error = requestStatus.key === requestKey ? requestStatus.error : undefined;
-  const canLoadMore = pagination?.hasNextPage ?? visibleProducts.length === PAGE_SIZE;
+  const successfulPageForCurrentFilters =
+    lastSuccessfulPage?.filterKey === filterKey ? lastSuccessfulPage : undefined;
+  const canLoadMore =
+    successfulPageForCurrentFilters?.pagination?.hasNextPage ??
+    successfulPageForCurrentFilters?.length === PAGE_SIZE;
 
   function refreshCatalog() {
     setPage(1);
@@ -172,6 +185,16 @@ function ExploreContent({ initialCategory }: { initialCategory: string }) {
   function selectCategory(categoryId: string) {
     setSelectedCategory(categoryId);
     setPage(1);
+  }
+
+  function loadMore() {
+    if (!successfulPageForCurrentFilters || loadingMore) return;
+    const nextPage = successfulPageForCurrentFilters.page + 1;
+    if (nextPage === page) {
+      setRequestRetry((attempt) => attempt + 1);
+    } else {
+      setPage(nextPage);
+    }
   }
 
   function applyPriceRange() {
@@ -375,7 +398,7 @@ function ExploreContent({ initialCategory }: { initialCategory: string }) {
                 <Pressable
                   accessibilityRole="button"
                   disabled={loadingMore}
-                  onPress={() => setPage((current) => current + 1)}
+                  onPress={loadMore}
                   style={[styles.loadMoreButton, { borderColor: theme.backgroundSelected }]}>
                   {loadingMore ? (
                     <ActivityIndicator color={theme.primary} />

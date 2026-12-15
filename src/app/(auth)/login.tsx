@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AuthScreenHeader } from '@/components/auth-screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -52,7 +53,7 @@ export default function LoginScreen() {
     try {
       await loginUser(email, password);
       if (screenVisit.current === activeVisit) {
-        router.replace('/(tabs)/account');
+        router.replace('/(tabs)');
       }
     } catch (error) {
       if (screenVisit.current === activeVisit) {
@@ -78,7 +79,7 @@ export default function LoginScreen() {
         throw new Error(error.message);
       }
       if (session?.user && screenVisit.current === activeVisit) {
-        router.replace('/(tabs)/account');
+        router.replace('/(tabs)');
       } else if (screenVisit.current === activeVisit) {
         setApiError('Google sign-in did not complete. Please try again.');
       }
@@ -102,15 +103,10 @@ export default function LoginScreen() {
           <ScrollView
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled">
-            <View style={styles.header}>
-              <ThemedText style={[styles.brand, { color: theme.primary }]}>Kitcomart</ThemedText>
-              <ThemedText type="subtitle" style={styles.title}>
-                Welcome back
-              </ThemedText>
-              <ThemedText themeColor="textSecondary" style={styles.subtitle}>
-                Sign in to continue to Kitcomart.
-              </ThemedText>
-            </View>
+            <AuthScreenHeader
+              title="Welcome back"
+              subtitle="Sign in to pick up your basket where you left it."
+            />
 
             <View style={styles.form}>
               <View style={styles.field}>
@@ -273,22 +269,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     padding: Spacing.four,
-  },
-  header: {
-    gap: Spacing.two,
-    marginBottom: Spacing.five,
-  },
-  brand: {
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-  },
-  title: {
-    fontSize: 32,
-    lineHeight: 38,
-  },
-  subtitle: {
-    fontSize: 16,
   },
   form: {
     gap: Spacing.three,

@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -13,12 +14,22 @@ function formatPrice(value: string) {
 
 export function StoreProductCard({ product }: { product: CatalogProduct }) {
   const theme = useTheme();
+  const isOnSale = Number(product.effectivePrice) < Number(product.price);
+  const discountPercent = isOnSale
+    ? Math.round((1 - Number(product.effectivePrice) / Number(product.price)) * 100)
+    : 0;
+  const availableVariantCount = product.variants.filter((variant) => variant.available).length;
+  const isUnavailable = product.availability === 'unavailable';
 
   return (
-    <View
-      style={[
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`View ${product.name} details`}
+      onPress={() => router.push({ pathname: '/product/[slug]', params: { slug: product.slug } })}
+      style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+        pressed && styles.pressed,
       ]}>
       <View style={[styles.imageFrame, { backgroundColor: theme.accent }]}>
         {product.imageUrl ? (
@@ -26,44 +37,64 @@ export function StoreProductCard({ product }: { product: CatalogProduct }) {
             accessibilityLabel={product.name}
             contentFit="cover"
             source={{ uri: product.imageUrl }}
-            style={StyleSheet.absoluteFill}
+            style={[StyleSheet.absoluteFill, isUnavailable && styles.unavailableImage]}
             transition={180}
           />
         ) : (
-          <ThemedText style={styles.imageFallback}>Fresh picks</ThemedText>
+          <ThemedText style={styles.imageFallback}>Grocery essentials</ThemedText>
         )}
-        {product.salePrice && Number(product.salePrice) < Number(product.price) ? (
+        {discountPercent > 0 ? (
           <View style={[styles.saleBadge, { backgroundColor: theme.destructive }]}>
-            <ThemedText style={styles.saleBadgeText}>SALE</ThemedText>
+            <ThemedText style={styles.saleBadgeText}>−{discountPercent}%</ThemedText>
+          </View>
+        ) : null}
+        {isUnavailable ? (
+          <View style={styles.unavailableBadge}>
+            <ThemedText style={styles.unavailableBadgeText}>Unavailable</ThemedText>
           </View>
         ) : null}
       </View>
       <View style={styles.details}>
         <ThemedText numberOfLines={1} themeColor="textSecondary" style={styles.category}>
-          {product.brand?.name ?? product.category?.name ?? 'Grocery essentials'}
+          {[product.brand?.name, product.category?.name].filter(Boolean).join(' · ') || 'Kitcomart'}
         </ThemedText>
         <ThemedText numberOfLines={2} style={styles.productName}>
           {product.name}
         </ThemedText>
         <View style={styles.priceRow}>
+          {product.variantsEnabled ? (
+            <ThemedText themeColor="textSecondary" style={styles.fromLabel}>From</ThemedText>
+          ) : null}
           <ThemedText style={[styles.price, { color: theme.secondary }]}>
             {formatPrice(product.effectivePrice)}
           </ThemedText>
-          {product.salePrice && Number(product.salePrice) < Number(product.price) ? (
+          {isOnSale ? (
             <ThemedText themeColor="textSecondary" style={styles.oldPrice}>
               {formatPrice(product.price)}
             </ThemedText>
           ) : null}
         </View>
+        {discountPercent > 0 ? (
+          <ThemedText style={[styles.discount, { color: theme.destructive }]}>
+            {discountPercent}% off
+          </ThemedText>
+        ) : null}
         <ThemedText
           style={[
             styles.availability,
-            { color: product.availability === 'unavailable' ? theme.destructive : theme.successText },
+            { color: isUnavailable ? theme.destructive : theme.successText },
           ]}>
-          {product.availability === 'unavailable' ? 'Unavailable' : 'Available'}
+          {product.availability === 'untracked'
+            ? 'Availability not tracked'
+            : isUnavailable ? 'Unavailable' : 'Available'}
         </ThemedText>
+        {product.variantsEnabled && product.variants.length > 0 ? (
+          <ThemedText themeColor="textSecondary" style={styles.variantCount}>
+            {availableVariantCount} {availableVariantCount === 1 ? 'option' : 'options'} available
+          </ThemedText>
+        ) : null}
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -83,6 +114,8 @@ const styles = StyleSheet.create({
   },
   imageFallback: {
     fontSize: 13,
+    textAlign: 'center',
+    padding: Spacing.two,
   },
   saleBadge: {
     position: 'absolute',
@@ -96,6 +129,25 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '700',
+  },
+  unavailableBadge: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    paddingVertical: Spacing.one,
+    backgroundColor: 'rgba(43,36,32,0.82)',
+  },
+  unavailableBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  unavailableImage: {
+    opacity: 0.45,
   },
   details: {
     gap: Spacing.one,
@@ -123,6 +175,18 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
   },
+  fromLabel: {
+    fontSize: 9,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+  },
+  discount: {
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  variantCount: {
+    fontSize: 10,
+  },
   oldPrice: {
     fontSize: 11,
     textDecorationLine: 'line-through',
@@ -130,5 +194,9 @@ const styles = StyleSheet.create({
   availability: {
     fontSize: 11,
     fontWeight: '700',
+  },
+  pressed: {
+    opacity: 0.78,
+    transform: [{ scale: 0.99 }],
   },
 });

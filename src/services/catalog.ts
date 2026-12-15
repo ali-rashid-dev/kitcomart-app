@@ -47,6 +47,17 @@ export type CatalogProductPage = ApiSuccess<CatalogProduct[]> & {
   meta?: Record<string, unknown> & { pagination?: CatalogProductPagination };
 };
 
+export type CatalogProductSort = 'newest' | 'name_asc' | 'price_asc' | 'price_desc';
+
+export type CatalogProductFilters = {
+  search?: string;
+  category?: string;
+  brand?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  sort?: CatalogProductSort;
+};
+
 export type CatalogHome = {
   promotionalBanners: {
     id: string;
@@ -106,10 +117,23 @@ function parsePaginationMeta(
   };
 }
 
-export async function getProducts(limit = 100, page = 1): Promise<CatalogProductPage> {
+export async function getProducts(
+  limit = 20,
+  page = 1,
+  filters: CatalogProductFilters = {},
+  signal?: AbortSignal,
+): Promise<CatalogProductPage> {
+  const searchParams = new URLSearchParams({
+    limit: String(limit),
+    page: String(page),
+  });
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) searchParams.set(key, value);
+  }
+
   const result = await apiRequest<CatalogProduct[]>(
-    `/products?limit=${limit}&page=${page}`,
-    {},
+    `/products?${searchParams.toString()}`,
+    { signal },
     { includeAuthCookie: false },
   );
   const pagination = parsePaginationMeta(result.meta, page, limit);
@@ -119,6 +143,15 @@ export async function getProducts(limit = 100, page = 1): Promise<CatalogProduct
     ...result,
     meta: { ...meta, pagination },
   };
+}
+
+export async function getProduct(slug: string, signal?: AbortSignal): Promise<CatalogProduct> {
+  const result = await apiRequest<CatalogProduct>(
+    `/products/${encodeURIComponent(slug)}`,
+    { signal },
+    { includeAuthCookie: false },
+  );
+  return result.data;
 }
 
 export async function getAllProducts(): Promise<CatalogProduct[]> {

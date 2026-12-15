@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AuthScreenHeader } from '@/components/auth-screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -100,17 +101,14 @@ export default function SignupScreen() {
           <ScrollView
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled">
-            <View style={styles.header}>
-              <ThemedText style={[styles.brand, { color: theme.primary }]}>Kitcomart</ThemedText>
-              <ThemedText type="subtitle" style={styles.title}>
-                {created ? "You're all set" : 'Create your account'}
-              </ThemedText>
-              <ThemedText themeColor="textSecondary" style={styles.subtitle}>
-                {created
+            <AuthScreenHeader
+              title={created ? "You're all set" : 'Create your account'}
+              subtitle={
+                created
                   ? 'Your Kitcomart account has been created successfully.'
-                  : 'Sign up to get started with Kitcomart.'}
-              </ThemedText>
-            </View>
+                  : 'Create an account to start shopping your everyday essentials.'
+              }
+            />
 
             {created ? (
               <Pressable
@@ -225,22 +223,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     padding: Spacing.four,
-  },
-  header: {
-    gap: Spacing.two,
-    marginBottom: Spacing.five,
-  },
-  brand: {
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-  },
-  title: {
-    fontSize: 32,
-    lineHeight: 38,
-  },
-  subtitle: {
-    fontSize: 16,
   },
   form: {
     gap: Spacing.three,

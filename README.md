@@ -63,6 +63,21 @@ relaunch, Google sign-in and return, forced session retrieval, logout, revocatio
 of all sessions, and password reset with the new password. The app typecheck
 also verifies these operations against the installed Better Auth client API.
 
+## Storefront parity
+
+The mobile storefront currently supports the API-backed home page, category
+browsing, server-side product search and filters, paginated product listings,
+product details, and variant selection. Login, signup, Google sign-in, and
+password reset are also implemented. These screens use the Kitcomart web
+storefront's visual identity and mobile shopping patterns.
+
+Cart, guest-cart merge, checkout, order history and details, profile editing,
+and in-app notifications are not yet available through the mobile API. Do not
+add client-only or mock versions of these flows. Implement them after their
+server contracts are available. See
+[`../kitcomart-web/docs/mobile-api/README.md`](../kitcomart-web/docs/mobile-api/README.md)
+for the current API scope and audit.
+
 ## Get a fresh project
 
 When you're ready, run:

@@ -49,7 +49,7 @@ export default function HomeScreen() {
               accessibilityLabel="Kitcomart"
               contentFit="contain"
               source={require('@/assets/images/kitcomart-logo.png')}
-              style={[styles.logo, { backgroundColor: '#FFFFFF' }]}
+              style={styles.logo}
             />
             <Pressable
               accessibilityRole="button"
@@ -63,6 +63,16 @@ export default function HomeScreen() {
               />
             </Pressable>
           </View>
+
+          {home?.promotionalBanners[0] ? (
+            <Image
+              accessibilityLabel={home.promotionalBanners[0].altText}
+              contentFit="cover"
+              source={{ uri: home.promotionalBanners[0].imageUrl }}
+              style={styles.promoImage}
+              transition={200}
+            />
+          ) : null}
 
           <Pressable
             accessibilityRole="button"
@@ -78,20 +88,18 @@ export default function HomeScreen() {
 
           <View style={styles.hero}>
             <View style={styles.heroCopy}>
-              <ThemedText style={styles.location}>FAISALABAD, PAKISTAN</ThemedText>
+              <ThemedText style={styles.location}>EVERYDAY ESSENTIALS</ThemedText>
               <ThemedText style={styles.heroTitle}>
-                Ghar Ka Har{'\n'}Zaroori Saaman.
-              </ThemedText>
-              <ThemedText style={styles.heroSubtitle}>
-                Everyday groceries, carefully packed for your home.
+                Ghar Ka Har{'\n'}<ThemedText style={styles.heroAccent}>Zaroori</ThemedText> Saaman.
               </ThemedText>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.push('/(tabs)/explore')}
                 style={({ pressed }) => [styles.shopButton, { backgroundColor: theme.primary }, pressed && styles.pressed]}>
-                <ThemedText style={[styles.shopButtonText, { color: theme.primaryForeground }]}>Shop now</ThemedText>
+                <ThemedText style={[styles.shopButtonText, { color: theme.primaryForeground }]}>Shop now  ›</ThemedText>
               </Pressable>
             </View>
+            <ThemedText accessibilityElementsHidden style={styles.heroWordmark}>kitcomart</ThemedText>
             <Image
               accessibilityLabel="Kitcomart shopper with groceries"
               contentFit="contain"
@@ -100,23 +108,13 @@ export default function HomeScreen() {
             />
           </View>
 
-          {home?.promotionalBanners[0] ? (
-            <Image
-              accessibilityLabel={home.promotionalBanners[0].altText}
-              contentFit="cover"
-              source={{ uri: home.promotionalBanners[0].imageUrl }}
-              style={styles.promoImage}
-              transition={200}
-            />
-          ) : null}
-
           <View style={styles.sectionHeader}>
             <View>
               <ThemedText style={[styles.eyebrow, { color: theme.primary }]}>AISLES</ThemedText>
-              <ThemedText style={styles.sectionTitle}>Shop by category</ThemedText>
+              <ThemedText style={styles.sectionTitle}>Shop groceries & essentials</ThemedText>
             </View>
             <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')}>
-              <ThemedText type="linkPrimary">View all</ThemedText>
+              <ThemedText type="linkPrimary">See all  ›</ThemedText>
             </Pressable>
           </View>
 
@@ -131,25 +129,60 @@ export default function HomeScreen() {
                   {category.imageUrl ? (
                     <Image contentFit="cover" source={{ uri: category.imageUrl }} style={StyleSheet.absoluteFill} />
                   ) : (
-                    <ThemedText style={styles.categoryEmoji}>{category.emoji ?? '🛍️'}</ThemedText>
+                    <SymbolView
+                      name={{ ios: 'basket', android: 'shopping_bag', web: 'shopping_bag' }}
+                      size={26}
+                      tintColor={theme.primary}
+                    />
                   )}
                 </View>
-                <ThemedText numberOfLines={2} style={styles.categoryName}>{category.name}</ThemedText>
+                <ThemedText numberOfLines={1} style={styles.categoryName}>{category.name}</ThemedText>
               </Pressable>
             ))}
             {!loading && !home?.categories.length ? (
-              <ThemedText themeColor="textSecondary">Browse all of our grocery essentials.</ThemedText>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/(tabs)/explore')}
+                style={[styles.categoryFallback, { borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }]}>
+                <ThemedText type="linkPrimary">Browse all products</ThemedText>
+              </Pressable>
             ) : null}
           </ScrollView>
 
+          <View style={[styles.promoCallout, { backgroundColor: theme.secondary }]}>
+            <View style={styles.promoCalloutCopy}>
+              <ThemedText style={styles.promoEyebrow}>EVERYDAY ESSENTIALS</ThemedText>
+              <ThemedText style={styles.promoTitle}>Stock up, made simple</ThemedText>
+              <ThemedText style={styles.promoDescription}>
+                Pantry staples and household favorites, all in one place.
+              </ThemedText>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/(tabs)/explore')}
+              style={[styles.promoButton, { backgroundColor: theme.primary }]}>
+              <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>Browse products  ›</ThemedText>
+            </Pressable>
+          </View>
+
+          {home?.promotionalBanners[1] ? (
+            <Image
+              accessibilityLabel={home.promotionalBanners[1].altText}
+              contentFit="cover"
+              source={{ uri: home.promotionalBanners[1].imageUrl }}
+              style={styles.promoImage}
+              transition={200}
+            />
+          ) : null}
+
           <View style={styles.sectionHeader}>
             <View>
-              <ThemedText style={[styles.eyebrow, { color: theme.primary }]}>FRESH TO THE MARKET</ThemedText>
-              <ThemedText style={styles.sectionTitle}>Recently added</ThemedText>
+              <ThemedText style={[styles.eyebrow, { color: theme.primary }]}>THE MARKET</ThemedText>
+              <ThemedText style={styles.sectionTitle}>Browse products</ThemedText>
             </View>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')}>
-              <ThemedText type="linkPrimary">Browse all</ThemedText>
-            </Pressable>
+            <ThemedText themeColor="textSecondary" style={styles.productCount}>
+              {products.length} {products.length === 1 ? 'product' : 'products'}
+            </ThemedText>
           </View>
 
           {loading ? (
@@ -169,9 +202,19 @@ export default function HomeScreen() {
           ) : (
             <ThemedView type="backgroundElement" style={styles.emptyState}>
               <ThemedText style={styles.emptyTitle}>No products to show yet</ThemedText>
-              <ThemedText themeColor="textSecondary">New grocery essentials will appear here soon.</ThemedText>
+              <ThemedText themeColor="textSecondary">Please check back soon.</ThemedText>
             </ThemedView>
           )}
+
+          {home?.promotionalBanners[2] ? (
+            <Image
+              accessibilityLabel={home.promotionalBanners[2].altText}
+              contentFit="cover"
+              source={{ uri: home.promotionalBanners[2].imageUrl }}
+              style={styles.promoImage}
+              transition={200}
+            />
+          ) : null}
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
@@ -221,15 +264,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   hero: {
-    minHeight: 218,
+    minHeight: 200,
     overflow: 'hidden',
     justifyContent: 'center',
-    borderRadius: 18,
+    borderRadius: 16,
     backgroundColor: '#2D4A3E',
-    padding: Spacing.four,
+    padding: Spacing.three,
   },
   heroCopy: {
-    width: '66%',
+    width: '58%',
     gap: Spacing.two,
     zIndex: 1,
   },
@@ -241,22 +284,37 @@ const styles = StyleSheet.create({
   heroTitle: {
     color: '#FFFFFF',
     fontFamily: 'Fraunces',
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: 27,
+    lineHeight: 31,
     fontWeight: '700',
   },
-  heroSubtitle: {
-    color: '#E8F0E9',
-    fontSize: 11,
-    lineHeight: 16,
+  heroAccent: {
+    color: '#A8D4B8',
+    fontFamily: 'Fraunces',
+    fontWeight: '700',
+  },
+  heroWordmark: {
+    position: 'absolute',
+    top: 24,
+    left: 18,
+    color: 'rgba(255,255,255,0.07)',
+    fontFamily: 'Fraunces',
+    fontSize: 46,
+    fontWeight: '700',
+    letterSpacing: -2,
   },
   shopButton: {
     alignSelf: 'flex-start',
-    minHeight: 38,
+    minHeight: 40,
     justifyContent: 'center',
-    borderRadius: 9,
+    borderRadius: 11,
     paddingHorizontal: Spacing.three,
     marginTop: Spacing.one,
+    shadowColor: '#D96C3F',
+    shadowOpacity: 0.28,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
   },
   shopButtonText: {
     fontSize: 12,
@@ -275,6 +333,48 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#F2ECE3',
   },
+  promoCallout: {
+    gap: Spacing.three,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 22,
+    padding: Spacing.four,
+  },
+  promoCalloutCopy: {
+    gap: Spacing.two,
+  },
+  promoEyebrow: {
+    alignSelf: 'flex-start',
+    overflow: 'hidden',
+    borderRadius: 20,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+  },
+  promoTitle: {
+    color: '#FFFFFF',
+    fontFamily: 'Fraunces',
+    fontSize: 24,
+    lineHeight: 30,
+  },
+  promoDescription: {
+    color: 'rgba(255,255,255,0.78)',
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  promoButton: {
+    minHeight: 44,
+    alignSelf: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 11,
+    paddingHorizontal: Spacing.three,
+  },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -288,34 +388,41 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginTop: Spacing.one,
     fontFamily: 'Fraunces',
-    fontSize: 23,
-    lineHeight: 29,
+    fontSize: 21,
+    lineHeight: 27,
+  },
+  productCount: {
+    fontSize: 12,
   },
   categoryList: {
     gap: Spacing.three,
     paddingBottom: Spacing.one,
   },
   categoryItem: {
-    width: 78,
+    width: 80,
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: 6,
   },
   categoryImageFrame: {
-    width: 72,
-    height: 72,
+    width: 64,
+    height: 64,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderRadius: 14,
-  },
-  categoryEmoji: {
-    fontSize: 26,
+    borderRadius: 15,
   },
   categoryName: {
     textAlign: 'center',
     fontSize: 11,
     fontWeight: '600',
+  },
+  categoryFallback: {
+    minHeight: 64,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: Spacing.three,
   },
   productGrid: {
     flexDirection: 'row',

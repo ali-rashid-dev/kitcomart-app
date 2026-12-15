@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AuthScreenHeader } from '@/components/auth-screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -57,17 +58,14 @@ export default function ForgotPasswordScreen() {
           <ScrollView
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled">
-            <View style={styles.header}>
-              <ThemedText style={[styles.brand, { color: theme.primary }]}>Kitcomart</ThemedText>
-              <ThemedText type="subtitle" style={styles.title}>
-                {sent ? 'Check your email' : 'Forgot your password?'}
-              </ThemedText>
-              <ThemedText themeColor="textSecondary" style={styles.subtitle}>
-                {sent
+            <AuthScreenHeader
+              title={sent ? 'Check your email' : 'Forgot your password?'}
+              subtitle={
+                sent
                   ? 'If an account exists for that email, a password reset link is on its way.'
-                  : 'Enter the email address associated with your account.'}
-              </ThemedText>
-            </View>
+                  : 'Enter the email address associated with your account.'
+              }
+            />
 
             {sent ? (
               <Link href="./login" asChild>
@@ -163,22 +161,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     padding: Spacing.four,
-  },
-  header: {
-    gap: Spacing.two,
-    marginBottom: Spacing.five,
-  },
-  brand: {
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-  },
-  title: {
-    fontSize: 32,
-    lineHeight: 38,
-  },
-  subtitle: {
-    fontSize: 16,
   },
   form: {
     gap: Spacing.three,

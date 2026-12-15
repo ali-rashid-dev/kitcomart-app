@@ -1,4 +1,3 @@
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { Platform } from 'react-native';
 
 import { authClient } from '@/lib/auth-client';
@@ -26,6 +25,18 @@ export async function googleLogin(): Promise<boolean> {
   if (Platform.OS === 'ios' && !iosClientId) {
     throw new Error('Google sign-in is not configured: missing iOS OAuth client ID.');
   }
+
+  const { GoogleSignin } = await import('@react-native-google-signin/google-signin').catch(
+    (error: unknown) => {
+      if (error instanceof Error && error.message.includes('RNGoogleSignin')) {
+        throw new Error(
+          'Google Sign-In is not available in this app build. Rebuild and reinstall the development build, then restart Metro.',
+        );
+      }
+
+      throw error;
+    },
+  );
 
   GoogleSignin.configure({
     webClientId,

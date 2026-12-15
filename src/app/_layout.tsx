@@ -7,7 +7,7 @@ import {
   Manrope_600SemiBold,
   Manrope_700Bold,
 } from '@expo-google-fonts/manrope';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 
@@ -33,15 +33,39 @@ export default function RootLayout() {
   const rootNavigationState = useRootNavigationState();
   const segments = useSegments();
   const router = useRouter();
+  const isAuthenticated = status === 'authenticated';
+  const didResolveInitialAuth = useRef(false);
   const isProtectedRoute = segments.some((segment) =>
     ['account', 'checkout', 'profile'].includes(segment),
   );
 
   useEffect(() => {
-    if (rootNavigationState?.key && status === 'unauthenticated' && isProtectedRoute) {
+    if (!rootNavigationState?.key || status === 'loading' || !segments[0]) return;
+
+    if (!didResolveInitialAuth.current) {
+      didResolveInitialAuth.current = true;
+      if (segments[0] === '(tabs)' && !isAuthenticated) {
+        router.replace('/(auth)/login');
+      } else if (segments[0] === '(auth)' && isAuthenticated) {
+        router.replace('/(tabs)');
+      }
+      return;
+    }
+
+    if (status === 'unauthenticated' && isProtectedRoute) {
       router.replace('/(auth)/login');
     }
-  }, [isProtectedRoute, rootNavigationState?.key, router, status]);
+  }, [isAuthenticated, isProtectedRoute, rootNavigationState?.key, router, segments, status]);
+
+  const isStartupGroup = segments[0] === '(tabs)' || segments[0] === '(auth)';
+  const initialRouteResolved =
+    !isStartupGroup || (isAuthenticated ? segments[0] !== '(auth)' : segments[0] === '(auth)');
+  const splashReady =
+    Boolean(frauncesLoaded || frauncesError) &&
+    Boolean(manropeLoaded || manropeError) &&
+    status !== 'loading' &&
+    Boolean(rootNavigationState?.key) &&
+    initialRouteResolved;
 
   if ((!frauncesLoaded && !frauncesError) || (!manropeLoaded && !manropeError)) {
     return null;
@@ -67,7 +91,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(auth)" />
       </Stack>
-      <AnimatedSplashOverlay />
+      <AnimatedSplashOverlay isReady={splashReady} />
     </ThemeProvider>
   );
 }

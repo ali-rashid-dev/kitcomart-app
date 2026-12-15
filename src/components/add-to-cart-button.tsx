@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -23,9 +23,23 @@ export function AddToCartButton({
   disabled?: boolean;
 }) {
   const theme = useTheme();
-  const [status, setStatus] = useState<'idle' | 'loading' | 'added' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [feedback, setFeedback] = useState<{
+    productId: string;
+    variantId?: string;
+    requestId: number;
+    status: 'loading' | 'added' | 'error';
+    errorMessage?: string;
+  } | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestId = useRef(0);
+  const currentItem = useRef({ productId, variantId });
+  useLayoutEffect(() => {
+    currentItem.current = { productId, variantId };
+  }, [productId, variantId]);
+  const status =
+    feedback?.productId === productId && feedback.variantId === variantId
+      ? feedback.status
+      : 'idle';
 
   useEffect(() => () => {
     if (resetTimer.current) clearTimeout(resetTimer.current);
@@ -34,19 +48,37 @@ export function AddToCartButton({
   async function addItem() {
     if (disabled || status === 'loading') return;
     if (resetTimer.current) clearTimeout(resetTimer.current);
-    setStatus('loading');
-    setErrorMessage('');
+    const request = ++requestId.current;
+    const submittedItem = { productId, variantId };
+    const isCurrentItem = () =>
+      request === requestId.current &&
+      currentItem.current.productId === submittedItem.productId &&
+      currentItem.current.variantId === submittedItem.variantId;
+    setFeedback({ ...submittedItem, requestId: request, status: 'loading' });
     try {
-      await cartStore.add(productId, quantity, variantId);
-      setStatus('added');
-      resetTimer.current = setTimeout(() => setStatus('idle'), 1600);
+      const added = await cartStore.add(productId, quantity, variantId);
+      if (!added || !isCurrentItem()) return;
+      setFeedback({ ...submittedItem, requestId: request, status: 'added' });
+      resetTimer.current = setTimeout(() => {
+        if (request === requestId.current) setFeedback(null);
+      }, 1600);
     } catch (cause) {
-      setStatus('error');
+      if (!isCurrentItem()) return;
       if (cause instanceof ApiRequestError && cause.status === 401) {
-        setErrorMessage('Sign in to add items to your cart.');
+        setFeedback({
+          ...submittedItem,
+          requestId: request,
+          status: 'error',
+          errorMessage: 'Sign in to add items to your cart.',
+        });
         router.replace('/(auth)/login');
       } else {
-        setErrorMessage(cause instanceof Error ? cause.message : 'Unable to add this item.');
+        setFeedback({
+          ...submittedItem,
+          requestId: request,
+          status: 'error',
+          errorMessage: cause instanceof Error ? cause.message : 'Unable to add this item.',
+        });
       }
     }
   }
@@ -95,7 +127,7 @@ export function AddToCartButton({
       </Pressable>
       {status === 'error' ? (
         <ThemedText accessibilityRole="alert" style={[styles.error, { color: theme.destructive }]}>
-          {errorMessage} Try again.
+          {feedback?.errorMessage} Try again.
         </ThemedText>
       ) : null}
     </View>

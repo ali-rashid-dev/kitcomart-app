@@ -63,6 +63,9 @@ const emptyTotals: CartTotals = {
 
 let state: CartState = { status: 'idle', lines: [], totals: emptyTotals };
 let loading = false;
+let accountId: string | null | undefined;
+let accountGeneration = 0;
+let requestQueue: Promise<void> = Promise.resolve();
 const listeners = new Set<() => void>();
 
 function emitChange() {
@@ -85,14 +88,36 @@ async function requestCart(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', body?: o
   return response.data;
 }
 
-async function applyMutation(method: 'POST' | 'PATCH' | 'DELETE', body: object) {
+function enqueueCartRequest(
+  generation: number,
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  body?: object,
+) {
+  const request = requestQueue.then(() => {
+    if (generation !== accountGeneration) return undefined;
+    return requestCart(method, body);
+  });
+  requestQueue = request.then(() => undefined, () => undefined);
+  return request;
+}
+
+async function applyMutation(method: 'POST' | 'PATCH' | 'DELETE', body: object): Promise<boolean> {
+  const generation = accountGeneration;
   setState({ ...state, status: 'loading', error: undefined });
   try {
-    const cart = await requestCart(method, body);
+    const cart = await enqueueCartRequest(generation, method, body);
+    if (!cart || generation !== accountGeneration) return false;
     setState({ status: 'success', lines: cart.lines, totals: cart.totals });
+    return true;
   } catch (cause) {
+    if (generation !== accountGeneration) return false;
     const error = cause instanceof Error ? cause.message : 'Unable to update your cart.';
-    setState({ ...state, status: 'error', error });
+    setState({
+      ...state,
+      status: 'error',
+      error,
+      needsSignIn: cause instanceof ApiRequestError && cause.status === 401,
+    });
     throw cause;
   }
 }
@@ -107,14 +132,27 @@ export const cartStore = {
     return () => listeners.delete(listener);
   },
 
+  setAccount(nextAccountId: string | null) {
+    if (accountId === nextAccountId) return;
+    accountId = nextAccountId;
+    accountGeneration += 1;
+    loading = false;
+    setState({ status: 'idle', lines: [], totals: emptyTotals });
+    if (nextAccountId) void this.load(true);
+  },
+
   async load(force = false) {
+    if (!accountId) return;
     if (loading || (state.status === 'success' && !force)) return;
+    const generation = accountGeneration;
     loading = true;
     setState({ ...state, status: 'loading', error: undefined });
     try {
-      const cart = await requestCart('GET');
+      const cart = await enqueueCartRequest(generation, 'GET');
+      if (!cart || generation !== accountGeneration) return;
       setState({ status: 'success', lines: cart.lines, totals: cart.totals });
     } catch (cause) {
+      if (generation !== accountGeneration) return;
       setState({
         ...state,
         status: 'error',
@@ -122,7 +160,7 @@ export const cartStore = {
         needsSignIn: cause instanceof ApiRequestError && cause.status === 401,
       });
     } finally {
-      loading = false;
+      if (generation === accountGeneration) loading = false;
     }
   },
 

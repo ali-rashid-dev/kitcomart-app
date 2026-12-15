@@ -21,14 +21,18 @@ export function CartQuantityControl({
 }) {
   const theme = useTheme();
   const [error, setError] = useState<string>();
+  const [pending, setPending] = useState(false);
 
-  function updateQuantity(nextQuantity: number) {
+  async function updateQuantity(nextQuantity: number) {
     setError(undefined);
-    void cartStore
-      .updateQuantity(productId, nextQuantity, variantId)
-      .catch((cause: unknown) => setError(
-        cause instanceof Error ? cause.message : 'Unable to update this item.',
-      ));
+    setPending(true);
+    try {
+      await cartStore.updateQuantity(productId, nextQuantity, variantId);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to update this item.');
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -38,6 +42,7 @@ export function CartQuantityControl({
         onChange={updateQuantity}
         max={max}
         label={label}
+        disabled={pending}
       />
       {error ? (
         <ThemedText accessibilityRole="alert" style={[styles.error, { color: theme.destructive }]}>

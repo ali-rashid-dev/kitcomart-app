@@ -1,4 +1,5 @@
 import { authClient } from '@/lib/auth-client';
+import { cartStore } from '@/services/cart';
 
 export async function logoutUser() {
   const { error } = await authClient.signOut();
@@ -6,4 +7,6 @@ export async function logoutUser() {
   if (error) {
     throw new Error(error.message);
   }
+
+  cartStore.setAccount(null);
 }

@@ -14,6 +14,7 @@ import { useColorScheme } from 'react-native';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Colors } from '@/constants/theme';
 import { useAuth } from '@/features/auth/use-auth';
+import { cartStore } from '@/services/cart';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,7 +30,7 @@ export default function RootLayout() {
     ManropeSemiBold: Manrope_600SemiBold,
     ManropeBold: Manrope_700Bold,
   });
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const rootNavigationState = useRootNavigationState();
   const segments = useSegments();
   const router = useRouter();
@@ -39,6 +40,14 @@ export default function RootLayout() {
   const isProtectedRoute = segments.some((segment) =>
     ['account', 'cart', 'checkout', 'profile'].includes(segment),
   );
+
+  useEffect(() => {
+    if (status === 'authenticated' && user?.id) {
+      cartStore.setAccount(user.id);
+    } else if (status === 'unauthenticated') {
+      cartStore.setAccount(null);
+    }
+  }, [status, user?.id]);
 
   useEffect(() => {
     if (!rootNavigationState?.key || status === 'loading' || !segments[0]) return;

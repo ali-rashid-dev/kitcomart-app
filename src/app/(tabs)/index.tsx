@@ -66,6 +66,7 @@ export default function HomeScreen() {
       <SafeAreaView style={styles.safeArea}>
         <StoreTopBar />
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.content,
             {

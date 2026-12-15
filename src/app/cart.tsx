@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { QuantityStepper } from '@/components/quantity-stepper';
+import { CartQuantityControl } from '@/components/cart-quantity-control';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -28,15 +28,6 @@ export default function CartScreen() {
   useEffect(() => {
     void cartStore.load();
   }, []);
-
-  function updateQuantity(line: CartLine, quantity: number) {
-    setActionError(undefined);
-    void cartStore
-      .updateQuantity(line.productId, quantity, line.variantId)
-      .catch((cause: unknown) => setActionError(
-        cause instanceof Error ? cause.message : 'Unable to update this item.',
-      ));
-  }
 
   function removeItem(line: CartLine) {
     setActionError(undefined);
@@ -87,6 +78,20 @@ export default function CartScreen() {
             </ThemedView>
           ) : cart.lines.length ? (
             <>
+              {cart.status === 'error' ? (
+                <ThemedView type="backgroundElement" style={styles.loadError}>
+                  <ThemedText>{cart.error}</ThemedText>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => cart.needsSignIn
+                      ? router.replace('/(auth)/login')
+                      : void cartStore.load(true)}>
+                    <ThemedText type="linkPrimary">
+                      {cart.needsSignIn ? 'Sign in to continue' : 'Retry'}
+                    </ThemedText>
+                  </Pressable>
+                </ThemedView>
+              ) : null}
               {cart.lines.map((line) => (
                 <View
                   key={`${line.productId}:${line.variantId ?? 'simple'}`}
@@ -112,9 +117,10 @@ export default function CartScreen() {
                       {formatPrice(line.effectivePrice)}
                     </ThemedText>
                     <View style={styles.itemActions}>
-                      <QuantityStepper
-                        value={line.quantity}
-                        onChange={(quantity) => updateQuantity(line, quantity)}
+                      <CartQuantityControl
+                        productId={line.productId}
+                        variantId={line.variantId}
+                        quantity={line.quantity}
                         max={line.maxQuantity}
                         label={line.name}
                       />
@@ -254,6 +260,14 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     padding: Spacing.four,
     borderRadius: 16,
+  },
+  loadError: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+    padding: Spacing.three,
+    borderRadius: 12,
   },
   emptyTitle: {
     fontFamily: 'Fraunces',

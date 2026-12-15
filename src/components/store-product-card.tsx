@@ -149,6 +149,7 @@ export function StoreProductCard({
           <CartQuantityControl
             productId={product.id}
             quantity={cartLine.quantity}
+            max={cartLine.maxQuantity}
             label={product.name}
           />
         ) : (

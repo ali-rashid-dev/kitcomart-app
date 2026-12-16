@@ -56,7 +56,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <View className="dark flex-1 bg-background">
+    <View className="flex-1 bg-background">
       <SafeAreaView className="flex-1 bg-background">
         <StoreTopBar />
         <FlatList

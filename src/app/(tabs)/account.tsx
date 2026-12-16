@@ -651,6 +651,14 @@ export default function AccountScreen() {
                 ) : null}
                 <Pressable
                   accessibilityRole="button"
+                  onPress={() => router.push('/notifications')}
+                  className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-xl border"
+                  style={{ borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }}>
+                  <MaterialCommunityIcons name="bell-outline" size={18} color={theme.secondary} />
+                  <ThemedText className="text-base font-bold">Notifications</ThemedText>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
                   accessibilityState={{ disabled: isSigningOut }}
                   disabled={isSigningOut}
                   onPress={() => void handleSignOut()}

@@ -56,7 +56,6 @@ export type CartState = {
 type CartMutationInput =
   | {
       type: 'add';
-      product: CatalogProduct;
       productId: string;
       quantity: number;
       variantId?: string;
@@ -101,111 +100,6 @@ const emptyTotals: CartTotals = {
 async function requestCart(signal?: AbortSignal): Promise<CartResponse> {
   const response = await apiRequest<CartResponse>('/cart', { signal });
   return response.data;
-}
-
-function getOptimisticLine(
-  product: CatalogProduct,
-  quantity: number,
-  variantId?: string,
-): CartLine {
-  const variant = product.variants.find((item) => item.id === variantId);
-  const price = Number(variant?.price ?? product.price);
-  const salePriceValue = variant?.salePrice ?? (variant ? null : product.salePrice);
-  const salePrice = salePriceValue === null ? null : Number(salePriceValue);
-  const hasSale = salePrice !== null && salePrice > 0 && salePrice < price;
-  const effectivePrice = hasSale ? salePrice : price;
-  const attributes = variant?.attributes ?? {};
-  const attributeLabel = Object.entries(attributes)
-    .map(([key, value]) => `${key}: ${value}`)
-    .join(' · ');
-
-  return {
-    id: `optimistic:${product.id}:${variantId ?? 'simple'}`,
-    productId: product.id,
-    variantId: variant?.id ?? null,
-    sku: variant?.sku ?? null,
-    attributes,
-    name: product.name,
-    slug: product.slug,
-    price,
-    salePrice,
-    effectivePrice,
-    discountPercent: hasSale ? Math.round(((price - effectivePrice) / price) * 100) : 0,
-    originalTotal: Math.round(price * quantity * 100) / 100,
-    quantity,
-    unit: attributeLabel || (product.category?.name ? `1 ${product.category.name.toLowerCase()}` : '1 pack'),
-    image: variant?.imageUrl || product.imageUrl || '🛒',
-    maxQuantity: 99,
-    total: Math.round(effectivePrice * quantity * 100) / 100,
-    enabled: true,
-  };
-}
-
-function calculateOptimisticTotals(lines: CartLine[]): CartTotals {
-  const activeLines = lines.filter((line) => line.enabled);
-  const subtotal = Math.round(
-    activeLines.reduce((sum, line) => sum + line.effectivePrice * line.quantity, 0) * 100,
-  ) / 100;
-  const originalSubtotal = Math.round(
-    activeLines.reduce((sum, line) => sum + line.price * line.quantity, 0) * 100,
-  ) / 100;
-  const discountAmount = Math.max(0, Math.round((originalSubtotal - subtotal) * 100) / 100);
-  const deliveryFee = subtotal <= 0 ? 0 : subtotal >= 3000 ? 0 : subtotal >= 2000 ? 40 : subtotal >= 1000 ? 70 : 100;
-  const platformFee = subtotal > 0 ? 20 : 0;
-  const tax = 0;
-
-  return {
-    subtotal,
-    originalSubtotal,
-    discountAmount,
-    discountPercent: originalSubtotal > 0 && discountAmount > 0
-      ? Math.round((discountAmount / originalSubtotal) * 100)
-      : 0,
-    deliveryFee,
-    platformFee,
-    tax,
-    total: Math.round((subtotal + deliveryFee + platformFee + tax) * 100) / 100,
-    itemCount: activeLines.reduce((count, line) => count + line.quantity, 0),
-  };
-}
-
-function applyOptimisticMutation(cart: CartResponse, input: CartMutationInput): CartResponse {
-  const lineIndex = cart.lines.findIndex(
-    (line) => line.productId === input.productId && line.variantId === (input.variantId ?? null),
-  );
-  let lines = cart.lines;
-
-  if (input.type === 'add') {
-    if (lineIndex >= 0) {
-      lines = cart.lines.map((line, index) =>
-        index === lineIndex
-          ? {
-              ...line,
-              quantity: line.quantity + input.quantity,
-              originalTotal: line.price * (line.quantity + input.quantity),
-              total: line.effectivePrice * (line.quantity + input.quantity),
-            }
-          : line,
-      );
-    } else {
-      lines = [...cart.lines, getOptimisticLine(input.product, input.quantity, input.variantId)];
-    }
-  } else if (input.type === 'remove' || input.quantity === 0) {
-    lines = cart.lines.filter((_, index) => index !== lineIndex);
-  } else if (lineIndex >= 0) {
-    lines = cart.lines.map((line, index) =>
-      index === lineIndex
-        ? {
-            ...line,
-            quantity: input.quantity,
-            originalTotal: line.price * input.quantity,
-            total: line.effectivePrice * input.quantity,
-          }
-        : line,
-    );
-  }
-
-  return { ...cart, lines, totals: calculateOptimisticTotals(lines) };
 }
 
 async function sendCartMutation({
@@ -302,15 +196,13 @@ export function useCartMutations() {
     mutationKey,
     scope: { id: `cart-${accountId ?? 'signed-out'}` },
     mutationFn: sendCartMutation,
-    onMutate: async ({ input, accountId: mutationAccountId }) => {
+    onMutate: async ({ accountId: mutationAccountId }) => {
       const mutationQueryKey = queryKeys.cart(mutationAccountId);
       await queryClient.cancelQueries({ queryKey: mutationQueryKey, exact: true });
-      const previousCart = queryClient.getQueryData<CartResponse>(mutationQueryKey);
-      if (previousCart || input.type === 'add') {
-        const cart = previousCart ?? { id: '', lines: [], totals: emptyTotals };
-        queryClient.setQueryData(mutationQueryKey, applyOptimisticMutation(cart, input));
-      }
-      return { previousCart, queryKey: mutationQueryKey };
+      return {
+        previousCart: queryClient.getQueryData<CartResponse>(mutationQueryKey),
+        queryKey: mutationQueryKey,
+      };
     },
     onError: (_error, _input, context) => {
       if (context?.previousCart) {
@@ -352,7 +244,7 @@ export function useCartMutations() {
   return {
     isPending,
     add: (product: CatalogProduct, quantity = 1, variantId?: string) =>
-      mutate({ type: 'add', product, productId: product.id, quantity, variantId }),
+      mutate({ type: 'add', productId: product.id, quantity, variantId }),
     updateQuantity: (productId: string, quantity: number, variantId?: string | null) =>
       mutate({ type: 'update', productId, quantity, variantId }),
     remove: (productId: string, variantId?: string | null) =>

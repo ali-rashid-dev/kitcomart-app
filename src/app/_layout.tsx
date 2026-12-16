@@ -10,7 +10,7 @@ import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { useFonts } from 'expo-font';
 import { useEffect, useRef, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { QueryProvider } from '@/components/query-provider';
@@ -22,7 +22,6 @@ import { PortalHost } from '@rn-primitives/portal';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   const [fontsLoaded, fontsError] = useFonts({
     Fraunces: Fraunces_700Bold,
     FrauncesSemiBold: Fraunces_600SemiBold,
@@ -40,7 +39,7 @@ export default function RootLayout() {
   const previousAccountId = useRef<string | null>(null);
   const [initialAuthResolved, setInitialAuthResolved] = useState(false);
   const isProtectedRoute = segments.some((segment) =>
-    ['account', 'cart', 'checkout', 'profile'].includes(segment),
+    ['account', 'cart', 'checkout', 'profile', 'notifications', 'order'].includes(segment),
   );
 
   useEffect(() => {
@@ -103,8 +102,8 @@ export default function RootLayout() {
 
   return (
     <QueryProvider>
-      <ThemeProvider value={NAV_THEME[colorScheme === 'dark' ? 'dark' : 'light']}>
-        <View className={colorScheme === 'dark' ? 'dark flex-1' : 'flex-1'}>
+      <ThemeProvider value={NAV_THEME.light}>
+        <View className="flex-1">
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="(auth)" />

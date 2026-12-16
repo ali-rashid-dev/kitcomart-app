@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Check, LoaderCircle, ShoppingCart } from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
@@ -61,6 +62,7 @@ export function AddToCartButton({
         return;
       }
       setFeedback({ ...submittedItem, requestId: request, status: 'added' });
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       resetTimer.current = setTimeout(() => {
         if (request === requestId.current) setFeedback(null);
       }, 1600);

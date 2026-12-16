@@ -218,11 +218,11 @@ export default function CartScreen() {
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => router.push('/(tabs)/explore')}
+                  onPress={() => router.push('/checkout')}
                   className="mt-2 min-h-[46px] items-center justify-center rounded-xl px-6"
                   style={{ backgroundColor: theme.primary }}>
                   <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>
-                    Continue shopping
+                    Proceed to checkout
                   </ThemedText>
                 </Pressable>
               </View>

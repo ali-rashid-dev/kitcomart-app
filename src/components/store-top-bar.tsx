@@ -1,52 +1,59 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+import { useCartState } from '@/services/cart-queries';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
-
-import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
-import { useCartState } from '@/services/cart-queries';
+import { Bell, Settings, ShoppingCart } from 'lucide-react-native';
+import { View } from 'react-native';
 
 export function StoreTopBar() {
-  const theme = useTheme();
   const { totals } = useCartState();
 
   return (
-    <View
-      className="w-full border-b shadow-md"
-      style={{ backgroundColor: theme.backgroundElement, borderBottomColor: theme.backgroundSelected }}>
-      <View className="w-full max-w-[800px] flex-row items-center justify-between self-center px-6 py-2">
+    <View className="w-full border-b border-border bg-background">
+      <View className="w-full max-w-[800px] flex-row items-center justify-between self-center px-4 py-2">
         <Image
           accessibilityLabel="Kitcomart"
           contentFit="contain"
           contentPosition="left center"
           source={require('@/assets/images/kitcomart-logo.png')}
-          style={{ width: 150, height: 68 }}
+          style={{ width: 142, height: 60 }}
         />
-        <View className="flex-row gap-3">
-          <View
-            accessible
-            accessibilityRole="image"
+        <View className="flex-row items-center gap-1">
+          <Button
             accessibilityLabel="Notifications"
-            className="h-10 w-10 items-center justify-center rounded-xl border"
-            style={{ backgroundColor: theme.accent, borderColor: theme.backgroundSelected }}>
-            <MaterialCommunityIcons name="bell-outline" size={22} color={theme.secondary} />
-          </View>
-          <Pressable
-            accessibilityRole="button"
+            className="h-10 w-10 rounded-xl"
+            onPress={() => router.push('/(tabs)/orders')}
+            size="icon"
+            variant="ghost">
+            <Bell color="#B9AA98" size={20} />
+          </Button>
+          <Button
             accessibilityLabel={`Shopping cart, ${totals.itemCount} items`}
+            className="relative h-10 w-10 rounded-xl"
             onPress={() => router.push('/cart')}
-            className="h-10 w-10 items-center justify-center rounded-xl border"
-            style={{ backgroundColor: theme.accent, borderColor: theme.backgroundSelected }}>
-            <MaterialCommunityIcons name="cart-outline" size={22} color={theme.secondary} />
+            size="icon"
+            variant="ghost">
+            <ShoppingCart color="#B9AA98" size={20} />
             {totals.itemCount > 0 ? (
-              <View className="absolute -right-1 -top-1 h-[18px] min-w-[18px] items-center justify-center rounded-full px-1" style={{ backgroundColor: theme.destructive }}>
-                <ThemedText className="text-[9px] font-bold text-white">
+              <Badge
+                className="absolute -right-1 -top-1 h-5 min-w-5 border-background px-1"
+                variant="destructive">
+                <Text className="text-[9px] font-bold">
                   {totals.itemCount > 99 ? '99+' : totals.itemCount}
-                </ThemedText>
-              </View>
+                </Text>
+              </Badge>
             ) : null}
-          </Pressable>
+          </Button>
+          <Button
+            accessibilityLabel="Settings"
+            className="h-10 w-10 rounded-xl"
+            onPress={() => router.push('/(tabs)/account')}
+            size="icon"
+            variant="ghost">
+            <Settings color="#E17C4E" size={20} />
+          </Button>
         </View>
       </View>
     </View>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -61,11 +61,17 @@ function toForm(profile: AccountProfile): ProfileForm {
 }
 
 function getAddressLines(form: ProfileForm) {
+  const houseNo = form.houseNo.trim();
+  const street = form.street.trim();
+  const area = form.area.trim();
+  const city = form.city.trim();
+  const postalCode = form.postalCode.trim();
+
   return [
-    form.houseNo && `House ${form.houseNo}`,
-    form.street,
-    form.area,
-    [form.city, form.postalCode].filter(Boolean).join(' '),
+    houseNo && `House ${houseNo}`,
+    street,
+    area,
+    [city, postalCode].filter(Boolean).join(' '),
   ].filter(Boolean);
 }
 
@@ -199,6 +205,11 @@ export default function AccountScreen() {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string>();
   const [saved, setSaved] = useState(false);
+  const activeAccountIdRef = useRef(user?.id ?? null);
+  const editingAccountIdRef = useRef(editingAccountId);
+  useLayoutEffect(() => {
+    activeAccountIdRef.current = user?.id ?? null;
+  }, [user?.id]);
   const profile = profileQuery.data;
   const editing = Boolean(user?.id && editingAccountId === user.id);
   const form = (editing ? draft : null) ?? (profile ? toForm(profile) : null);
@@ -250,12 +261,14 @@ export default function AccountScreen() {
   function cancelEditing() {
     setDraft(null);
     setEditingAccountId(null);
+    editingAccountIdRef.current = null;
     setSaved(false);
     updateProfile.reset();
   }
 
   async function handleSave() {
     if (!form || !profile || !user?.id || !isDirty || Object.keys(errors).length > 0) return;
+    const accountId = user.id;
     const input: ProfileUpdate = {
       name: form.name.trim(),
       phone: form.phone.replace(/\s+/g, '') || undefined,
@@ -267,9 +280,16 @@ export default function AccountScreen() {
     };
 
     try {
-      await updateProfile.mutateAsync(input);
+      await updateProfile.save(input);
+      if (
+        activeAccountIdRef.current !== accountId ||
+        editingAccountIdRef.current !== accountId
+      ) {
+        return;
+      }
       setDraft(null);
       setEditingAccountId(null);
+      editingAccountIdRef.current = null;
       setSaved(true);
     } catch {
       // The mutation error is rendered below; retain the draft for correction or retry.
@@ -356,9 +376,11 @@ export default function AccountScreen() {
                       {profile.email}
                     </ThemedText>
                     <View className="mt-3 flex-row items-center gap-1.5 rounded-full px-3 py-1.5" style={{ backgroundColor: theme.accent }}>
-                      <MaterialCommunityIcons name="check-decagram" size={15} color={theme.secondary} />
+                      {profile.emailVerified && (
+                        <MaterialCommunityIcons name="check-decagram" size={15} color={theme.secondary} />
+                      )}
                       <ThemedText className="text-xs font-bold" style={{ color: theme.secondary }}>
-                        {profile.role === 'ADMIN' ? 'Administrator' : 'Verified Customer'}
+                        {profile.role === 'ADMIN' ? 'Administrator' : 'Customer'}
                       </ThemedText>
                     </View>
                     <ThemedText themeColor="textSecondary" className="mt-2 text-xs">
@@ -427,6 +449,7 @@ export default function AccountScreen() {
                       onPress={() => {
                         setDraft(toForm(profile));
                         setEditingAccountId(user.id);
+                        editingAccountIdRef.current = user.id;
                         setSaved(false);
                         updateProfile.reset();
                       }}
@@ -440,7 +463,7 @@ export default function AccountScreen() {
                     <ProfileField
                       label="Full name"
                       value={form.name}
-                      editable={editing}
+                      editable={editing && !updateProfile.isPending}
                       placeholder="Your full name"
                       onChangeText={(value) => updateField('name', value)}
                       error={editing ? errors.name : undefined}
@@ -459,7 +482,7 @@ export default function AccountScreen() {
                     <ProfileField
                       label="Phone number"
                       value={form.phone}
-                      editable={editing}
+                      editable={editing && !updateProfile.isPending}
                       placeholder="+92 3XX XXXXXXX"
                       keyboardType="phone-pad"
                       onChangeText={(value) => updateField('phone', value)}
@@ -469,7 +492,7 @@ export default function AccountScreen() {
                     <ProfileField
                       label="House / Flat no."
                       value={form.houseNo}
-                      editable={editing}
+                      editable={editing && !updateProfile.isPending}
                       placeholder="e.g. 25-B"
                       onChangeText={(value) => updateField('houseNo', value)}
                       error={editing ? errors.houseNo : undefined}
@@ -490,7 +513,7 @@ export default function AccountScreen() {
                     <ProfileField
                       label="Street"
                       value={form.street}
-                      editable={editing}
+                      editable={editing && !updateProfile.isPending}
                       placeholder="e.g. Main Boulevard"
                       onChangeText={(value) => updateField('street', value)}
                       error={editing ? errors.street : undefined}
@@ -499,7 +522,7 @@ export default function AccountScreen() {
                     <ProfileField
                       label="Area / colony / society"
                       value={form.area}
-                      editable={editing}
+                      editable={editing && !updateProfile.isPending}
                       placeholder="e.g. DHA Phase 6"
                       onChangeText={(value) => updateField('area', value)}
                       error={editing ? errors.area : undefined}
@@ -508,7 +531,7 @@ export default function AccountScreen() {
                     <ProfileField
                       label="City"
                       value={form.city}
-                      editable={editing}
+                      editable={editing && !updateProfile.isPending}
                       placeholder="e.g. Lahore"
                       onChangeText={(value) => updateField('city', value)}
                       error={editing ? errors.city : undefined}
@@ -517,7 +540,7 @@ export default function AccountScreen() {
                     <ProfileField
                       label="Postal code"
                       value={form.postalCode}
-                      editable={editing}
+                      editable={editing && !updateProfile.isPending}
                       placeholder="54792"
                       keyboardType="number-pad"
                       onChangeText={(value) => updateField('postalCode', value)}

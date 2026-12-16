@@ -1,11 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { ArrowRight } from 'lucide-react-native';
+import { View } from 'react-native';
 import Svg, { Text as SvgText } from 'react-native-svg';
 
-import { ThemedText } from '@/components/themed-text';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
 
 export function HomeHero() {
   return (
@@ -36,25 +37,23 @@ export function HomeHero() {
 
       <View className="z-10 w-3/5 gap-[14px]">
         <View>
-          <ThemedText className="font-display text-2xl font-bold leading-7 text-white" numberOfLines={1}>
+          <Text className="font-display text-2xl font-bold leading-7 text-white" numberOfLines={1}>
             Ghar Ka Har
-          </ThemedText>
-          <ThemedText className="font-display text-2xl font-bold leading-7 text-[#A8D4B8]" numberOfLines={1}>
+          </Text>
+          <Text className="font-display text-2xl font-bold leading-7 text-[#A8D4B8]" numberOfLines={1}>
             Zaroori
-          </ThemedText>
-          <ThemedText className="font-display text-2xl font-bold leading-7 text-white" numberOfLines={1}>
+          </Text>
+          <Text className="font-display text-2xl font-bold leading-7 text-white" numberOfLines={1}>
             Saaman.
-          </ThemedText>
+          </Text>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
+        <Button
           onPress={() => router.push('/(tabs)/explore')}
-          className="h-10 flex-row items-center gap-2 self-start rounded-xl bg-[#D96C3F] px-[18px] shadow-lg"
-          style={({ pressed }) => ({ opacity: pressed ? 0.78 : 1 })}>
-          <ThemedText className="text-[13px] font-bold text-white">Shop Now</ThemedText>
-          <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
-        </Pressable>
+          className="h-10 self-start rounded-xl bg-[#D96C3F] px-[18px] shadow-lg">
+          <Text className="text-[13px] font-bold text-white">Shop Now</Text>
+          <ArrowRight color="#FFFFFF" size={15} />
+        </Button>
       </View>
 
       <Image

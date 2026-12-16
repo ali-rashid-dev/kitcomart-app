@@ -1,0 +1,73 @@
+import { DarkTheme, DefaultTheme } from 'expo-router';
+
+export const THEME = {
+  light: {
+    background: 'hsl(40 33% 95%)',
+    foreground: 'hsl(27 16% 17%)',
+    card: 'hsl(40 100% 99%)',
+    cardForeground: 'hsl(27 16% 17%)',
+    popover: 'hsl(40 100% 99%)',
+    popoverForeground: 'hsl(27 16% 17%)',
+    primary: 'hsl(18 54% 54%)',
+    primaryForeground: 'hsl(40 100% 99%)',
+    secondary: 'hsl(82 15% 34%)',
+    secondaryForeground: 'hsl(40 100% 99%)',
+    muted: 'hsl(35 33% 90%)',
+    mutedForeground: 'hsl(31 9% 47%)',
+    accent: 'hsl(32 39% 89%)',
+    accentForeground: 'hsl(27 16% 17%)',
+    destructive: 'hsl(5 57% 51%)',
+    border: 'hsl(36 25% 87%)',
+    input: 'hsl(36 25% 87%)',
+    ring: 'hsl(18 54% 54%)',
+    radius: '0.75rem',
+  },
+  dark: {
+    background: 'hsl(27 16% 10%)',
+    foreground: 'hsl(38 41% 94%)',
+    card: 'hsl(27 16% 14%)',
+    cardForeground: 'hsl(38 41% 94%)',
+    popover: 'hsl(27 16% 14%)',
+    popoverForeground: 'hsl(38 41% 94%)',
+    primary: 'hsl(18 69% 59%)',
+    primaryForeground: 'hsl(28 31% 11%)',
+    secondary: 'hsl(148 24% 28%)',
+    secondaryForeground: 'hsl(38 41% 94%)',
+    muted: 'hsl(32 18% 16%)',
+    mutedForeground: 'hsl(33 19% 66%)',
+    accent: 'hsl(27 29% 18%)',
+    accentForeground: 'hsl(38 41% 94%)',
+    destructive: 'hsl(9 69% 61%)',
+    border: 'hsl(30 16% 22%)',
+    input: 'hsl(30 16% 22%)',
+    ring: 'hsl(18 69% 59%)',
+    radius: '0.75rem',
+  },
+};
+
+export const NAV_THEME = {
+  light: {
+    ...DefaultTheme,
+    colors: {
+      ...DefaultTheme.colors,
+      background: THEME.light.background,
+      border: THEME.light.border,
+      card: THEME.light.card,
+      notification: THEME.light.destructive,
+      primary: THEME.light.primary,
+      text: THEME.light.foreground,
+    },
+  },
+  dark: {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      background: THEME.dark.background,
+      border: THEME.dark.border,
+      card: THEME.dark.card,
+      notification: THEME.dark.destructive,
+      primary: THEME.dark.primary,
+      text: THEME.dark.foreground,
+    },
+  },
+};

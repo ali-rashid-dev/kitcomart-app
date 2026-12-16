@@ -1,6 +1,6 @@
 import '../global.css';
 
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRootNavigationState, useRouter, useSegments } from 'expo-router';
+import { Stack, ThemeProvider, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Manrope_400Regular } from '@expo-google-fonts/manrope/400Regular';
@@ -10,13 +10,14 @@ import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { useFonts } from 'expo-font';
 import { useEffect, useRef, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { useColorScheme, View } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { QueryProvider } from '@/components/query-provider';
-import { Colors } from '@/constants/theme';
+import { NAV_THEME } from '@/lib/theme';
 import { useAuth } from '@/features/auth/use-auth';
 import { queryClient, queryKeys } from '@/services/query-client';
+import { PortalHost } from '@rn-primitives/portal';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -100,28 +101,17 @@ export default function RootLayout() {
     return null;
   }
 
-  const colors = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
-  const baseTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
-  const navigationTheme = {
-    ...baseTheme,
-    colors: {
-      ...baseTheme.colors,
-      primary: colors.primary,
-      background: colors.background,
-      card: colors.backgroundElement,
-      text: colors.text,
-      border: colors.backgroundSelected,
-    },
-  };
-
   return (
     <QueryProvider>
-      <ThemeProvider value={navigationTheme}>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="(auth)" />
-        </Stack>
-        <AnimatedSplashOverlay isReady={splashReady} />
+      <ThemeProvider value={NAV_THEME[colorScheme === 'dark' ? 'dark' : 'light']}>
+        <View className={colorScheme === 'dark' ? 'dark flex-1' : 'flex-1'}>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="(auth)" />
+          </Stack>
+          <AnimatedSplashOverlay isReady={splashReady} />
+          <PortalHost />
+        </View>
       </ThemeProvider>
     </QueryProvider>
   );

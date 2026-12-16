@@ -1,10 +1,10 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
+import { Check, LoaderCircle, ShoppingCart } from 'lucide-react-native';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
 import { ApiRequestError } from '@/services/api';
 import { useCartMutations } from '@/services/cart-queries';
 import type { CatalogProduct } from '@/services/catalog';
@@ -20,7 +20,6 @@ export function AddToCartButton({
   variantId?: string;
   disabled?: boolean;
 }) {
-  const theme = useTheme();
   const cartMutations = useCartMutations();
   const [feedback, setFeedback] = useState<{
     productId: string;
@@ -86,33 +85,31 @@ export function AddToCartButton({
     }
   }
 
-  const backgroundColor = disabled
-    ? theme.backgroundSelected
-    : status === 'added'
-      ? theme.success
-      : status === 'error'
-        ? theme.destructive
-        : theme.primary;
-
   return (
     <View className="flex-1 gap-1">
-      <Pressable
-        accessibilityRole="button"
+      <Button
         accessibilityLabel={status === 'added' ? `${product.name} added to cart` : `Add ${product.name} to cart`}
         accessibilityState={{ disabled: disabled || status === 'loading' || cartMutations.isPending }}
         disabled={disabled || status === 'loading' || cartMutations.isPending}
         onPress={() => void addItem()}
-        className="min-h-[42px] flex-row items-center justify-center gap-2 rounded-xl px-2"
-        style={({ pressed }) => ({ backgroundColor, opacity: pressed ? 0.84 : 1 })}>
-        <MaterialCommunityIcons
-          color={disabled ? theme.textSecondary : theme.primaryForeground}
-          name={status === 'added' ? 'check' : status === 'loading' || cartMutations.isPending ? 'loading' : 'cart-plus'}
-          size={18}
-        />
-        <ThemedText
-          numberOfLines={1}
-          className="text-xs font-bold"
-          style={{ color: disabled ? theme.textSecondary : theme.primaryForeground }}>
+        className={`min-h-[42px] rounded-xl px-2 ${
+          status === 'error'
+            ? ''
+            : status === 'added'
+              ? 'bg-secondary'
+              : disabled
+                ? 'bg-muted'
+                : ''
+        }`}
+        variant={status === 'error' ? 'destructive' : status === 'added' ? 'secondary' : 'default'}>
+        {status === 'added' ? (
+          <Check color="#F7F2EA" size={17} />
+        ) : status === 'loading' || cartMutations.isPending ? (
+          <LoaderCircle className="animate-spin" color="#211811" size={17} />
+        ) : (
+          <ShoppingCart color={disabled ? '#B9AA98' : '#211811'} size={17} />
+        )}
+        <Text numberOfLines={1} className="text-xs font-bold">
           {status === 'loading'
             ? 'Adding…'
             : cartMutations.isPending
@@ -124,12 +121,12 @@ export function AddToCartButton({
                 : disabled
                   ? 'Unavailable'
                   : 'Add to cart'}
-        </ThemedText>
-      </Pressable>
+        </Text>
+      </Button>
       {status === 'error' ? (
-        <ThemedText accessibilityRole="alert" className="text-center text-[10px] leading-[14px]" style={{ color: theme.destructive }}>
+        <Text accessibilityRole="alert" className="text-center text-[10px] leading-[14px] text-destructive">
           {feedback?.errorMessage} Try again.
-        </ThemedText>
+        </Text>
       ) : null}
     </View>
   );

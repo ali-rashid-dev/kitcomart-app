@@ -1,18 +1,9 @@
-import {
-  Tabs,
-  TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
-  TabListProps,
-} from 'expo-router/ui';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { TabList, TabSlot, TabTrigger, Tabs, type TabListProps, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentProps } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { ClipboardList, Home, Store, UserRound, type LucideIcon } from 'lucide-react-native';
 
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
-import { useTheme } from '@/hooks/use-theme';
+import { Text } from '@/components/ui/text';
 
 export default function AppTabs() {
   return (
@@ -21,16 +12,16 @@ export default function AppTabs() {
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton icon="home-variant">Home</TabButton>
+            <TabButton icon={Home}>Home</TabButton>
           </TabTrigger>
           <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton icon="storefront">Shop</TabButton>
+            <TabButton icon={Store}>Shop</TabButton>
           </TabTrigger>
           <TabTrigger name="orders" href="/orders" asChild>
-            <TabButton icon="receipt">Order</TabButton>
+            <TabButton icon={ClipboardList}>Order</TabButton>
           </TabTrigger>
           <TabTrigger name="account" href="/account" asChild>
-            <TabButton icon="account-circle">Account</TabButton>
+            <TabButton icon={UserRound}>Account</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -40,42 +31,35 @@ export default function AppTabs() {
 
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
   Pick<ComponentProps<typeof Pressable>, 'ref'> & {
-    icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
+    icon: LucideIcon;
   };
 
 export function TabButton({ children, icon, isFocused, ...props }: TabButtonProps) {
-  const theme = useTheme();
+  const Icon = icon;
 
   return (
-    <Pressable {...props} className="flex-1" style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-      <ThemedView
-        type={isFocused ? 'accent' : 'backgroundElement'}
-        className="w-full items-center gap-1 rounded-[10px] px-1 py-1">
-        <MaterialCommunityIcons
-          name={icon}
-          size={20}
-          color={isFocused ? theme.primary : theme.textSecondary}
-        />
-        <ThemedText type="small" themeColor={isFocused ? 'primary' : 'textSecondary'}>
+    <Pressable {...props} className="flex-1 active:opacity-70">
+      <View
+        className={`w-full items-center gap-1 rounded-xl px-1 py-2 ${
+          isFocused ? 'bg-accent' : 'bg-background'
+        }`}>
+        <Icon color={isFocused ? '#E17C4E' : '#B9AA98'} size={20} />
+        <Text className={`text-xs ${isFocused ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
           {children}
-        </ThemedText>
-      </ThemedView>
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
 export function CustomTabList(props: TabListProps) {
-  const theme = useTheme();
-
   return (
-    <ThemedView
+    <View
       {...props}
-      type="backgroundElement"
-      className="absolute bottom-0 left-0 right-0 z-10 w-full items-center justify-center border-t px-4 py-2"
-      style={{ borderTopColor: theme.backgroundSelected }}>
-      <ThemedView type="backgroundElement" className="w-full max-w-[800px] flex-row items-center justify-around">
+      className="dark absolute bottom-0 left-0 right-0 z-10 w-full items-center justify-center border-t border-border bg-background px-4 py-2">
+      <View className="w-full max-w-[800px] flex-row items-center justify-around">
         {props.children}
-      </ThemedView>
-    </ThemedView>
+      </View>
+    </View>
   );
 }

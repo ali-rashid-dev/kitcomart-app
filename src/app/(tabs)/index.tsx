@@ -1,38 +1,34 @@
 import { Image } from 'expo-image';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, ChevronRight, Search } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
-  Pressable,
   RefreshControl,
   ScrollView,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Text } from '@/components/ui/text';
 import { HomeHero } from '@/components/home-hero';
-import { StoreTopBar } from '@/components/store-top-bar';
 import { StoreProductCard } from '@/components/store-product-card';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { StoreTopBar } from '@/components/store-top-bar';
+import { Colors, Spacing } from '@/constants/theme';
 import { getHome } from '@/services/catalog';
 import { queryKeys } from '@/services/query-client';
 
 export default function HomeScreen() {
-  const theme = useTheme();
   const { width } = useWindowDimensions();
   const isCompact = width < 600;
   const isTablet = width >= 600 && width < 960;
-  const columns = isCompact ? 2 : isTablet ? 3 : 4;
-  const productWidth = isCompact ? '48%' : isTablet ? '31.3%' : '23.5%';
-  const contentPadding = isCompact ? Spacing.three : isTablet ? Spacing.four : Spacing.five;
+  const contentPadding = isCompact ? Spacing.three : Spacing.four;
+  const contentWidth = Math.min(width, 1120) - contentPadding * 2;
+  const productWidth = (contentWidth - 12) / 2;
   const [query, setQuery] = useState('');
   const homeQuery = useQuery({
     queryKey: queryKeys.home,
@@ -60,15 +56,15 @@ export default function HomeScreen() {
   );
 
   return (
-    <ThemedView className="flex-1">
-      <SafeAreaView className="flex-1">
+    <View className="dark flex-1 bg-background">
+      <SafeAreaView className="flex-1 bg-background">
         <StoreTopBar />
         <FlatList
-          key={`home-products-${columns}`}
+          key="home-products-two-columns"
           data={products}
           keyExtractor={(product) => product.id}
-          numColumns={columns}
-          columnWrapperStyle={{ justifyContent: 'space-between' }}
+          numColumns={2}
+          columnWrapperStyle={{ gap: 12 }}
           renderItem={renderProduct}
           initialNumToRender={6}
           maxToRenderPerBatch={6}
@@ -76,7 +72,7 @@ export default function HomeScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             width: '100%',
-            maxWidth: isCompact ? 800 : 1120,
+            maxWidth: 1120,
             alignSelf: 'center',
             paddingHorizontal: contentPadding,
             paddingTop: Spacing.three,
@@ -87,264 +83,209 @@ export default function HomeScreen() {
             <RefreshControl
               refreshing={isRefreshing}
               onRefresh={() => void homeQuery.refetch()}
-              tintColor={theme.primary}
-              colors={[theme.primary]}
+              tintColor={Colors.dark.primary}
+              colors={[Colors.dark.primary]}
             />
           }
           ListHeaderComponent={
             <View className="mb-7 gap-6">
               {home?.promotionalBanners[0] ? (
-                <View className="overflow-hidden rounded-2xl border" style={{ borderColor: theme.backgroundSelected }}>
+                <View className="overflow-hidden rounded-2xl border border-border">
                   <Image
                     accessibilityLabel={`${home.promotionalBanners[0].altText}, sponsored`}
                     cachePolicy="memory-disk"
                     contentFit="cover"
                     source={{ uri: home.promotionalBanners[0].imageUrl }}
-                    style={{ width: '100%', aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6, backgroundColor: theme.accent }}
+                    style={{
+                      width: '100%',
+                      aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6,
+                      backgroundColor: Colors.dark.accent,
+                    }}
                     transition={180}
                   />
                   <View className="absolute bottom-2 right-2 rounded-full bg-black/50 px-2 py-1">
-                    <ThemedText className="text-[9px] font-bold uppercase tracking-wider text-white">Sponsored</ThemedText>
+                    <Text className="text-[9px] font-bold uppercase tracking-wider text-white">
+                      Sponsored
+                    </Text>
                   </View>
                 </View>
               ) : null}
 
-              <View
-                className="min-h-[52px] flex-row items-center gap-2 rounded-2xl border pl-4"
-                style={{
-                  backgroundColor: theme.backgroundElement,
-                  borderColor: theme.backgroundSelected,
-                  shadowColor: '#322D27',
-                  shadowOpacity: 0.06,
-                  shadowRadius: 12,
-                  shadowOffset: { width: 0, height: 4 },
-                  elevation: 2,
-                }}>
-                <MaterialCommunityIcons name="magnify" size={20} color={theme.textSecondary} />
-                <TextInput
+              <View className="h-12 flex-row items-center gap-2 rounded-xl border border-border bg-card px-3">
+                <Search color="#B9AA98" size={20} />
+                <Input
                   accessibilityLabel="Search groceries and essentials"
                   autoCapitalize="none"
+                  className="h-12 flex-1 rounded-xl border-0 bg-transparent px-1 text-sm shadow-none"
                   maxLength={100}
                   onChangeText={setQuery}
                   onSubmitEditing={openSearch}
                   placeholder="Search groceries and essentials"
-                  placeholderTextColor={theme.textSecondary}
                   returnKeyType="search"
-                  className="h-11 flex-1 py-0 text-sm"
-                  style={{ color: theme.text }}
                   value={query}
                 />
-                <Pressable
-                  accessibilityRole="button"
+                <Button
                   accessibilityLabel="Submit search"
+                  className="h-9 w-9 rounded-lg bg-accent"
                   onPress={openSearch}
-                  className="mr-1 h-10 w-10 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: theme.accent }}>
-                  <MaterialCommunityIcons name="arrow-right" size={19} color={theme.secondary} />
-                </Pressable>
+                  size="icon"
+                  variant="ghost">
+                  <ArrowRight color="#E17C4E" size={18} />
+                </Button>
               </View>
 
               <HomeHero />
 
               <View className="mt-1">
                 <View className="mb-3 flex-row items-center justify-between gap-3">
-                  <View className="flex-1 flex-row items-center gap-2">
-                    <View className="h-8 w-8 items-center justify-center rounded-xl" style={{ backgroundColor: theme.accent }}>
-                      <MaterialCommunityIcons name="shopping-outline" size={17} color={theme.primary} />
-                    </View>
-                    <View className="flex-1">
-                      <ThemedText className="font-display text-xl leading-6">Shop by category</ThemedText>
-                      <ThemedText themeColor="textSecondary" className="mt-0.5 text-xs">
-                        Find your everyday essentials
-                      </ThemedText>
-                    </View>
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
+                  <Text className="font-display text-xl leading-6">Shop by category</Text>
+                  <Button
                     accessibilityLabel="See all categories"
+                    className="h-9 rounded-full px-3"
                     onPress={() => router.push('/(tabs)/explore')}
-                    className="min-h-9 flex-row items-center gap-1 rounded-full border px-3"
-                    style={{ borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }}>
-                    <ThemedText className="text-xs font-bold" style={{ color: theme.primary }}>See all</ThemedText>
-                    <MaterialCommunityIcons name="chevron-right" size={16} color={theme.primary} />
-                  </Pressable>
+                    variant="ghost">
+                    <Text className="text-xs font-bold text-primary">See all</Text>
+                    <ChevronRight color="#E17C4E" size={16} />
+                  </Button>
                 </View>
 
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 12, paddingBottom: 4 }}>
+                  contentContainerClassName="gap-2 pb-1">
                   {home?.categories.map((category) => (
-                    <Pressable
-                      accessibilityRole="button"
+                    <Button
+                      accessibilityLabel={`Shop ${category.name}`}
+                      className="h-10 rounded-full border-border bg-card px-4"
                       key={category.id}
-                      onPress={() => router.push({ pathname: '/(tabs)/explore', params: { category: category.id } })}
-                      className="w-[76px] items-center gap-2">
-                      <View
-                        className="h-[68px] w-[68px] items-center justify-center overflow-hidden rounded-2xl border"
-                        style={{
-                          backgroundColor: theme.backgroundElement,
-                          borderColor: theme.backgroundSelected,
-                          shadowColor: '#322D27',
-                          shadowOpacity: 0.05,
-                          shadowRadius: 6,
-                          shadowOffset: { width: 0, height: 2 },
-                          elevation: 1,
-                        }}>
-                        {category.imageUrl ? (
-                          <Image
-                            accessibilityLabel={category.name}
-                            cachePolicy="memory-disk"
-                            contentFit="cover"
-                            source={{ uri: category.imageUrl }}
-                            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-                            transition={180}
-                          />
-                        ) : (
-                          <SymbolView
-                            name={{ ios: 'basket', android: 'shopping_bag', web: 'shopping_bag' }}
-                            size={26}
-                            tintColor={theme.primary}
-                          />
-                        )}
-                      </View>
-                      <ThemedText numberOfLines={1} className="w-full text-center text-[11px] font-semibold">
-                        {category.name}
-                      </ThemedText>
-                    </Pressable>
+                      onPress={() =>
+                        router.push({
+                          pathname: '/(tabs)/explore',
+                          params: { category: category.id },
+                        })
+                      }
+                      variant="outline">
+                      <Text className="text-xs font-semibold">{category.name}</Text>
+                    </Button>
                   ))}
                   {!loading && !home?.categories.length ? (
-                    <Pressable
-                      accessibilityRole="button"
+                    <Button
+                      className="h-10 rounded-full border-border bg-card px-4"
                       onPress={() => router.push('/(tabs)/explore')}
-                      className="min-h-[68px] justify-center rounded-2xl border px-4"
-                      style={{ borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }}>
-                      <ThemedText type="linkPrimary">Browse all products</ThemedText>
-                    </Pressable>
+                      variant="outline">
+                      <Text className="text-xs font-semibold">Browse all products</Text>
+                    </Button>
                   ) : null}
                 </ScrollView>
               </View>
 
               {home?.promotionalBanners[1] ? (
-                <View className="overflow-hidden rounded-2xl border" style={{ borderColor: theme.backgroundSelected }}>
+                <View className="overflow-hidden rounded-2xl border border-border">
                   <Image
                     accessibilityLabel={`${home.promotionalBanners[1].altText}, sponsored`}
                     cachePolicy="memory-disk"
                     contentFit="cover"
                     source={{ uri: home.promotionalBanners[1].imageUrl }}
-                    style={{ width: '100%', aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6, backgroundColor: theme.accent }}
+                    style={{
+                      width: '100%',
+                      aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6,
+                      backgroundColor: Colors.dark.accent,
+                    }}
                     transition={180}
                   />
                   <View className="absolute bottom-2 right-2 rounded-full bg-black/50 px-2 py-1">
-                    <ThemedText className="text-[9px] font-bold uppercase tracking-wider text-white">Sponsored</ThemedText>
+                    <Text className="text-[9px] font-bold uppercase tracking-wider text-white">
+                      Sponsored
+                    </Text>
                   </View>
                 </View>
               ) : null}
 
               <View className="mt-1 flex-row items-end justify-between gap-3">
                 <View className="flex-1">
-                  <View className="flex-row items-center gap-2">
-                    <MaterialCommunityIcons name="basket-outline" size={20} color={theme.primary} />
-                    <ThemedText className="font-display text-[23px] leading-[29px]">Browse products</ThemedText>
-                  </View>
-                  <ThemedText themeColor="textSecondary" className="mt-1 text-xs leading-5">
+                  <Text className="font-display text-[23px] leading-[29px]">Browse products</Text>
+                  <Text className="mt-1 text-xs leading-5 text-muted-foreground">
                     Discover groceries and household favorites.
-                  </ThemedText>
+                  </Text>
                 </View>
-                <View className="mb-1 rounded-full px-2.5 py-1" style={{ backgroundColor: theme.accent }}>
-                  <ThemedText className="text-[10px] font-bold" style={{ color: theme.secondary }}>
+                <View className="mb-1 rounded-full bg-accent px-2.5 py-1">
+                  <Text className="text-[10px] font-bold text-accent-foreground">
                     {products.length} {products.length === 1 ? 'item' : 'items'}
-                  </ThemedText>
+                  </Text>
                 </View>
               </View>
             </View>
           }
           ListEmptyComponent={
             loading ? (
-              <View className="flex-row flex-wrap justify-between">
+              <View className="flex-row flex-wrap gap-3">
                 {[0, 1, 2, 3].map((item) => (
                   <View
                     key={item}
-                    className="mb-4 aspect-[0.72] overflow-hidden rounded-[18px] border"
-                    style={{
-                      width: productWidth,
-                      backgroundColor: theme.backgroundElement,
-                      borderColor: theme.backgroundSelected,
-                    }}>
-                    <View className="aspect-square" style={{ backgroundColor: theme.accent }} />
+                    className="aspect-[0.72] overflow-hidden rounded-2xl border border-border bg-card"
+                    style={{ width: productWidth }}>
+                    <View className="aspect-square bg-muted" />
                     <View className="gap-2 p-3">
-                      <View className="h-2 w-2/3 rounded-full" style={{ backgroundColor: theme.backgroundSelected }} />
-                      <View className="h-3 w-full rounded-full" style={{ backgroundColor: theme.backgroundSelected }} />
-                      <View className="h-3 w-4/5 rounded-full" style={{ backgroundColor: theme.backgroundSelected }} />
-                      <View className="mt-2 h-8 rounded-xl" style={{ backgroundColor: theme.accent }} />
+                      <View className="h-2 w-2/3 rounded-full bg-muted" />
+                      <View className="h-3 w-full rounded-full bg-muted" />
+                      <View className="h-3 w-4/5 rounded-full bg-muted" />
+                      <View className="mt-2 h-8 rounded-xl bg-accent" />
                     </View>
                   </View>
                 ))}
               </View>
             ) : error ? (
-              <ThemedView
-                type="backgroundElement"
-                className="items-center gap-2 rounded-2xl border p-6"
-                style={{ borderColor: theme.backgroundSelected }}>
-                <View className="h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: theme.accent }}>
-                  <MaterialCommunityIcons name="wifi-alert" size={24} color={theme.primary} />
-                </View>
-                <ThemedText className="mt-1 text-center font-display text-lg">
+              <View className="items-center gap-2 rounded-2xl border border-border bg-card p-6">
+                <Text className="mt-1 text-center font-display text-lg">
                   The market is taking a moment
-                </ThemedText>
-                <ThemedText themeColor="textSecondary" className="text-center text-sm">{error}</ThemedText>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => void homeQuery.refetch()}
-                  className="mt-2 min-h-11 flex-row items-center gap-2 rounded-xl px-5"
-                  style={{ backgroundColor: theme.primary }}>
-                  <MaterialCommunityIcons name="refresh" size={17} color={theme.primaryForeground} />
-                  <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>Try again</ThemedText>
-                </Pressable>
-              </ThemedView>
+                </Text>
+                <Text className="text-center text-sm text-muted-foreground">{error}</Text>
+                <Button
+                  className="mt-2 min-h-11 rounded-xl px-5"
+                  onPress={() => void homeQuery.refetch()}>
+                  <Text className="font-bold">Try again</Text>
+                </Button>
+              </View>
             ) : (
-              <ThemedView
-                type="backgroundElement"
-                className="items-center gap-2 rounded-2xl border p-6"
-                style={{ borderColor: theme.backgroundSelected }}>
-                <View className="h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: theme.accent }}>
-                  <MaterialCommunityIcons name="basket-outline" size={24} color={theme.primary} />
-                </View>
-                <ThemedText className="font-display text-lg">No products to show yet</ThemedText>
-                <ThemedText themeColor="textSecondary" className="text-center text-sm">Please check back soon.</ThemedText>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push('/(tabs)/explore')}
-                  className="mt-2 min-h-11 flex-row items-center gap-2 rounded-xl px-5"
-                  style={{ backgroundColor: theme.primary }}>
-                  <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>
-                    Browse all products
-                  </ThemedText>
-                  <MaterialCommunityIcons name="arrow-right" size={17} color={theme.primaryForeground} />
-                </Pressable>
-              </ThemedView>
+              <View className="items-center gap-2 rounded-2xl border border-border bg-card p-6">
+                <Text className="font-display text-lg">No products to show yet</Text>
+                <Text className="text-center text-sm text-muted-foreground">
+                  Please check back soon.
+                </Text>
+                <Button
+                  className="mt-2 min-h-11 rounded-xl px-5"
+                  onPress={() => router.push('/(tabs)/explore')}>
+                  <Text className="font-bold">Browse all products</Text>
+                  <ArrowRight color="#211811" size={17} />
+                </Button>
+              </View>
             )
           }
           ListFooterComponent={
             home?.promotionalBanners[2] ? (
-              <View className="mt-2 overflow-hidden rounded-2xl border" style={{ borderColor: theme.backgroundSelected }}>
+              <View className="mt-2 overflow-hidden rounded-2xl border border-border">
                 <Image
                   accessibilityLabel={`${home.promotionalBanners[2].altText}, sponsored`}
                   cachePolicy="memory-disk"
                   contentFit="cover"
                   source={{ uri: home.promotionalBanners[2].imageUrl }}
-                  style={{ width: '100%', aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6, backgroundColor: theme.accent }}
+                  style={{
+                    width: '100%',
+                    aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6,
+                    backgroundColor: Colors.dark.accent,
+                  }}
                   transition={180}
                 />
                 <View className="absolute bottom-2 right-2 rounded-full bg-black/50 px-2 py-1">
-                  <ThemedText className="text-[9px] font-bold uppercase tracking-wider text-white">Sponsored</ThemedText>
+                  <Text className="text-[9px] font-bold uppercase tracking-wider text-white">
+                    Sponsored
+                  </Text>
                 </View>
               </View>
             ) : undefined
           }
         />
-
       </SafeAreaView>
-    </ThemedView>
+    </View>
   );
 }

@@ -232,6 +232,13 @@ async function sendCartMutation({
       'STALE_ACCOUNT',
     );
   }
+  if ((await authClient.getCookie()) !== authCookie) {
+    throw new ApiRequestError(
+      'Your account changed before this cart update could be sent.',
+      401,
+      'STALE_ACCOUNT',
+    );
+  }
 
   const method = input.type === 'add' ? 'POST' : input.type === 'update' ? 'PATCH' : 'DELETE';
   const body = {
@@ -312,10 +319,8 @@ export function useCartMutations() {
         queryClient.removeQueries({ queryKey: context.queryKey, exact: true });
       }
     },
-    onSuccess: (cart, variables, context) => {
-      if (variables.accountId === accountId) {
-        queryClient.setQueryData(context.queryKey, cart);
-      }
+    onSuccess: (cart, _variables, context) => {
+      queryClient.setQueryData(context.queryKey, cart);
     },
     onSettled: (_cart, error, _input, context) => {
       if (error && context) {

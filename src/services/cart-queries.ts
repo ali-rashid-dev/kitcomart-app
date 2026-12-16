@@ -1,4 +1,4 @@
-import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/features/auth/use-auth';
 import { authClient } from '@/lib/auth-client';
@@ -84,6 +84,7 @@ type CartMutationVariables = {
 };
 
 const cartMutationReservations = new Set<string>();
+const cartMutationReservationListeners = new Map<string, Set<() => void>>();
 
 const emptyTotals: CartTotals = {
   subtotal: 0,
@@ -148,7 +149,7 @@ async function sendCartMutation({
   return response.data;
 }
 
-export function useCartState(): CartState & { refetch: () => Promise<void> } {
+export function useCartState(): CartState & { refetch: () => Promise<CartState> } {
   const auth = useAuth();
   const accountId = auth.status === 'authenticated' ? auth.user?.id ?? null : null;
   const query = useQuery({
@@ -166,9 +167,68 @@ export function useCartState(): CartState & { refetch: () => Promise<void> } {
     error: query.error instanceof Error ? query.error.message : undefined,
     needsSignIn: query.error instanceof ApiRequestError && query.error.status === 401,
     refetch: async () => {
-      await query.refetch();
+      const result = await query.refetch();
+      const data = result.data;
+      const error = result.error;
+      return {
+        status: result.isError ? 'error' : data ? 'success' : 'idle',
+        lines: data?.lines ?? [],
+        totals: data?.totals ?? emptyTotals,
+        error: error instanceof Error ? error.message : undefined,
+        needsSignIn: error instanceof ApiRequestError && error.status === 401,
+      };
     },
   };
+}
+
+export async function waitForCartMutations(
+  queryClient: QueryClient,
+  accountId: string,
+): Promise<Error[]> {
+  const mutationKey = queryKeys.cartMutation(accountId);
+  const startedAt = Date.now();
+  const pendingAtStart = new Set(
+    queryClient
+      .getMutationCache()
+      .findAll({ mutationKey })
+      .filter((mutation) => mutation.state.status === 'pending'),
+  );
+  const hasPending = () =>
+    cartMutationReservations.has(accountId) ||
+    queryClient.isMutating({ mutationKey }) > 0;
+
+  if (hasPending()) {
+    await new Promise<void>((resolve) => {
+      const check = () => {
+        if (hasPending()) return;
+        unsubscribeMutationCache();
+        reservationListeners.delete(check);
+        if (reservationListeners.size === 0) {
+          cartMutationReservationListeners.delete(accountId);
+        }
+        resolve();
+      };
+      const reservationListeners = cartMutationReservationListeners.get(accountId) ?? new Set();
+      cartMutationReservationListeners.set(accountId, reservationListeners);
+      reservationListeners.add(check);
+      let unsubscribeMutationCache = () => {};
+      unsubscribeMutationCache = queryClient.getMutationCache().subscribe(check);
+      check();
+    });
+  }
+
+  return queryClient
+    .getMutationCache()
+    .findAll({ mutationKey })
+    .filter((mutation) =>
+      pendingAtStart.has(mutation) || mutation.state.submittedAt >= startedAt,
+    )
+    .filter((mutation) => mutation.state.status === 'error')
+    .map((mutation) =>
+      mutation.state.error instanceof Error
+        ? mutation.state.error
+        : new Error('Unable to update your cart.'),
+    );
 }
 
 export function useCartLine(productId: string, variantId?: string | null) {
@@ -238,6 +298,7 @@ export function useCartMutations() {
       return await mutation.mutateAsync({ input, accountId, authCookie });
     } finally {
       cartMutationReservations.delete(accountId);
+      cartMutationReservationListeners.get(accountId)?.forEach((listener) => listener());
     }
   }
 

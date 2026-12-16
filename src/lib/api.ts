@@ -108,7 +108,12 @@ export const customerApi = {
     apiRequest<CatalogProduct[]>(`/products${query ? `?${query}` : ''}`, { signal }, { includeAuthCookie: false }),
   product: (slug: string, signal?: AbortSignal) =>
     apiRequest<CatalogProduct>(`/products/${encodeURIComponent(slug)}`, { signal }, { includeAuthCookie: false }),
-  cart: (signal?: AbortSignal) => apiRequest<CartResponse>('/cart', { signal }),
+  cart: (signal?: AbortSignal, authCookie?: string | null) =>
+    apiRequest<CartResponse>(
+      '/cart',
+      { signal },
+      authCookie === undefined ? {} : { authCookie },
+    ),
   addCartItem: (input: { productId: string; variantId?: string; quantity: number }) =>
     apiRequest<CartResponse>('/cart/items', { method: 'POST', body: JSON.stringify(input) }),
   updateCartItem: (input: { productId: string; variantId?: string | null; quantity: number }) =>
@@ -118,8 +123,12 @@ export const customerApi = {
   profile: () => apiRequest<AccountProfile>('/profile'),
   updateProfile: (input: Record<string, unknown>) =>
     apiRequest<AccountProfile>('/profile', { method: 'PATCH', body: JSON.stringify(input) }),
-  placeOrder: (input: PlaceOrderInput) =>
-    apiRequest<CustomerOrder>('/checkout', { method: 'POST', body: JSON.stringify(input) }),
+  placeOrder: (input: PlaceOrderInput, authCookie?: string | null) =>
+    apiRequest<CustomerOrder>(
+      '/checkout',
+      { method: 'POST', body: JSON.stringify(input) },
+      authCookie === undefined ? {} : { authCookie },
+    ),
   orders: (signal?: AbortSignal) => apiRequest<CustomerOrder[]>('/orders', { signal }),
   order: (id: string, signal?: AbortSignal) =>
     apiRequest<CustomerOrder>(`/orders/${encodeURIComponent(id)}`, { signal }),

@@ -218,11 +218,12 @@ export default function CartScreen() {
                 </View>
                 <Pressable
                   accessibilityRole="button"
+                  disabled={cartMutations.isPending}
                   onPress={() => router.push('/checkout')}
                   className="mt-2 min-h-[46px] items-center justify-center rounded-xl px-6"
-                  style={{ backgroundColor: theme.primary }}>
+                  style={{ backgroundColor: cartMutations.isPending ? theme.backgroundSelected : theme.primary }}>
                   <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>
-                    Proceed to checkout
+                    {cartMutations.isPending ? 'Updating cart...' : 'Proceed to checkout'}
                   </ThemedText>
                 </Pressable>
               </View>

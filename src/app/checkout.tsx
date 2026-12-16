@@ -19,17 +19,25 @@ import { useAuth } from '@/features/auth/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { customerApi, placeOrderSchema, type PlaceOrderInput } from '@/lib/api';
 import { useAccountProfile } from '@/services/profile';
-import { useCartState } from '@/services/cart-queries';
+import { ApiRequestError } from '@/services/api';
+import { useCartState, waitForCartMutations } from '@/services/cart-queries';
 import { queryKeys } from '@/services/query-client';
+import { authClient } from '@/lib/auth-client';
 
 type FieldKey = keyof PlaceOrderInput;
 
 export default function CheckoutScreen() {
-  const theme = useTheme();
   const { user } = useAuth();
+  const accountId = user?.id ?? null;
+
+  return <CheckoutForm key={accountId ?? 'signed-out'} accountId={accountId} />;
+}
+
+function CheckoutForm({ accountId }: { accountId: string | null }) {
+  const theme = useTheme();
   const queryClient = useQueryClient();
   const cart = useCartState();
-  const profile = useAccountProfile(user?.id ?? null);
+  const profile = useAccountProfile(accountId);
   const [form, setForm] = useState<PlaceOrderInput>({
     fullName: '',
     phone: '',
@@ -46,12 +54,12 @@ export default function CheckoutScreen() {
   const seededAccountId = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!profile.data || !user?.id || seededAccountId.current === user.id) return;
-    const accountId = user.id;
+    if (!profile.data || !accountId || seededAccountId.current === accountId) return;
+    const seededId = accountId;
     const profileData = profile.data;
     const frame = requestAnimationFrame(() => {
-      if (seededAccountId.current === accountId) return;
-      seededAccountId.current = accountId;
+      if (seededAccountId.current === seededId) return;
+      seededAccountId.current = seededId;
       setForm((current) => ({
         fullName: touchedFields.current.has('fullName') ? current.fullName : profileData.name,
         phone: touchedFields.current.has('phone') ? current.phone : profileData.phone ?? '',
@@ -64,15 +72,24 @@ export default function CheckoutScreen() {
       }));
     });
     return () => cancelAnimationFrame(frame);
-  }, [profile.data, user?.id]);
+  }, [accountId, profile.data]);
 
   const mutation = useMutation({
-    mutationFn: (input: PlaceOrderInput) => customerApi.placeOrder(input).then((result) => result.data),
+    mutationFn: async (variables: {
+      input: PlaceOrderInput;
+      accountId: string;
+      authCookie: string;
+    }) => {
+      await verifyAccountCookie(variables.accountId, variables.authCookie);
+      return customerApi
+        .placeOrder(variables.input, variables.authCookie)
+        .then((result) => result.data);
+    },
     onSuccess: (order) => {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      if (user?.id) {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.orders(user.id) });
-        void queryClient.invalidateQueries({ queryKey: queryKeys.cart(user.id) });
+      if (accountId) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.orders(accountId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.cart(accountId) });
       }
       router.replace({ pathname: '/(tabs)/orders', params: { placed: order.code } });
     },
@@ -99,16 +116,51 @@ export default function CheckoutScreen() {
     submissionInFlight.current = true;
     setError(undefined);
     try {
+      if (!accountId) {
+        throw new ApiRequestError('Sign in before placing your order.', 401, 'UNAUTHORIZED');
+      }
       const parsed = placeOrderSchema.safeParse(form);
       if (!parsed.success) {
         setError('Please complete all required delivery fields.');
         return;
       }
-      await mutation.mutateAsync(parsed.data);
+      const authCookie = await getAccountCookie(accountId);
+      const cartMutationErrors = await waitForCartMutations(queryClient, accountId);
+      if (cartMutationErrors.length) {
+        setError(cartMutationErrors[0].message);
+        return;
+      }
+      await verifyAccountCookie(accountId, authCookie);
+      const refreshedCart = (await customerApi.cart(undefined, authCookie)).data;
+      queryClient.setQueryData(queryKeys.cart(accountId), refreshedCart);
+      if (refreshedCart.lines.length === 0) {
+        setError('Your cart is empty. Add items before placing your order.');
+        return;
+      }
+      await mutation.mutateAsync({ input: parsed.data, accountId, authCookie });
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Unable to place your order.');
     } finally {
       submissionInFlight.current = false;
+    }
+
+  }
+
+  async function getAccountCookie(accountId: string): Promise<string> {
+    const authCookie = await authClient.getCookie();
+    if (!authCookie) {
+      throw new ApiRequestError('Your account changed before checkout could continue.', 401, 'STALE_ACCOUNT');
+    }
+    await verifyAccountCookie(accountId, authCookie);
+    return authCookie;
+  }
+
+  async function verifyAccountCookie(accountId: string, authCookie: string): Promise<void> {
+    const { data: session, error } = await authClient.getSession({
+      query: { disableCookieCache: true },
+    });
+    if (error || session?.user.id !== accountId || (await authClient.getCookie()) !== authCookie) {
+      throw new ApiRequestError('Your account changed before checkout could continue.', 401, 'STALE_ACCOUNT');
     }
   }
 

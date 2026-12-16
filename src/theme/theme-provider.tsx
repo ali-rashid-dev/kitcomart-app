@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform, useColorScheme } from 'react-native';
 import * as SystemUI from 'expo-system-ui';
+import { useColorScheme as useNativeWindColorScheme } from 'nativewind';
 import {
   createContext,
   useCallback,
@@ -25,6 +26,7 @@ type ThemeContextValue = {
   theme: AppTheme;
   ready: boolean;
   error?: string;
+  saving: boolean;
   setMode: (mode: ThemeMode) => Promise<void>;
 };
 
@@ -50,10 +52,13 @@ function saveWebMode(mode: ThemeMode) {
 
 export function ThemeSettingsProvider({ children }: PropsWithChildren) {
   const systemScheme = useColorScheme();
+  const nativeWindColorScheme = useNativeWindColorScheme();
   const [mode, setModeState] = useState<ThemeMode>('system');
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string>();
+  const [saving, setSaving] = useState(false);
   const modeRef = useRef<ThemeMode>('system');
+  const saveInFlight = useRef(false);
   const resolvedTheme: ResolvedTheme =
     mode === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : mode;
   const theme = Colors[resolvedTheme];
@@ -107,8 +112,18 @@ export function ThemeSettingsProvider({ children }: PropsWithChildren) {
     meta.content = theme.background;
   }, [resolvedTheme, theme.background]);
 
+  useEffect(() => {
+    if (nativeWindColorScheme.colorScheme !== resolvedTheme) {
+      nativeWindColorScheme.setColorScheme(resolvedTheme);
+    }
+  }, [nativeWindColorScheme, resolvedTheme]);
+
   const setMode = useCallback(async (nextMode: ThemeMode) => {
+    if (saveInFlight.current) return;
     const previous = modeRef.current;
+    if (previous === nextMode) return;
+    saveInFlight.current = true;
+    setSaving(true);
     setError(undefined);
     modeRef.current = nextMode;
     setModeState(nextMode);
@@ -121,12 +136,15 @@ export function ThemeSettingsProvider({ children }: PropsWithChildren) {
       const message = cause instanceof Error ? cause.message : 'Unable to save theme preference.';
       setError(message);
       throw new Error(message);
+    } finally {
+      saveInFlight.current = false;
+      setSaving(false);
     }
   }, []);
 
   const value = useMemo(
-    () => ({ mode, resolvedTheme, theme, ready, error, setMode }),
-    [mode, resolvedTheme, theme, ready, error, setMode],
+    () => ({ mode, resolvedTheme, theme, ready, error, saving, setMode }),
+    [mode, resolvedTheme, theme, ready, error, saving, setMode],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

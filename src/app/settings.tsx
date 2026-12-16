@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import type { ComponentProps } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -23,12 +23,16 @@ const choices: {
 
 export default function SettingsScreen() {
   const theme = useTheme();
-  const { mode, resolvedTheme, setMode, error } = useThemeSettings();
+  const { mode, resolvedTheme, setMode, error, saving } = useThemeSettings();
 
   return (
     <ThemedView className="flex-1">
       <SafeAreaView className="flex-1" edges={['top']}>
-        <View className="w-full max-w-[760px] flex-1 self-center gap-5 px-5 pt-5">
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="gap-5 px-5 pt-5"
+          contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled">
           <Pressable
             accessibilityRole="button"
             onPress={() => {
@@ -55,7 +59,8 @@ export default function SettingsScreen() {
               return (
                 <Pressable
                   accessibilityRole="radio"
-                  accessibilityState={{ selected }}
+                  accessibilityState={{ checked: selected }}
+                  disabled={saving}
                   key={choice.mode}
                   onPress={() => void setMode(choice.mode).catch(() => undefined)}
                   className="min-h-[68px] flex-row items-center gap-3 rounded-xl border px-3"
@@ -83,7 +88,7 @@ export default function SettingsScreen() {
               <ThemedText accessibilityRole="alert" className="text-sm" style={{ color: theme.alertText }}>{error}</ThemedText>
             ) : null}
           </View>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );

@@ -17,13 +17,13 @@ export type PlaceOrderInput = {
 };
 
 export const placeOrderSchema = z.object({
-  fullName: z.string().trim().min(1).max(100),
-  phone: z.string().trim().min(1).max(20),
-  house: z.string().trim().min(1).max(100),
-  street: z.string().trim().min(1).max(100),
-  area: z.string().trim().min(1).max(100),
-  city: z.string().trim().min(1).max(100),
-  postal: z.string().trim().min(1).max(20),
+  fullName: z.string().trim().min(1, 'Enter your full name.').max(100),
+  phone: z.string().trim().min(1, 'Enter your phone number.').max(20),
+  house: z.string().trim().min(1, 'Enter your house or apartment number.').max(100),
+  street: z.string().trim().min(1, 'Enter your street.').max(100),
+  area: z.string().trim().min(1, 'Enter your area or neighborhood.').max(100),
+  city: z.string().trim().min(1, 'Enter your city.').max(100),
+  postal: z.string().trim().min(1, 'Enter your postal code.').max(20),
   notes: z.string().trim().max(500).optional().nullable(),
 });
 

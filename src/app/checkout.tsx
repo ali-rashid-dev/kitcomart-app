@@ -49,6 +49,9 @@ function CheckoutForm({ accountId }: { accountId: string | null }) {
     notes: '',
   });
   const [error, setError] = useState<string>();
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [touchedFieldKeys, setTouchedFieldKeys] = useState<Set<FieldKey>>(() => new Set());
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const submissionInFlight = useRef(false);
   const touchedFields = useRef(new Set<FieldKey>());
   const seededAccountId = useRef<string | null>(null);
@@ -106,14 +109,25 @@ function CheckoutForm({ accountId }: { accountId: string | null }) {
   }, [form]);
 
   function update(key: FieldKey, value: string) {
-    touchedFields.current.add(key);
+    markTouched(key);
     setError(undefined);
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  function markTouched(key: FieldKey) {
+    touchedFields.current.add(key);
+    setTouchedFieldKeys((current) => {
+      if (current.has(key)) return current;
+      const next = new Set(current);
+      next.add(key);
+      return next;
+    });
   }
 
   async function submit() {
     if (submissionInFlight.current) return;
     submissionInFlight.current = true;
+    setIsSubmitting(true);
     setError(undefined);
     try {
       if (!accountId) {
@@ -121,6 +135,7 @@ function CheckoutForm({ accountId }: { accountId: string | null }) {
       }
       const parsed = placeOrderSchema.safeParse(form);
       if (!parsed.success) {
+        setHasAttemptedSubmit(true);
         setError('Please complete all required delivery fields.');
         return;
       }
@@ -133,6 +148,10 @@ function CheckoutForm({ accountId }: { accountId: string | null }) {
       await verifyAccountCookie(accountId, authCookie);
       const refreshedCart = (await customerApi.cart(undefined, authCookie)).data;
       queryClient.setQueryData(queryKeys.cart(accountId), refreshedCart);
+      if (refreshedCart.totals.total !== cart.totals.total) {
+        setError('Your cart total changed. Review the updated total before placing your order.');
+        return;
+      }
       if (refreshedCart.lines.length === 0) {
         setError('Your cart is empty. Add items before placing your order.');
         return;
@@ -142,6 +161,7 @@ function CheckoutForm({ accountId }: { accountId: string | null }) {
       setError(failure instanceof Error ? failure.message : 'Unable to place your order.');
     } finally {
       submissionInFlight.current = false;
+      setIsSubmitting(false);
     }
 
   }
@@ -227,31 +247,37 @@ function CheckoutForm({ accountId }: { accountId: string | null }) {
             ) : (
               <>
                 <View className="gap-3 rounded-2xl border p-4" style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }}>
-                  {fields.map((field) => (
-                    <View key={field.key} className="gap-1.5">
-                      <ThemedText className="text-xs font-bold">{field.label}</ThemedText>
-                      <TextInput
-                        accessibilityLabel={field.label}
-                        autoCapitalize={field.key === 'phone' ? 'none' : 'words'}
-                        keyboardType={field.key === 'phone' || field.key === 'postal' ? 'phone-pad' : 'default'}
-                        onChangeText={(value) => update(field.key, value)}
-                        placeholder={field.placeholder}
-                        placeholderTextColor={theme.textSecondary}
-                        value={String(form[field.key] ?? '')}
-                        className="min-h-12 rounded-xl border px-3 text-sm"
-                        style={{
-                          backgroundColor: 'transparent',
-                          borderColor: fieldErrors[field.key] ? theme.destructive : theme.backgroundSelected,
-                          color: theme.text,
-                        }}
-                      />
-                      {fieldErrors[field.key] ? (
-                        <ThemedText className="text-xs" style={{ color: theme.alertText }}>
-                          {fieldErrors[field.key]}
-                        </ThemedText>
-                      ) : null}
-                    </View>
-                  ))}
+                  {fields.map((field) => {
+                    const visibleError = hasAttemptedSubmit || touchedFieldKeys.has(field.key)
+                      ? fieldErrors[field.key]
+                      : undefined;
+                    return (
+                      <View key={field.key} className="gap-1.5">
+                        <ThemedText className="text-xs font-bold">{field.label}</ThemedText>
+                        <TextInput
+                          accessibilityLabel={field.label}
+                          autoCapitalize={field.key === 'phone' ? 'none' : 'words'}
+                          keyboardType={field.key === 'phone' || field.key === 'postal' ? 'phone-pad' : 'default'}
+                          onBlur={() => markTouched(field.key)}
+                          onChangeText={(value) => update(field.key, value)}
+                          placeholder={field.placeholder}
+                          placeholderTextColor={theme.textSecondary}
+                          value={String(form[field.key] ?? '')}
+                          className="min-h-12 rounded-xl border px-3 text-sm"
+                          style={{
+                            backgroundColor: 'transparent',
+                            borderColor: visibleError ? theme.destructive : theme.backgroundSelected,
+                            color: theme.text,
+                          }}
+                        />
+                        {visibleError ? (
+                          <ThemedText className="text-xs" style={{ color: theme.alertText }}>
+                            {visibleError}
+                          </ThemedText>
+                        ) : null}
+                      </View>
+                    );
+                  })}
                   <View className="gap-1.5">
                     <ThemedText className="text-xs font-bold">Delivery notes <ThemedText themeColor="textSecondary">(optional)</ThemedText></ThemedText>
                     <TextInput
@@ -281,11 +307,11 @@ function CheckoutForm({ accountId }: { accountId: string | null }) {
                   </View>
                   <Pressable
                     accessibilityRole="button"
-                    disabled={mutation.isPending}
+                    disabled={isSubmitting || mutation.isPending}
                     onPress={submit}
                     className="mt-4 min-h-12 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: mutation.isPending ? theme.backgroundSelected : theme.primary }}>
-                    {mutation.isPending ? (
+                    style={{ backgroundColor: isSubmitting || mutation.isPending ? theme.backgroundSelected : theme.primary }}>
+                    {isSubmitting || mutation.isPending ? (
                       <ActivityIndicator color={theme.primaryForeground} />
                     ) : (
                       <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>Place order</ThemedText>

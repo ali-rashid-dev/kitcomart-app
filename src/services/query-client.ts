@@ -7,6 +7,7 @@ export const queryKeys = {
   categories: ['catalog', 'categories'] as const,
   products: (filters: object) => ['catalog', 'products', filters] as const,
   product: (slug: string) => ['catalog', 'product', slug] as const,
+  profile: (accountId: string | null) => ['profile', accountId] as const,
   cart: (accountId: string | null) => ['cart', accountId] as const,
   cartMutation: (accountId: string | null) => ['cart', accountId, 'mutation'] as const,
 };

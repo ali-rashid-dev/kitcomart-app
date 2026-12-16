@@ -36,10 +36,20 @@ export function AnimatedSplashOverlay({ isReady }: SplashOverlayProps) {
           console.warn('Unable to hide the native splash screen.', error);
         });
       }}
-      className="absolute inset-0 z-[1000] bg-[#FAF6F0]">
+      style={{
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        zIndex: 1000,
+        backgroundColor: '#FAF6F0',
+      }}>
       <SafeAreaView className="w-full flex-1">
         <View className="w-full max-w-[520px] flex-1 items-center justify-between self-center px-7 pb-6 pt-7">
-          <Animated.View entering={ZoomIn.duration(650)} className="z-10 w-full items-center gap-3">
+          <Animated.View
+            entering={ZoomIn.duration(650)}
+            style={{ zIndex: 10, width: '100%', alignItems: 'center', gap: 12 }}>
             <Image
               accessibilityLabel="Kitcomart"
               contentFit="contain"
@@ -49,7 +59,16 @@ export function AnimatedSplashOverlay({ isReady }: SplashOverlayProps) {
             <ThemedText className="text-center font-sans text-[15px] tracking-[0.2px] text-[#2B2420]">Your Everyday Essentials, Delivered.</ThemedText>
           </Animated.View>
 
-          <Animated.View entering={FadeIn.delay(180).duration(650)} className="my-2 min-h-[220px] w-full flex-1 items-center justify-center">
+          <Animated.View
+            entering={FadeIn.delay(180).duration(650)}
+            style={{
+              marginVertical: 8,
+              minHeight: 220,
+              width: '100%',
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
             <Image
               accessibilityLabel="A shopper carrying a bag of grocery essentials"
               contentFit="contain"

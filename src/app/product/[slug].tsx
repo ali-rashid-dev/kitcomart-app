@@ -55,9 +55,7 @@ export default function ProductDetailsScreen() {
       product.variants.find((variant) => variant.available)
     : undefined;
   const imageUrl =
-    selectedVariant?.detailImageUrl ??
     selectedVariant?.imageUrl ??
-    product?.detailImageUrl ??
     product?.imageUrl;
   const imageFailed = failedImageUrl === imageUrl;
   const variantAttributeNames = product?.variantsEnabled
@@ -245,7 +243,7 @@ export default function ProductDetailsScreen() {
                   ) : product.variants.length ? (
                     <View style={styles.variantList}>
                       {product.variants.map((variant) => {
-                        const selected = variant.id === selectedVariantId;
+                        const selected = variant.id === selectedVariant?.id;
                         return (
                           <Pressable
                             accessibilityRole="radio"

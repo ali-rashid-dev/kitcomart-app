@@ -57,7 +57,11 @@ export function AddToCartButton({
     setFeedback({ ...submittedItem, requestId: request, status: 'loading' });
     try {
       const added = await cartMutations.add(product, quantity, variantId);
-      if (!added || !isCurrentItem()) return;
+      if (!isCurrentItem()) return;
+      if (!added) {
+        setFeedback(null);
+        return;
+      }
       setFeedback({ ...submittedItem, requestId: request, status: 'added' });
       resetTimer.current = setTimeout(() => {
         if (request === requestId.current) setFeedback(null);

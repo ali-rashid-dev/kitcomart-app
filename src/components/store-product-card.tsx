@@ -29,8 +29,8 @@ export const StoreProductCard = memo(function StoreProductCard({
   width?: `${number}%`;
 }) {
   const theme = useTheme();
-  const { data: cartLine } = useCartLine(product.id);
-  const imageUrl = product.thumbnailUrl ?? product.imageUrl;
+  const { data: cartLine } = useCartLine(product.id, null);
+  const imageUrl = product.imageUrl;
   const [failedImageUrl, setFailedImageUrl] = useState<string>();
   const imageFailed = failedImageUrl === imageUrl;
   const isOnSale = Number(product.effectivePrice) < Number(product.price);

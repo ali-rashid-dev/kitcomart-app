@@ -78,10 +78,14 @@ function isApiSuccess(value: unknown): value is ApiSuccess<unknown> {
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {},
-  requestOptions: { includeAuthCookie?: boolean } = {},
+  requestOptions: { includeAuthCookie?: boolean; authCookie?: string | null } = {},
 ): Promise<ApiSuccess<T>> {
   const url = getApiUrl(endpoint);
-  const cookie = requestOptions.includeAuthCookie === false ? undefined : await authClient.getCookie();
+  const cookie = requestOptions.authCookie !== undefined
+    ? requestOptions.authCookie
+    : requestOptions.includeAuthCookie === false
+      ? undefined
+      : await authClient.getCookie();
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
   if (!headers.has('Content-Type')) {

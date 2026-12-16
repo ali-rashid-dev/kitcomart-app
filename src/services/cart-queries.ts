@@ -1,6 +1,7 @@
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/features/auth/use-auth';
+import { authClient } from '@/lib/auth-client';
 import { ApiRequestError, apiRequest } from '@/services/api';
 import type { CatalogProduct } from '@/services/catalog';
 import { queryKeys } from '@/services/query-client';
@@ -77,6 +78,14 @@ type MutationContext = {
   queryKey: ReturnType<typeof queryKeys.cart>;
 };
 
+type CartMutationVariables = {
+  input: CartMutationInput;
+  accountId: string;
+  authCookie: string | null;
+};
+
+const cartMutationReservations = new Set<string>();
+
 const emptyTotals: CartTotals = {
   subtotal: 0,
   originalSubtotal: 0,
@@ -125,7 +134,7 @@ function getOptimisticLine(
     originalTotal: Math.round(price * quantity * 100) / 100,
     quantity,
     unit: attributeLabel || (product.category?.name ? `1 ${product.category.name.toLowerCase()}` : '1 pack'),
-    image: variant?.thumbnailUrl || variant?.imageUrl || product.thumbnailUrl || product.imageUrl || '🛒',
+    image: variant?.imageUrl || product.imageUrl || '🛒',
     maxQuantity: 99,
     total: Math.round(effectivePrice * quantity * 100) / 100,
     enabled: true,
@@ -199,7 +208,31 @@ function applyOptimisticMutation(cart: CartResponse, input: CartMutationInput): 
   return { ...cart, lines, totals: calculateOptimisticTotals(lines) };
 }
 
-async function sendCartMutation(input: CartMutationInput): Promise<CartResponse> {
+async function sendCartMutation({
+  input,
+  accountId,
+  authCookie,
+}: CartMutationVariables): Promise<CartResponse> {
+  const currentCookie = await authClient.getCookie();
+  if (currentCookie !== authCookie) {
+    throw new ApiRequestError(
+      'Your account changed before this cart update could be sent.',
+      401,
+      'STALE_ACCOUNT',
+    );
+  }
+
+  const { data: session, error } = await authClient.getSession({
+    query: { disableCookieCache: true },
+  });
+  if (error || session?.user.id !== accountId) {
+    throw new ApiRequestError(
+      'Your account changed before this cart update could be sent.',
+      401,
+      'STALE_ACCOUNT',
+    );
+  }
+
   const method = input.type === 'add' ? 'POST' : input.type === 'update' ? 'PATCH' : 'DELETE';
   const body = {
     productId: input.productId,
@@ -209,6 +242,7 @@ async function sendCartMutation(input: CartMutationInput): Promise<CartResponse>
   const response = await apiRequest<CartResponse>(
     '/cart/items',
     { method, body: JSON.stringify(body) },
+    { authCookie },
   );
   return response.data;
 }
@@ -256,20 +290,20 @@ export function useCartMutations() {
   const auth = useAuth();
   const accountId = auth.status === 'authenticated' ? auth.user?.id ?? null : null;
   const queryClient = useQueryClient();
-  const queryKey = queryKeys.cart(accountId);
   const mutationKey = queryKeys.cartMutation(accountId);
-  const mutation = useMutation<CartResponse, Error, CartMutationInput, MutationContext>({
+  const mutation = useMutation<CartResponse, Error, CartMutationVariables, MutationContext>({
     mutationKey,
     scope: { id: `cart-${accountId ?? 'signed-out'}` },
     mutationFn: sendCartMutation,
-    onMutate: async (input) => {
-      await queryClient.cancelQueries({ queryKey, exact: true });
-      const previousCart = queryClient.getQueryData<CartResponse>(queryKey);
+    onMutate: async ({ input, accountId: mutationAccountId }) => {
+      const mutationQueryKey = queryKeys.cart(mutationAccountId);
+      await queryClient.cancelQueries({ queryKey: mutationQueryKey, exact: true });
+      const previousCart = queryClient.getQueryData<CartResponse>(mutationQueryKey);
       if (previousCart || input.type === 'add') {
         const cart = previousCart ?? { id: '', lines: [], totals: emptyTotals };
-        queryClient.setQueryData(queryKey, applyOptimisticMutation(cart, input));
+        queryClient.setQueryData(mutationQueryKey, applyOptimisticMutation(cart, input));
       }
-      return { previousCart, queryKey };
+      return { previousCart, queryKey: mutationQueryKey };
     },
     onError: (_error, _input, context) => {
       if (context?.previousCart) {
@@ -278,8 +312,10 @@ export function useCartMutations() {
         queryClient.removeQueries({ queryKey: context.queryKey, exact: true });
       }
     },
-    onSuccess: (cart, _input, context) => {
-      queryClient.setQueryData(context.queryKey, cart);
+    onSuccess: (cart, variables, context) => {
+      if (variables.accountId === accountId) {
+        queryClient.setQueryData(context.queryKey, cart);
+      }
     },
     onSettled: (_cart, error, _input, context) => {
       if (error && context) {
@@ -294,8 +330,18 @@ export function useCartMutations() {
     if (!accountId) {
       throw new ApiRequestError('Sign in to manage your cart.', 401, 'UNAUTHORIZED');
     }
-    if (queryClient.isMutating({ mutationKey }) > 0) return null;
-    return mutation.mutateAsync(input);
+    if (
+      queryClient.isMutating({ mutationKey }) > 0 ||
+      cartMutationReservations.has(accountId)
+    ) return null;
+
+    cartMutationReservations.add(accountId);
+    try {
+      const authCookie = await authClient.getCookie();
+      return await mutation.mutateAsync({ input, accountId, authCookie });
+    } finally {
+      cartMutationReservations.delete(accountId);
+    }
   }
 
   return {

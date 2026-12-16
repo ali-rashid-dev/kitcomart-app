@@ -36,6 +36,7 @@ export default function ProductDetailsScreen() {
   const slug = typeof slugParam === 'string' ? slugParam : undefined;
   const [selectedVariantId, setSelectedVariantId] = useState<string>();
   const [quantity, setQuantity] = useState(1);
+  const [failedImageUrl, setFailedImageUrl] = useState<string>();
   const productQuery = useQuery({
     queryKey: queryKeys.product(slug ?? ''),
     queryFn: ({ signal }) => getProduct(slug!, signal),
@@ -53,6 +54,12 @@ export default function ProductDetailsScreen() {
     ? product.variants.find((variant) => variant.id === selectedVariantId) ??
       product.variants.find((variant) => variant.available)
     : undefined;
+  const imageUrl =
+    selectedVariant?.detailImageUrl ??
+    selectedVariant?.imageUrl ??
+    product?.detailImageUrl ??
+    product?.imageUrl;
+  const imageFailed = failedImageUrl === imageUrl;
   const variantAttributeNames = product?.variantsEnabled
     ? [...new Set(product.variants.flatMap((variant) => Object.keys(variant.attributes)))]
     : [];
@@ -129,13 +136,14 @@ export default function ProductDetailsScreen() {
           ) : product ? (
             <>
               <View style={[styles.imageFrame, { backgroundColor: theme.accent }]}>
-                {selectedVariant?.imageUrl || product.imageUrl ? (
+                {imageUrl && !imageFailed ? (
                   <Image
                     accessibilityLabel={product.name}
                     cachePolicy="memory-disk"
                     contentFit="contain"
+                    onError={() => imageUrl && setFailedImageUrl(imageUrl)}
                     recyclingKey={selectedVariant?.id ?? product.id}
-                    source={{ uri: selectedVariant?.imageUrl ?? product.imageUrl ?? undefined }}
+                    source={{ uri: imageUrl }}
                     style={StyleSheet.absoluteFill}
                     transition={150}
                   />

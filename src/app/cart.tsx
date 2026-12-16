@@ -22,6 +22,7 @@ function isImageUrl(value: string) {
 
 export default function CartScreen() {
   const theme = useTheme();
+  const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
   const cart = useCartState();
   const cartMutations = useCartMutations();
   const [actionError, setActionError] = useState<string>();
@@ -48,10 +49,11 @@ export default function CartScreen() {
                 { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
               ]}>
               <View style={[styles.itemImage, { backgroundColor: theme.accent }]}>
-                {isImageUrl(line.image) ? (
+                {isImageUrl(line.image) && !failedImages.has(line.image) ? (
                   <Image
                     cachePolicy="memory-disk"
                     contentFit="contain"
+                    onError={() => setFailedImages((current) => new Set(current).add(line.image))}
                     recyclingKey={`${line.productId}:${line.variantId ?? 'simple'}`}
                     source={{ uri: line.image }}
                     style={StyleSheet.absoluteFill}

@@ -125,7 +125,7 @@ function getOptimisticLine(
     originalTotal: Math.round(price * quantity * 100) / 100,
     quantity,
     unit: attributeLabel || (product.category?.name ? `1 ${product.category.name.toLowerCase()}` : '1 pack'),
-    image: variant?.imageUrl || product.imageUrl || '🛒',
+    image: variant?.thumbnailUrl || variant?.imageUrl || product.thumbnailUrl || product.imageUrl || '🛒',
     maxQuantity: 99,
     total: Math.round(effectivePrice * quantity * 100) / 100,
     enabled: true,

@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AddToCartButton } from '@/components/add-to-cart-button';
@@ -30,6 +30,9 @@ export const StoreProductCard = memo(function StoreProductCard({
 }) {
   const theme = useTheme();
   const { data: cartLine } = useCartLine(product.id);
+  const imageUrl = product.thumbnailUrl ?? product.imageUrl;
+  const [failedImageUrl, setFailedImageUrl] = useState<string>();
+  const imageFailed = failedImageUrl === imageUrl;
   const isOnSale = Number(product.effectivePrice) < Number(product.price);
   const discountPercent = isOnSale
     ? Math.round((1 - Number(product.effectivePrice) / Number(product.price)) * 100)
@@ -53,13 +56,14 @@ export const StoreProductCard = memo(function StoreProductCard({
         onPress={() => openProduct(product.slug)}
         style={({ pressed }) => pressed && styles.pressed}>
         <View style={[styles.imageFrame, { backgroundColor: theme.accent }]}>
-          {product.imageUrl ? (
+          {imageUrl && !imageFailed ? (
             <Image
               accessibilityLabel={product.name}
               cachePolicy="memory-disk"
               contentFit="cover"
+              onError={() => imageUrl && setFailedImageUrl(imageUrl)}
               recyclingKey={product.id}
-              source={{ uri: product.imageUrl }}
+              source={{ uri: imageUrl }}
               style={[StyleSheet.absoluteFill, isUnavailable && styles.unavailableImage]}
               transition={150}
             />

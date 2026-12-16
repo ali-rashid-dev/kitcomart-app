@@ -18,6 +18,8 @@ export type CatalogProduct = {
   effectivePrice: string;
   currency: 'PKR';
   imageUrl: string | null;
+  thumbnailUrl: string | null;
+  detailImageUrl: string | null;
   variantsEnabled: boolean;
   availability: 'available' | 'unavailable' | 'untracked';
   category: { id: string; name: string; slug: string } | null;
@@ -30,6 +32,8 @@ export type CatalogProduct = {
     salePrice: string | null;
     effectivePrice: string;
     imageUrl: string | null;
+    thumbnailUrl: string | null;
+    detailImageUrl: string | null;
     available: boolean;
   }[];
 };

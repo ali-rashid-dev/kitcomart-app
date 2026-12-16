@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { QuantityStepper } from '@/components/quantity-stepper';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
-import { cartStore } from '@/services/cart';
+import { useCartMutations } from '@/services/cart-queries';
 
 export function CartQuantityControl({
   productId,
@@ -20,18 +20,15 @@ export function CartQuantityControl({
   label: string;
 }) {
   const theme = useTheme();
+  const cartMutations = useCartMutations();
   const [error, setError] = useState<string>();
-  const [pending, setPending] = useState(false);
 
   async function updateQuantity(nextQuantity: number) {
     setError(undefined);
-    setPending(true);
     try {
-      await cartStore.updateQuantity(productId, nextQuantity, variantId);
+      await cartMutations.updateQuantity(productId, nextQuantity, variantId);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to update this item.');
-    } finally {
-      setPending(false);
     }
   }
 
@@ -42,7 +39,7 @@ export function CartQuantityControl({
         onChange={updateQuantity}
         max={max}
         label={label}
-        disabled={pending}
+        disabled={cartMutations.isPending}
       />
       {error ? (
         <ThemedText accessibilityRole="alert" style={[styles.error, { color: theme.destructive }]}>

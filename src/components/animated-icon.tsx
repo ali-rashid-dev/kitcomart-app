@@ -7,7 +7,7 @@ import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 
-const SPLASH_HOLD_DURATION_MS = 2000;
+const SPLASH_HOLD_DURATION_MS = 700;
 
 type SplashOverlayProps = {
   isReady: boolean;
@@ -53,7 +53,7 @@ export function AnimatedSplashOverlay({ isReady }: SplashOverlayProps) {
             <Image
               accessibilityLabel="A shopper carrying a bag of grocery essentials"
               contentFit="contain"
-              source={require('@/assets/images/kitcomart-hero.png')}
+              source={require('@/assets/images/kitcomart-hero.webp')}
               style={styles.illustration}
             />
           </Animated.View>

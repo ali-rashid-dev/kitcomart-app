@@ -2,9 +2,11 @@ import { Image } from 'expo-image';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -21,51 +23,56 @@ import { StoreTopBar } from '@/components/store-top-bar';
 import { StoreProductCard } from '@/components/store-product-card';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { getHome, type CatalogHome } from '@/services/catalog';
+import { getHome } from '@/services/catalog';
+import { queryKeys } from '@/services/query-client';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const isCompact = width < 600;
   const isTablet = width >= 600 && width < 960;
+  const columns = isCompact ? 2 : isTablet ? 3 : 4;
   const productWidth = isCompact ? '48%' : isTablet ? '31.3%' : '23.5%';
   const contentPadding = isCompact ? Spacing.three : isTablet ? Spacing.four : Spacing.five;
-  const [home, setHome] = useState<CatalogHome>();
   const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>();
+  const homeQuery = useQuery({
+    queryKey: queryKeys.home,
+    queryFn: async ({ signal }) => (await getHome(signal)).data,
+    staleTime: 5 * 60 * 1000,
+  });
+  const home = homeQuery.data;
+  const loading = homeQuery.isPending;
+  const error = homeQuery.error instanceof Error ? homeQuery.error.message : undefined;
 
   function openSearch() {
     router.push({ pathname: '/(tabs)/explore', params: { query: query.trim() } });
   }
 
-  useEffect(() => {
-    let active = true;
-    getHome()
-      .then(({ data }) => {
-        if (active) setHome(data);
-      })
-      .catch((cause) => {
-        if (active) {
-          setError(cause instanceof Error ? cause.message : 'Unable to load the market.');
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const products = [...(home?.recentProducts ?? []), ...(home?.moreToExplore ?? [])];
+  const products = useMemo(
+    () => [...(home?.recentProducts ?? []), ...(home?.moreToExplore ?? [])],
+    [home],
+  );
+  const renderProduct = useCallback(
+    ({ item }: { item: (typeof products)[number] }) => (
+      <StoreProductCard product={item} width={productWidth} />
+    ),
+    [productWidth],
+  );
 
   return (
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
         <StoreTopBar />
-        <ScrollView
+        <FlatList
+          key={`home-products-${columns}`}
+          data={products}
+          keyExtractor={(product) => product.id}
+          numColumns={columns}
+          columnWrapperStyle={styles.productRow}
+          renderItem={renderProduct}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={5}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.content,
@@ -74,162 +81,174 @@ export default function HomeScreen() {
               paddingHorizontal: contentPadding,
             },
           ]}
-          showsVerticalScrollIndicator={false}>
-          {home?.promotionalBanners[0] ? (
-            <Image
-              accessibilityLabel={home.promotionalBanners[0].altText}
-              contentFit="cover"
-              source={{ uri: home.promotionalBanners[0].imageUrl }}
-              style={[
-                styles.promoImage,
-                { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
-              ]}
-              transition={200}
-            />
-          ) : null}
-
-          <View
-            style={[
-              styles.searchBar,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-            ]}>
-            <MaterialCommunityIcons name="magnify" size={20} color={theme.textSecondary} />
-            <TextInput
-              accessibilityLabel="Search groceries and essentials"
-              autoCapitalize="none"
-              maxLength={100}
-              onChangeText={setQuery}
-              onSubmitEditing={openSearch}
-              placeholder="Search groceries and essentials"
-              placeholderTextColor={theme.textSecondary}
-              returnKeyType="search"
-              style={[styles.searchInput, { color: theme.text }]}
-              value={query}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Submit search"
-              onPress={openSearch}
-              style={styles.searchAction}>
-              <MaterialCommunityIcons name="arrow-right" size={19} color={theme.primary} />
-            </Pressable>
-          </View>
-
-          <HomeHero />
-
-          <View style={styles.sectionHeader}>
-            <View>
-              <ThemedText style={styles.sectionTitle}>Shop groceries</ThemedText>
-            </View>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')}>
-              <ThemedText type="linkPrimary">See all  ›</ThemedText>
-            </Pressable>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={[
-              styles.categoryList,
-              !isCompact && styles.categoryListWide,
-            ]}>
-            {home?.categories.map((category) => (
-              <Pressable
-                accessibilityRole="button"
-                key={category.id}
-                onPress={() => router.push({ pathname: '/(tabs)/explore', params: { category: category.id } })}
-                style={[styles.categoryItem, !isCompact && styles.categoryItemWide]}>
-                <View
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View style={styles.listHeader}>
+              {home?.promotionalBanners[0] ? (
+                <Image
+                  accessibilityLabel={home.promotionalBanners[0].altText}
+                  cachePolicy="memory-disk"
+                  contentFit="cover"
+                  source={{ uri: home.promotionalBanners[0].imageUrl }}
                   style={[
-                    styles.categoryImageFrame,
-                    !isCompact && styles.categoryImageFrameWide,
-                    {
-                      backgroundColor: theme.backgroundElement,
-                      borderColor: theme.backgroundSelected,
-                    },
-                  ]}>
-                  {category.imageUrl ? (
-                    <Image contentFit="cover" source={{ uri: category.imageUrl }} style={StyleSheet.absoluteFill} />
-                  ) : (
-                    <SymbolView
-                      name={{ ios: 'basket', android: 'shopping_bag', web: 'shopping_bag' }}
-                      size={26}
-                      tintColor={theme.primary}
-                    />
-                  )}
+                    styles.promoImage,
+                    { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
+                  ]}
+                  transition={150}
+                />
+              ) : null}
+
+              <View
+                style={[
+                  styles.searchBar,
+                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+                ]}>
+                <MaterialCommunityIcons name="magnify" size={20} color={theme.textSecondary} />
+                <TextInput
+                  accessibilityLabel="Search groceries and essentials"
+                  autoCapitalize="none"
+                  maxLength={100}
+                  onChangeText={setQuery}
+                  onSubmitEditing={openSearch}
+                  placeholder="Search groceries and essentials"
+                  placeholderTextColor={theme.textSecondary}
+                  returnKeyType="search"
+                  style={[styles.searchInput, { color: theme.text }]}
+                  value={query}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Submit search"
+                  onPress={openSearch}
+                  style={styles.searchAction}>
+                  <MaterialCommunityIcons name="arrow-right" size={19} color={theme.primary} />
+                </Pressable>
+              </View>
+
+              <HomeHero />
+
+              <View style={styles.sectionHeader}>
+                <View>
+                  <ThemedText style={styles.sectionTitle}>Shop groceries</ThemedText>
                 </View>
-                <ThemedText numberOfLines={1} style={styles.categoryName}>{category.name}</ThemedText>
-              </Pressable>
-            ))}
-            {!loading && !home?.categories.length ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push('/(tabs)/explore')}
-                style={[styles.categoryFallback, { borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }]}>
-                <ThemedText type="linkPrimary">Browse all products</ThemedText>
-              </Pressable>
-            ) : null}
-          </ScrollView>
+                <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')}>
+                  <ThemedText type="linkPrimary">See all  ›</ThemedText>
+                </Pressable>
+              </View>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={[
+                  styles.categoryList,
+                  !isCompact && styles.categoryListWide,
+                ]}>
+                {home?.categories.map((category) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={category.id}
+                    onPress={() => router.push({ pathname: '/(tabs)/explore', params: { category: category.id } })}
+                    style={[styles.categoryItem, !isCompact && styles.categoryItemWide]}>
+                    <View
+                      style={[
+                        styles.categoryImageFrame,
+                        !isCompact && styles.categoryImageFrameWide,
+                        {
+                          backgroundColor: theme.backgroundElement,
+                          borderColor: theme.backgroundSelected,
+                        },
+                      ]}>
+                      {category.imageUrl ? (
+                        <Image
+                          cachePolicy="memory-disk"
+                          contentFit="cover"
+                          source={{ uri: category.imageUrl }}
+                          style={StyleSheet.absoluteFill}
+                          transition={150}
+                        />
+                      ) : (
+                        <SymbolView
+                          name={{ ios: 'basket', android: 'shopping_bag', web: 'shopping_bag' }}
+                          size={26}
+                          tintColor={theme.primary}
+                        />
+                      )}
+                    </View>
+                    <ThemedText numberOfLines={1} style={styles.categoryName}>{category.name}</ThemedText>
+                  </Pressable>
+                ))}
+                {!loading && !home?.categories.length ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push('/(tabs)/explore')}
+                    style={[styles.categoryFallback, { borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }]}>
+                    <ThemedText type="linkPrimary">Browse all products</ThemedText>
+                  </Pressable>
+                ) : null}
+              </ScrollView>
 
 
-          {home?.promotionalBanners[1] ? (
-            <Image
-              accessibilityLabel={home.promotionalBanners[1].altText}
-              contentFit="cover"
-              source={{ uri: home.promotionalBanners[1].imageUrl }}
-              style={[
-                styles.promoImage,
-                { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
-              ]}
-              transition={200}
-            />
-          ) : null}
+              {home?.promotionalBanners[1] ? (
+                <Image
+                  accessibilityLabel={home.promotionalBanners[1].altText}
+                  cachePolicy="memory-disk"
+                  contentFit="cover"
+                  source={{ uri: home.promotionalBanners[1].imageUrl }}
+                  style={[
+                    styles.promoImage,
+                    { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
+                  ]}
+                  transition={150}
+                />
+              ) : null}
 
-          <View style={styles.sectionHeader}>
-            <View>
-              <ThemedText style={styles.sectionTitle}>Browse products</ThemedText>
+              <View style={styles.sectionHeader}>
+                <View>
+                  <ThemedText style={styles.sectionTitle}>Browse products</ThemedText>
+                </View>
+                <ThemedText themeColor="textSecondary" style={styles.productCount}>
+                  {products.length} {products.length === 1 ? 'product' : 'products'}
+                </ThemedText>
+              </View>
             </View>
-            <ThemedText themeColor="textSecondary" style={styles.productCount}>
-              {products.length} {products.length === 1 ? 'product' : 'products'}
-            </ThemedText>
-          </View>
+          }
+          ListEmptyComponent={
+            loading ? (
+              <ActivityIndicator color={theme.primary} style={styles.loader} />
+            ) : error ? (
+              <ThemedView type="backgroundElement" style={styles.emptyState}>
+                <ThemedText style={styles.emptyTitle}>The market is taking a moment</ThemedText>
+                <ThemedText themeColor="textSecondary">{error}</ThemedText>
+                <Pressable onPress={() => void homeQuery.refetch()}>
+                  <ThemedText type="linkPrimary">Try again</ThemedText>
+                </Pressable>
+              </ThemedView>
+            ) : (
+              <ThemedView type="backgroundElement" style={styles.emptyState}>
+                <ThemedText style={styles.emptyTitle}>No products to show yet</ThemedText>
+                <ThemedText themeColor="textSecondary">Please check back soon.</ThemedText>
+              </ThemedView>
+            )
+          }
+          ListFooterComponent={
+            home?.promotionalBanners[2] ? (
+              <View style={styles.listFooter}>
+                <Image
+                  accessibilityLabel={home.promotionalBanners[2].altText}
+                  cachePolicy="memory-disk"
+                  contentFit="cover"
+                  source={{ uri: home.promotionalBanners[2].imageUrl }}
+                  style={[
+                    styles.promoImage,
+                    { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
+                  ]}
+                  transition={150}
+                />
+              </View>
+            ) : undefined
+          }
+        />
 
-          {loading ? (
-            <ActivityIndicator color={theme.primary} style={styles.loader} />
-          ) : error ? (
-            <ThemedView type="backgroundElement" style={styles.emptyState}>
-              <ThemedText style={styles.emptyTitle}>The market is taking a moment</ThemedText>
-              <ThemedText themeColor="textSecondary">{error}</ThemedText>
-              <Pressable onPress={() => router.push('/(tabs)/explore')}>
-                <ThemedText type="linkPrimary">Try browsing the catalog</ThemedText>
-              </Pressable>
-            </ThemedView>
-          ) : products.length ? (
-            <View style={styles.productGrid}>
-              {products.map((product) => (
-                <StoreProductCard key={product.id} product={product} width={productWidth} />
-              ))}
-            </View>
-          ) : (
-            <ThemedView type="backgroundElement" style={styles.emptyState}>
-              <ThemedText style={styles.emptyTitle}>No products to show yet</ThemedText>
-              <ThemedText themeColor="textSecondary">Please check back soon.</ThemedText>
-            </ThemedView>
-          )}
-
-          {home?.promotionalBanners[2] ? (
-            <Image
-              accessibilityLabel={home.promotionalBanners[2].altText}
-              contentFit="cover"
-              source={{ uri: home.promotionalBanners[2].imageUrl }}
-              style={[
-                styles.promoImage,
-                { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
-              ]}
-              transition={200}
-            />
-          ) : null}
-        </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
@@ -247,7 +266,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingTop: Spacing.three,
     paddingBottom: 112,
+  },
+  listHeader: {
     gap: Spacing.four,
+    marginBottom: Spacing.four,
+  },
+  listFooter: {
+    marginTop: Spacing.two,
+  },
+  productRow: {
+    justifyContent: 'space-between',
   },
   searchBar: {
     minHeight: 52,
@@ -375,11 +403,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: Spacing.three,
-  },
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
   },
   loader: {
     paddingVertical: Spacing.five,

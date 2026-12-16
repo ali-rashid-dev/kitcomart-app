@@ -60,7 +60,7 @@ export function HomeHero() {
         accessibilityLabel="Kitcomart shopper with groceries"
         contentFit="contain"
         contentPosition="bottom right"
-        source={require('@/assets/images/kitcomart-hero.png')}
+        source={require('@/assets/images/kitcomart-hero.webp')}
         style={styles.heroImage}
       />
     </LinearGradient>

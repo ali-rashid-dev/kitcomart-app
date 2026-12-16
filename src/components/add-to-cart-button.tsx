@@ -7,22 +7,22 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { ApiRequestError } from '@/services/api';
-import { cartStore } from '@/services/cart';
+import { useCartMutations } from '@/services/cart-queries';
+import type { CatalogProduct } from '@/services/catalog';
 
 export function AddToCartButton({
-  productId,
-  productName,
+  product,
   quantity = 1,
   variantId,
   disabled = false,
 }: {
-  productId: string;
-  productName: string;
+  product: CatalogProduct;
   quantity?: number;
   variantId?: string;
   disabled?: boolean;
 }) {
   const theme = useTheme();
+  const cartMutations = useCartMutations();
   const [feedback, setFeedback] = useState<{
     productId: string;
     variantId?: string;
@@ -32,12 +32,12 @@ export function AddToCartButton({
   } | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestId = useRef(0);
-  const currentItem = useRef({ productId, variantId });
+  const currentItem = useRef({ productId: product.id, variantId });
   useLayoutEffect(() => {
-    currentItem.current = { productId, variantId };
-  }, [productId, variantId]);
+    currentItem.current = { productId: product.id, variantId };
+  }, [product.id, variantId]);
   const status =
-    feedback?.productId === productId && feedback.variantId === variantId
+    feedback?.productId === product.id && feedback.variantId === variantId
       ? feedback.status
       : 'idle';
 
@@ -46,17 +46,17 @@ export function AddToCartButton({
   }, []);
 
   async function addItem() {
-    if (disabled || status === 'loading') return;
+    if (disabled || status === 'loading' || cartMutations.isPending) return;
     if (resetTimer.current) clearTimeout(resetTimer.current);
     const request = ++requestId.current;
-    const submittedItem = { productId, variantId };
+    const submittedItem = { productId: product.id, variantId };
     const isCurrentItem = () =>
       request === requestId.current &&
       currentItem.current.productId === submittedItem.productId &&
       currentItem.current.variantId === submittedItem.variantId;
     setFeedback({ ...submittedItem, requestId: request, status: 'loading' });
     try {
-      const added = await cartStore.add(productId, quantity, variantId);
+      const added = await cartMutations.add(product, quantity, variantId);
       if (!added || !isCurrentItem()) return;
       setFeedback({ ...submittedItem, requestId: request, status: 'added' });
       resetTimer.current = setTimeout(() => {
@@ -95,9 +95,9 @@ export function AddToCartButton({
     <View style={styles.container}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={status === 'added' ? `${productName} added to cart` : `Add ${productName} to cart`}
-        accessibilityState={{ disabled: disabled || status === 'loading' }}
-        disabled={disabled || status === 'loading'}
+        accessibilityLabel={status === 'added' ? `${product.name} added to cart` : `Add ${product.name} to cart`}
+        accessibilityState={{ disabled: disabled || status === 'loading' || cartMutations.isPending }}
+        disabled={disabled || status === 'loading' || cartMutations.isPending}
         onPress={() => void addItem()}
         style={({ pressed }) => [
           styles.button,
@@ -105,7 +105,7 @@ export function AddToCartButton({
         ]}>
         <MaterialCommunityIcons
           color={disabled ? theme.textSecondary : theme.primaryForeground}
-          name={status === 'added' ? 'check' : status === 'loading' ? 'loading' : 'cart-plus'}
+          name={status === 'added' ? 'check' : status === 'loading' || cartMutations.isPending ? 'loading' : 'cart-plus'}
           size={18}
         />
         <ThemedText
@@ -116,6 +116,8 @@ export function AddToCartButton({
           ]}>
           {status === 'loading'
             ? 'Adding…'
+            : cartMutations.isPending
+              ? 'Updating…'
             : status === 'added'
               ? 'Added!'
               : status === 'error'

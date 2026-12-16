@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -19,11 +21,9 @@ import { useTheme } from '@/hooks/use-theme';
 import {
   getCategories,
   getProducts,
-  type CatalogCategory,
-  type CatalogProduct,
-  type CatalogProductPagination,
   type CatalogProductSort,
 } from '@/services/catalog';
+import { queryKeys } from '@/services/query-client';
 
 const PAGE_SIZE = 20;
 const SORT_OPTIONS: { label: string; value: CatalogProductSort }[] = [
@@ -48,15 +48,7 @@ export default function ExploreScreen() {
 
 function ExploreContent({ initialCategory, initialQuery }: { initialCategory: string; initialQuery: string }) {
   const theme = useTheme();
-  const [categories, setCategories] = useState<CatalogCategory[]>([]);
-  const [products, setProducts] = useState<CatalogProduct[]>([]);
-  const [lastSuccessfulPage, setLastSuccessfulPage] = useState<{
-    filterKey: string;
-    page: number;
-    length: number;
-    pagination?: CatalogProductPagination;
-  }>();
-  const [productFilterKey, setProductFilterKey] = useState('');
+  const queryClient = useQueryClient();
   const [query, setQuery] = useState(initialQuery);
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [minimumPrice, setMinimumPrice] = useState('');
@@ -66,142 +58,59 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
   const [priceError, setPriceError] = useState<string>();
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [sort, setSort] = useState<CatalogProductSort>('newest');
-  const [page, setPage] = useState(1);
-  const [requestRetry, setRequestRetry] = useState(0);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [completedRefreshKey, setCompletedRefreshKey] = useState(0);
-  const [requestStatus, setRequestStatus] = useState<{
-    key: string;
-    pending: boolean;
-    error?: string;
-  }>({ key: '', pending: false });
-  const [categoryError, setCategoryError] = useState<string>();
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQuery(query.trim());
-      setPage(1);
     }, 300);
     return () => clearTimeout(timer);
   }, [query]);
 
-  useEffect(() => {
-    let active = true;
-    getCategories()
-      .then(({ data }) => {
-        if (active) {
-          setCategories(data);
-          setCategoryError(undefined);
-        }
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setCategoryError(cause instanceof Error ? cause.message : 'Unable to load categories.');
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [refreshKey]);
-
-  const filterKey = JSON.stringify([
-    debouncedQuery,
-    selectedCategory,
-    appliedMinimumPrice,
-    appliedMaximumPrice,
+  const filters = useMemo(() => ({
+    search: debouncedQuery || undefined,
+    category: selectedCategory || undefined,
+    minPrice: appliedMinimumPrice || undefined,
+    maxPrice: appliedMaximumPrice || undefined,
     sort,
-    refreshKey,
-  ]);
-  const requestKey = `${filterKey}:${page}:${requestRetry}`;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-
-    getProducts(
-      PAGE_SIZE,
-      page,
-      {
-        search: debouncedQuery || undefined,
-        category: selectedCategory || undefined,
-        minPrice: appliedMinimumPrice || undefined,
-        maxPrice: appliedMaximumPrice || undefined,
-        sort,
-      },
-      controller.signal,
-    )
-      .then((result) => {
-        if (!active) return;
-        setProducts((current) => page === 1 ? result.data : [...current, ...result.data]);
-        if (page === 1) {
-          setProductFilterKey(filterKey);
-          setCompletedRefreshKey(refreshKey);
-        }
-        setLastSuccessfulPage({
-          filterKey,
-          page,
-          length: result.data.length,
-          pagination: result.meta?.pagination,
-        });
-        setRequestStatus({ key: requestKey, pending: false });
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          if (page === 1) setCompletedRefreshKey(refreshKey);
-          setRequestStatus({
-            key: requestKey,
-            pending: false,
-            error: cause instanceof Error ? cause.message : 'Unable to load products.',
-          });
-        }
-      });
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [
+  }), [
     appliedMaximumPrice,
     appliedMinimumPrice,
     debouncedQuery,
-    filterKey,
-    page,
-    refreshKey,
-    requestKey,
     selectedCategory,
     sort,
   ]);
-
-  const visibleProducts = productFilterKey === filterKey ? products : [];
-  const pending = requestStatus.key !== requestKey || requestStatus.pending;
-  const loading = page === 1 && pending;
-  const loadingMore = page > 1 && pending;
-  const error = requestStatus.key === requestKey ? requestStatus.error : undefined;
-  const successfulPageForCurrentFilters =
-    lastSuccessfulPage?.filterKey === filterKey ? lastSuccessfulPage : undefined;
-  const canLoadMore =
-    successfulPageForCurrentFilters?.pagination?.hasNextPage ??
-    successfulPageForCurrentFilters?.length === PAGE_SIZE;
+  const categoriesQuery = useQuery({
+    queryKey: queryKeys.categories,
+    queryFn: async ({ signal }) => (await getCategories(signal)).data,
+    staleTime: 30 * 60 * 1000,
+  });
+  const productsQuery = useInfiniteQuery({
+    queryKey: queryKeys.products(filters),
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) => getProducts(PAGE_SIZE, pageParam, filters, signal),
+    getNextPageParam: (lastPage, pages) => {
+      const pagination = lastPage.meta?.pagination;
+      if (pagination) return pagination.hasNextPage ? pagination.page + 1 : undefined;
+      return lastPage.data.length === PAGE_SIZE ? pages.length + 1 : undefined;
+    },
+    staleTime: 60 * 1000,
+  });
+  const categories = categoriesQuery.data ?? [];
+  const visibleProducts = productsQuery.data?.pages.flatMap((page) => page.data) ?? [];
+  const loading = productsQuery.isPending;
+  const loadingMore = productsQuery.isFetchingNextPage;
+  const error = productsQuery.error instanceof Error ? productsQuery.error.message : undefined;
+  const categoryError =
+    categoriesQuery.error instanceof Error ? categoriesQuery.error.message : undefined;
+  const canLoadMore = productsQuery.hasNextPage;
 
   function refreshCatalog() {
-    setPage(1);
-    setRefreshKey((key) => key + 1);
-  }
-
-  function selectCategory(categoryId: string) {
-    setSelectedCategory(categoryId);
-    setPage(1);
+    void queryClient.resetQueries({ queryKey: queryKeys.products(filters), exact: true });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.categories, exact: true });
   }
 
   function loadMore() {
-    if (!successfulPageForCurrentFilters || loadingMore) return;
-    const nextPage = successfulPageForCurrentFilters.page + 1;
-    if (nextPage === page) {
-      setRequestRetry((attempt) => attempt + 1);
-    } else {
-      setPage(nextPage);
-    }
+    if (canLoadMore && !loadingMore) void productsQuery.fetchNextPage();
   }
 
   function applyPriceRange() {
@@ -225,182 +134,194 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
     setPriceError(undefined);
     setAppliedMinimumPrice(minValue);
     setAppliedMaximumPrice(maxValue);
-    setPage(1);
   }
 
   return (
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
-        <ScrollView
+        <FlatList
+          data={visibleProducts}
+          keyExtractor={(product) => product.id}
+          numColumns={2}
+          columnWrapperStyle={styles.productRow}
+          renderItem={({ item }) => <StoreProductCard product={item} />}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={5}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl
               onRefresh={refreshCatalog}
-              refreshing={refreshKey !== completedRefreshKey}
+              refreshing={productsQuery.isRefetching && !productsQuery.isFetchingNextPage}
               tintColor={theme.primary}
             />
-          }>
-          <View style={styles.heading}>
-            <ThemedText style={[styles.eyebrow, { color: theme.primary }]}>KITCOMART MARKET</ThemedText>
-            <ThemedText style={styles.title}>Find your essentials</ThemedText>
-            <ThemedText themeColor="textSecondary">Everyday groceries and household favorites.</ThemedText>
-          </View>
+          }
+          ListHeaderComponent={
+            <View style={styles.listHeader}>
+              <View style={styles.heading}>
+                <ThemedText style={[styles.eyebrow, { color: theme.primary }]}>KITCOMART MARKET</ThemedText>
+                <ThemedText style={styles.title}>Find your essentials</ThemedText>
+                <ThemedText themeColor="textSecondary">Everyday groceries and household favorites.</ThemedText>
+              </View>
 
-          <TextInput
-            accessibilityLabel="Search products"
-            autoCapitalize="none"
-            maxLength={100}
-            onChangeText={setQuery}
-            placeholder="Search products"
-            placeholderTextColor={theme.textSecondary}
-            returnKeyType="search"
-            style={[
-              styles.searchInput,
-              {
-                backgroundColor: theme.backgroundElement,
-                borderColor: theme.backgroundSelected,
-                color: theme.text,
-              },
-            ]}
-            value={query}
-          />
+              <TextInput
+                accessibilityLabel="Search products"
+                autoCapitalize="none"
+                maxLength={100}
+                onChangeText={setQuery}
+                placeholder="Search products"
+                placeholderTextColor={theme.textSecondary}
+                returnKeyType="search"
+                style={[
+                  styles.searchInput,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                    color: theme.text,
+                  },
+                ]}
+                value={query}
+              />
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: !selectedCategory }}
-              onPress={() => selectCategory('')}
-              style={[
-                styles.categoryChip,
-                { backgroundColor: selectedCategory ? theme.backgroundElement : theme.secondary },
-              ]}>
-              <ThemedText style={{ color: selectedCategory ? theme.text : theme.secondaryForeground }}>All</ThemedText>
-            </Pressable>
-            {categories.map((category) => {
-              const selected = selectedCategory === category.id;
-              return (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  key={category.id}
-                  onPress={() => selectCategory(selected ? '' : category.id)}
+                  accessibilityState={{ selected: !selectedCategory }}
+                  onPress={() => setSelectedCategory('')}
                   style={[
                     styles.categoryChip,
-                    { backgroundColor: selected ? theme.secondary : theme.backgroundElement },
+                    { backgroundColor: selectedCategory ? theme.backgroundElement : theme.secondary },
                   ]}>
-                  <ThemedText style={{ color: selected ? theme.secondaryForeground : theme.text }}>
-                    {category.name}
-                  </ThemedText>
+                  <ThemedText style={{ color: selectedCategory ? theme.text : theme.secondaryForeground }}>All</ThemedText>
                 </Pressable>
-              );
-            })}
-          </ScrollView>
+                {categories.map((category) => {
+                  const selected = selectedCategory === category.id;
+                  return (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      key={category.id}
+                      onPress={() => setSelectedCategory(selected ? '' : category.id)}
+                      style={[
+                        styles.categoryChip,
+                        { backgroundColor: selected ? theme.secondary : theme.backgroundElement },
+                      ]}>
+                      <ThemedText style={{ color: selected ? theme.secondaryForeground : theme.text }}>
+                        {category.name}
+                      </ThemedText>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
 
-          {categoryError ? (
-            <ThemedText themeColor="textSecondary">Categories could not be loaded: {categoryError}</ThemedText>
-          ) : null}
+              {categoryError ? (
+                <ThemedText themeColor="textSecondary">Categories could not be loaded: {categoryError}</ThemedText>
+              ) : null}
 
-          <View style={styles.priceFilter}>
-            <TextInput
-              accessibilityLabel="Minimum price"
-              keyboardType="decimal-pad"
-              onChangeText={setMinimumPrice}
-              placeholder="Min price"
-              placeholderTextColor={theme.textSecondary}
-              value={minimumPrice}
-              style={[
-                styles.priceInput,
-                {
-                  backgroundColor: theme.backgroundElement,
-                  borderColor: theme.backgroundSelected,
-                  color: theme.text,
-                },
-              ]}
-            />
-            <TextInput
-              accessibilityLabel="Maximum price"
-              keyboardType="decimal-pad"
-              onChangeText={setMaximumPrice}
-              placeholder="Max price"
-              placeholderTextColor={theme.textSecondary}
-              value={maximumPrice}
-              style={[
-                styles.priceInput,
-                {
-                  backgroundColor: theme.backgroundElement,
-                  borderColor: theme.backgroundSelected,
-                  color: theme.text,
-                },
-              ]}
-            />
-            <Pressable
-              accessibilityRole="button"
-              onPress={applyPriceRange}
-              style={[styles.applyPriceButton, { backgroundColor: theme.secondary }]}>
-              <ThemedText style={{ color: theme.secondaryForeground, fontWeight: '700' }}>Apply</ThemedText>
-            </Pressable>
-          </View>
-          {priceError ? (
-            <ThemedText accessibilityRole="alert" style={{ color: theme.destructive }}>
-              {priceError}
-            </ThemedText>
-          ) : null}
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
-            {SORT_OPTIONS.map((option) => {
-              const selected = sort === option.value;
-              return (
+              <View style={styles.priceFilter}>
+                <TextInput
+                  accessibilityLabel="Minimum price"
+                  keyboardType="decimal-pad"
+                  onChangeText={setMinimumPrice}
+                  placeholder="Min price"
+                  placeholderTextColor={theme.textSecondary}
+                  value={minimumPrice}
+                  style={[
+                    styles.priceInput,
+                    {
+                      backgroundColor: theme.backgroundElement,
+                      borderColor: theme.backgroundSelected,
+                      color: theme.text,
+                    },
+                  ]}
+                />
+                <TextInput
+                  accessibilityLabel="Maximum price"
+                  keyboardType="decimal-pad"
+                  onChangeText={setMaximumPrice}
+                  placeholder="Max price"
+                  placeholderTextColor={theme.textSecondary}
+                  value={maximumPrice}
+                  style={[
+                    styles.priceInput,
+                    {
+                      backgroundColor: theme.backgroundElement,
+                      borderColor: theme.backgroundSelected,
+                      color: theme.text,
+                    },
+                  ]}
+                />
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  key={option.value}
-                  onPress={() => {
-                    setSort(option.value);
-                    setPage(1);
-                  }}
-                  style={[
-                    styles.sortChip,
-                    { borderColor: selected ? theme.secondary : theme.backgroundSelected },
-                  ]}>
-                  <ThemedText style={{ color: selected ? theme.secondary : theme.text }}>
-                    {option.label}
+                  onPress={applyPriceRange}
+                  style={[styles.applyPriceButton, { backgroundColor: theme.secondary }]}>
+                  <ThemedText style={{ color: theme.secondaryForeground, fontWeight: '700' }}>Apply</ThemedText>
+                </Pressable>
+              </View>
+              {priceError ? (
+                <ThemedText accessibilityRole="alert" style={{ color: theme.destructive }}>
+                  {priceError}
+                </ThemedText>
+              ) : null}
+
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
+                {SORT_OPTIONS.map((option) => {
+                  const selected = sort === option.value;
+                  return (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      key={option.value}
+                      onPress={() => setSort(option.value)}
+                      style={[
+                        styles.sortChip,
+                        { borderColor: selected ? theme.secondary : theme.backgroundSelected },
+                      ]}>
+                      <ThemedText style={{ color: selected ? theme.secondary : theme.text }}>
+                        {option.label}
+                      </ThemedText>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          }
+          ListEmptyComponent={
+            loading ? (
+              <ActivityIndicator color={theme.primary} style={styles.loader} />
+            ) : error ? (
+              <ThemedView type="backgroundElement" style={styles.emptyState}>
+                <ThemedText style={styles.emptyTitle}>Products are unavailable</ThemedText>
+                <ThemedText themeColor="textSecondary">{error}</ThemedText>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => void productsQuery.refetch()}
+                  style={[styles.retryButton, { backgroundColor: theme.primary }]}>
+                  <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>
+                    Try again
                   </ThemedText>
                 </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          {loading ? (
-            <ActivityIndicator color={theme.primary} style={styles.loader} />
-          ) : error && !visibleProducts.length ? (
-            <ThemedView type="backgroundElement" style={styles.emptyState}>
-              <ThemedText style={styles.emptyTitle}>Products are unavailable</ThemedText>
-              <ThemedText themeColor="textSecondary">{error}</ThemedText>
-              <Pressable
-                accessibilityRole="button"
-                onPress={refreshCatalog}
-                style={[styles.retryButton, { backgroundColor: theme.primary }]}>
-                <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>
-                  Try again
-                </ThemedText>
-              </Pressable>
-            </ThemedView>
-          ) : visibleProducts.length ? (
-            <>
-              {error ? (
+              </ThemedView>
+            ) : (
+              <ThemedView type="backgroundElement" style={styles.emptyState}>
+                <ThemedText style={styles.emptyTitle}>No matches found</ThemedText>
+                <ThemedText themeColor="textSecondary">Try another search or choose a different aisle.</ThemedText>
+              </ThemedView>
+            )
+          }
+          ListFooterComponent={
+            <View style={styles.listFooter}>
+              {error && visibleProducts.length ? (
                 <View style={styles.inlineError}>
                   <ThemedText accessibilityRole="alert" style={{ color: theme.destructive }}>
                     {error}
                   </ThemedText>
-                  <Pressable accessibilityRole="button" onPress={refreshCatalog}>
+                  <Pressable accessibilityRole="button" onPress={() => void productsQuery.refetch()}>
                     <ThemedText type="linkPrimary">Reload products</ThemedText>
                   </Pressable>
                 </View>
               ) : null}
-              <View style={styles.productGrid}>
-                {visibleProducts.map((product) => <StoreProductCard key={product.id} product={product} />)}
-              </View>
               {canLoadMore ? (
                 <Pressable
                   accessibilityRole="button"
@@ -414,14 +335,9 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                   )}
                 </Pressable>
               ) : null}
-            </>
-          ) : (
-            <ThemedView type="backgroundElement" style={styles.emptyState}>
-              <ThemedText style={styles.emptyTitle}>No matches found</ThemedText>
-              <ThemedText themeColor="textSecondary">Try another search or choose a different aisle.</ThemedText>
-            </ThemedView>
-          )}
-        </ScrollView>
+            </View>
+          }
+        />
       </SafeAreaView>
     </ThemedView>
   );
@@ -441,7 +357,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.five,
     paddingBottom: 112,
+  },
+  listHeader: {
     gap: Spacing.four,
+    marginBottom: Spacing.four,
+  },
+  listFooter: {
+    gap: Spacing.four,
+    marginTop: Spacing.two,
+  },
+  productRow: {
+    justifyContent: 'space-between',
   },
   heading: {
     gap: Spacing.two,
@@ -501,11 +427,6 @@ const styles = StyleSheet.create({
   },
   loader: {
     paddingVertical: Spacing.six,
-  },
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
   },
   emptyState: {
     gap: Spacing.two,

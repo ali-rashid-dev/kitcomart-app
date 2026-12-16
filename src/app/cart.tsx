@@ -1,8 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CartQuantityControl } from '@/components/cart-quantity-control';
@@ -10,7 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { cartStore, useCartState, type CartLine } from '@/services/cart';
+import { useCartMutations, useCartState, type CartLine } from '@/services/cart-queries';
 
 function formatPrice(value: number) {
   return `Rs ${new Intl.NumberFormat('en-PK', { maximumFractionDigits: 0 }).format(value)}`;
@@ -23,15 +23,12 @@ function isImageUrl(value: string) {
 export default function CartScreen() {
   const theme = useTheme();
   const cart = useCartState();
+  const cartMutations = useCartMutations();
   const [actionError, setActionError] = useState<string>();
-
-  useEffect(() => {
-    void cartStore.load();
-  }, []);
 
   function removeItem(line: CartLine) {
     setActionError(undefined);
-    void cartStore
+    void cartMutations
       .remove(line.productId, line.variantId)
       .catch((cause: unknown) => setActionError(
         cause instanceof Error ? cause.message : 'Unable to remove this item.',
@@ -41,107 +38,137 @@ export default function CartScreen() {
   return (
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}>
-          <View style={styles.header}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back to shopping"
-              onPress={() => router.back()}
-              style={styles.backButton}>
-              <MaterialCommunityIcons color={theme.secondary} name="arrow-left" size={20} />
-            </Pressable>
-            <View>
-              <ThemedText style={styles.title}>Your cart</ThemedText>
-              <ThemedText themeColor="textSecondary">
-                {cart.totals.itemCount} {cart.totals.itemCount === 1 ? 'item' : 'items'}
-              </ThemedText>
-            </View>
-          </View>
-
-          {cart.status === 'loading' && !cart.lines.length ? (
-            <ActivityIndicator color={theme.primary} style={styles.loader} />
-          ) : cart.status === 'error' && !cart.lines.length ? (
-            <ThemedView type="backgroundElement" style={styles.messageCard}>
-              <ThemedText style={styles.emptyTitle}>Could not load your cart</ThemedText>
-              <ThemedText themeColor="textSecondary">{cart.error}</ThemedText>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => cart.needsSignIn
-                  ? router.replace('/(auth)/login')
-                  : void cartStore.load(true)}>
-                <ThemedText type="linkPrimary">
-                  {cart.needsSignIn ? 'Sign in to continue' : 'Try again'}
+        <FlatList
+          data={cart.lines}
+          keyExtractor={(line) => `${line.productId}:${line.variantId ?? 'simple'}`}
+          renderItem={({ item: line }) => (
+            <View
+              style={[
+                styles.itemCard,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
+              ]}>
+              <View style={[styles.itemImage, { backgroundColor: theme.accent }]}>
+                {isImageUrl(line.image) ? (
+                  <Image
+                    cachePolicy="memory-disk"
+                    contentFit="contain"
+                    recyclingKey={`${line.productId}:${line.variantId ?? 'simple'}`}
+                    source={{ uri: line.image }}
+                    style={StyleSheet.absoluteFill}
+                    transition={150}
+                  />
+                ) : (
+                  <MaterialCommunityIcons color={theme.primary} name="basket-outline" size={27} />
+                )}
+              </View>
+              <View style={styles.itemDetails}>
+                <ThemedText numberOfLines={2} style={styles.itemName}>{line.name}</ThemedText>
+                {line.unit ? (
+                  <ThemedText numberOfLines={2} themeColor="textSecondary" style={styles.variantText}>
+                    {line.unit}
+                  </ThemedText>
+                ) : null}
+                <ThemedText style={[styles.itemPrice, { color: theme.secondary }]}>
+                  {formatPrice(line.effectivePrice)}
                 </ThemedText>
-              </Pressable>
-            </ThemedView>
-          ) : cart.lines.length ? (
-            <>
-              {cart.status === 'error' ? (
+                <View style={styles.itemActions}>
+                  <CartQuantityControl
+                    productId={line.productId}
+                    variantId={line.variantId}
+                    quantity={line.quantity}
+                    max={line.maxQuantity}
+                    label={line.name}
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${line.name} from cart`}
+                    disabled={cartMutations.isPending}
+                    onPress={() => removeItem(line)}
+                    style={styles.removeButton}>
+                    <MaterialCommunityIcons color={theme.destructive} name="trash-can-outline" size={20} />
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+          )}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={5}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View style={styles.listHeader}>
+              <View style={styles.header}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Back to shopping"
+                  onPress={() => router.back()}
+                  style={styles.backButton}>
+                  <MaterialCommunityIcons color={theme.secondary} name="arrow-left" size={20} />
+                </Pressable>
+                <View>
+                  <ThemedText style={styles.title}>Your cart</ThemedText>
+                  <ThemedText themeColor="textSecondary">
+                    {cart.totals.itemCount} {cart.totals.itemCount === 1 ? 'item' : 'items'}
+                  </ThemedText>
+                </View>
+              </View>
+              {cart.status === 'error' && cart.lines.length ? (
                 <ThemedView type="backgroundElement" style={styles.loadError}>
                   <ThemedText>{cart.error}</ThemedText>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => cart.needsSignIn
                       ? router.replace('/(auth)/login')
-                      : void cartStore.load(true)}>
+                      : void cart.refetch()}>
                     <ThemedText type="linkPrimary">
                       {cart.needsSignIn ? 'Sign in to continue' : 'Retry'}
                     </ThemedText>
                   </Pressable>
                 </ThemedView>
               ) : null}
-              {cart.lines.map((line) => (
-                <View
-                  key={`${line.productId}:${line.variantId ?? 'simple'}`}
-                  style={[
-                    styles.itemCard,
-                    { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-                  ]}>
-                  <View style={[styles.itemImage, { backgroundColor: theme.accent }]}>
-                    {isImageUrl(line.image) ? (
-                      <Image contentFit="contain" source={{ uri: line.image }} style={StyleSheet.absoluteFill} />
-                    ) : (
-                      <MaterialCommunityIcons color={theme.primary} name="basket-outline" size={27} />
-                    )}
-                  </View>
-                  <View style={styles.itemDetails}>
-                    <ThemedText numberOfLines={2} style={styles.itemName}>{line.name}</ThemedText>
-                    {line.unit ? (
-                      <ThemedText numberOfLines={2} themeColor="textSecondary" style={styles.variantText}>
-                        {line.unit}
-                      </ThemedText>
-                    ) : null}
-                    <ThemedText style={[styles.itemPrice, { color: theme.secondary }]}>
-                      {formatPrice(line.effectivePrice)}
-                    </ThemedText>
-                    <View style={styles.itemActions}>
-                      <CartQuantityControl
-                        productId={line.productId}
-                        variantId={line.variantId}
-                        quantity={line.quantity}
-                        max={line.maxQuantity}
-                        label={line.name}
-                      />
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Remove ${line.name} from cart`}
-                        onPress={() => removeItem(line)}
-                        style={styles.removeButton}>
-                        <MaterialCommunityIcons color={theme.destructive} name="trash-can-outline" size={20} />
-                      </Pressable>
-                    </View>
-                  </View>
-                </View>
-              ))}
-
+            </View>
+          }
+          ListEmptyComponent={
+            cart.status === 'loading' ? (
+              <ActivityIndicator color={theme.primary} style={styles.loader} />
+            ) : cart.status === 'error' ? (
+              <ThemedView type="backgroundElement" style={styles.messageCard}>
+                <ThemedText style={styles.emptyTitle}>Could not load your cart</ThemedText>
+                <ThemedText themeColor="textSecondary">{cart.error}</ThemedText>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => cart.needsSignIn
+                    ? router.replace('/(auth)/login')
+                    : void cart.refetch()}>
+                  <ThemedText type="linkPrimary">
+                    {cart.needsSignIn ? 'Sign in to continue' : 'Try again'}
+                  </ThemedText>
+                </Pressable>
+              </ThemedView>
+            ) : (
+              <ThemedView type="backgroundElement" style={styles.messageCard}>
+                <MaterialCommunityIcons color={theme.secondary} name="cart-outline" size={40} />
+                <ThemedText style={styles.emptyTitle}>Your cart is empty</ThemedText>
+                <ThemedText themeColor="textSecondary">Add something you love to get started.</ThemedText>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push('/(tabs)/explore')}
+                  style={[styles.shopButton, { backgroundColor: theme.primary }]}>
+                  <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>
+                    Browse products
+                  </ThemedText>
+                </Pressable>
+              </ThemedView>
+            )
+          }
+          ListFooterComponent={cart.lines.length ? (
+            <View style={styles.listFooter}>
               {actionError ? (
                 <ThemedText accessibilityRole="alert" style={{ color: theme.destructive }}>
                   {actionError}
                 </ThemedText>
               ) : null}
-
               <View
                 style={[
                   styles.summary,
@@ -199,23 +226,9 @@ export default function CartScreen() {
                   </ThemedText>
                 </Pressable>
               </View>
-            </>
-          ) : (
-            <ThemedView type="backgroundElement" style={styles.messageCard}>
-              <MaterialCommunityIcons color={theme.secondary} name="cart-outline" size={40} />
-              <ThemedText style={styles.emptyTitle}>Your cart is empty</ThemedText>
-              <ThemedText themeColor="textSecondary">Add something you love to get started.</ThemedText>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push('/(tabs)/explore')}
-                style={[styles.shopButton, { backgroundColor: theme.primary }]}>
-                <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>
-                  Browse products
-                </ThemedText>
-              </Pressable>
-            </ThemedView>
-          )}
-        </ScrollView>
+            </View>
+          ) : undefined}
+        />
       </SafeAreaView>
     </ThemedView>
   );
@@ -233,8 +246,15 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
     padding: Spacing.three,
-    gap: Spacing.three,
     paddingBottom: 80,
+  },
+  listHeader: {
+    gap: Spacing.three,
+    marginBottom: Spacing.three,
+  },
+  listFooter: {
+    gap: Spacing.three,
+    marginTop: Spacing.three,
   },
   header: {
     flexDirection: 'row',
@@ -281,6 +301,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 16,
     padding: Spacing.two,
+    marginBottom: Spacing.three,
   },
   itemImage: {
     width: 76,

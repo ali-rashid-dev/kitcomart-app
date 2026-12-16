@@ -1,30 +1,28 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRootNavigationState, useRouter, useSegments } from 'expo-router';
-import { useFonts, Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
-import {
-  useFonts as useManropeFonts,
-  Manrope_400Regular,
-  Manrope_500Medium,
-  Manrope_600SemiBold,
-  Manrope_700Bold,
-} from '@expo-google-fonts/manrope';
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
+import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
+import { Manrope_400Regular } from '@expo-google-fonts/manrope/400Regular';
+import { Manrope_500Medium } from '@expo-google-fonts/manrope/500Medium';
+import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
+import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
+import { useFonts } from 'expo-font';
 import { useEffect, useRef, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { QueryProvider } from '@/components/query-provider';
 import { Colors } from '@/constants/theme';
 import { useAuth } from '@/features/auth/use-auth';
-import { cartStore } from '@/services/cart';
+import { queryClient, queryKeys } from '@/services/query-client';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  const [frauncesLoaded, frauncesError] = useFonts({
+  const [fontsLoaded, fontsError] = useFonts({
     Fraunces: Fraunces_700Bold,
     FrauncesSemiBold: Fraunces_600SemiBold,
-  });
-  const [manropeLoaded, manropeError] = useManropeFonts({
     Manrope: Manrope_400Regular,
     ManropeMedium: Manrope_500Medium,
     ManropeSemiBold: Manrope_600SemiBold,
@@ -36,17 +34,21 @@ export default function RootLayout() {
   const router = useRouter();
   const isAuthenticated = status === 'authenticated';
   const didResolveInitialAuth = useRef(false);
+  const previousAccountId = useRef<string | null>(null);
   const [initialAuthResolved, setInitialAuthResolved] = useState(false);
   const isProtectedRoute = segments.some((segment) =>
     ['account', 'cart', 'checkout', 'profile'].includes(segment),
   );
 
   useEffect(() => {
-    if (status === 'authenticated' && user?.id) {
-      cartStore.setAccount(user.id);
-    } else if (status === 'unauthenticated') {
-      cartStore.setAccount(null);
+    const nextAccountId = status === 'authenticated' ? user?.id ?? null : null;
+    if (previousAccountId.current && previousAccountId.current !== nextAccountId) {
+      void queryClient.removeQueries({
+        queryKey: queryKeys.cart(previousAccountId.current),
+        exact: true,
+      });
     }
+    previousAccountId.current = nextAccountId;
   }, [status, user?.id]);
 
   useEffect(() => {
@@ -83,13 +85,12 @@ export default function RootLayout() {
   const initialRouteResolved =
     !isStartupGroup || (isAuthenticated ? segments[0] !== '(auth)' : segments[0] === '(auth)');
   const splashReady =
-    Boolean(frauncesLoaded || frauncesError) &&
-    Boolean(manropeLoaded || manropeError) &&
+    Boolean(fontsLoaded || fontsError) &&
     status !== 'loading' &&
     Boolean(rootNavigationState?.key) &&
     (initialAuthResolved || initialRouteResolved);
 
-  if ((!frauncesLoaded && !frauncesError) || (!manropeLoaded && !manropeError)) {
+  if (!fontsLoaded && !fontsError) {
     return null;
   }
 
@@ -108,12 +109,14 @@ export default function RootLayout() {
   };
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="(auth)" />
-      </Stack>
-      <AnimatedSplashOverlay isReady={splashReady} />
-    </ThemeProvider>
+    <QueryProvider>
+      <ThemeProvider value={navigationTheme}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(auth)" />
+        </Stack>
+        <AnimatedSplashOverlay isReady={splashReady} />
+      </ThemeProvider>
+    </QueryProvider>
   );
 }

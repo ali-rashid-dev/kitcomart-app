@@ -1,5 +1,5 @@
 import { authClient } from '@/lib/auth-client';
-import { cartStore } from '@/services/cart';
+import { queryClient } from '@/services/query-client';
 
 export async function logoutUser() {
   const { error } = await authClient.signOut();
@@ -8,5 +8,6 @@ export async function logoutUser() {
     throw new Error(error.message);
   }
 
-  cartStore.setAccount(null);
+  await queryClient.cancelQueries({ queryKey: ['cart'] });
+  queryClient.removeQueries({ queryKey: ['cart'] });
 }

@@ -70,12 +70,12 @@ export type CatalogHome = {
   moreToExplore: CatalogProduct[];
 };
 
-export function getHome(): Promise<ApiSuccess<CatalogHome>> {
-  return apiRequest<CatalogHome>('/home', {}, { includeAuthCookie: false });
+export function getHome(signal?: AbortSignal): Promise<ApiSuccess<CatalogHome>> {
+  return apiRequest<CatalogHome>('/home', { signal }, { includeAuthCookie: false });
 }
 
-export function getCategories(): Promise<ApiSuccess<CatalogCategory[]>> {
-  return apiRequest<CatalogCategory[]>('/categories', {}, { includeAuthCookie: false });
+export function getCategories(signal?: AbortSignal): Promise<ApiSuccess<CatalogCategory[]>> {
+  return apiRequest<CatalogCategory[]>('/categories', { signal }, { includeAuthCookie: false });
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

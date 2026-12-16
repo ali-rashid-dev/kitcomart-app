@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AddToCartButton } from '@/components/add-to-cart-button';
@@ -8,7 +9,7 @@ import { CartQuantityControl } from '@/components/cart-quantity-control';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useCartState } from '@/services/cart';
+import { useCartLine } from '@/services/cart-queries';
 import type { CatalogProduct } from '@/services/catalog';
 
 function formatPrice(value: string) {
@@ -20,7 +21,7 @@ function openProduct(slug: string) {
   router.push({ pathname: '/product/[slug]', params: { slug } });
 }
 
-export function StoreProductCard({
+export const StoreProductCard = memo(function StoreProductCard({
   product,
   width = '48%',
 }: {
@@ -28,7 +29,7 @@ export function StoreProductCard({
   width?: `${number}%`;
 }) {
   const theme = useTheme();
-  const { lines } = useCartState();
+  const { data: cartLine } = useCartLine(product.id);
   const isOnSale = Number(product.effectivePrice) < Number(product.price);
   const discountPercent = isOnSale
     ? Math.round((1 - Number(product.effectivePrice) / Number(product.price)) * 100)
@@ -36,10 +37,6 @@ export function StoreProductCard({
   const availableVariantCount = product.variants.filter((variant) => variant.available).length;
   const isUnavailable = product.availability === 'unavailable' ||
     (product.variantsEnabled && availableVariantCount === 0);
-  const cartLine = product.variantsEnabled
-    ? undefined
-    : lines.find((line) => line.productId === product.id && line.variantId === null);
-
   return (
     <View
       style={[
@@ -59,10 +56,12 @@ export function StoreProductCard({
           {product.imageUrl ? (
             <Image
               accessibilityLabel={product.name}
+              cachePolicy="memory-disk"
               contentFit="cover"
+              recyclingKey={product.id}
               source={{ uri: product.imageUrl }}
               style={[StyleSheet.absoluteFill, isUnavailable && styles.unavailableImage]}
-              transition={180}
+              transition={150}
             />
           ) : (
             <ThemedText style={styles.imageFallback}>Grocery essentials</ThemedText>
@@ -155,14 +154,13 @@ export function StoreProductCard({
         ) : (
           <AddToCartButton
             disabled={isUnavailable}
-            productId={product.id}
-            productName={product.name}
+            product={product}
           />
         )}
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {

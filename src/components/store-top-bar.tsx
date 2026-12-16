@@ -1,21 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { cartStore, useCartState } from '@/services/cart';
+import { useCartState } from '@/services/cart-queries';
 
 export function StoreTopBar() {
   const theme = useTheme();
   const { totals } = useCartState();
-
-  useEffect(() => {
-    void cartStore.load();
-  }, []);
 
   return (
     <View

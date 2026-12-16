@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
+import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,8 +12,9 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { cartStore, useCartState } from '@/services/cart';
-import { getProduct, type CatalogProduct } from '@/services/catalog';
+import { useCartState } from '@/services/cart-queries';
+import { getProduct } from '@/services/catalog';
+import { queryKeys } from '@/services/query-client';
 
 function formatPrice(value: string) {
   const amount = Number(value);
@@ -34,58 +36,22 @@ export default function ProductDetailsScreen() {
   const slug = typeof slugParam === 'string' ? slugParam : undefined;
   const [selectedVariantId, setSelectedVariantId] = useState<string>();
   const [quantity, setQuantity] = useState(1);
-  const [detailState, setDetailState] = useState<{
-    key: string;
-    pending: boolean;
-    product?: CatalogProduct;
-    error?: string;
-  }>({ key: '', pending: false });
-  const [retry, setRetry] = useState(0);
-
-  const requestKey = `${slug ?? ''}:${retry}`;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-
-    if (!slug) return;
-
-    getProduct(slug, controller.signal)
-      .then((result) => {
-        if (active) {
-          setSelectedVariantId(
-            result.variantsEnabled
-              ? result.variants.find((variant) => variant.available)?.id
-              : undefined,
-          );
-          setDetailState({ key: requestKey, pending: false, product: result });
-        }
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setDetailState({
-            key: requestKey,
-            pending: false,
-            error: cause instanceof Error ? cause.message : 'Unable to load this product.',
-          });
-        }
-      });
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [requestKey, slug]);
-
-  const loading = Boolean(slug) && (detailState.key !== requestKey || detailState.pending);
-  const product = detailState.key === requestKey ? detailState.product : undefined;
+  const productQuery = useQuery({
+    queryKey: queryKeys.product(slug ?? ''),
+    queryFn: ({ signal }) => getProduct(slug!, signal),
+    enabled: Boolean(slug),
+    staleTime: 10 * 60 * 1000,
+  });
+  const loading = Boolean(slug) && productQuery.isPending;
+  const product = productQuery.data;
   const error = !slug
     ? 'This product link is invalid.'
-    : detailState.key === requestKey
-      ? detailState.error
+    : productQuery.error instanceof Error
+      ? productQuery.error.message
       : undefined;
   const selectedVariant = product?.variantsEnabled
-    ? product.variants.find((variant) => variant.id === selectedVariantId)
+    ? product.variants.find((variant) => variant.id === selectedVariantId) ??
+      product.variants.find((variant) => variant.available)
     : undefined;
   const variantAttributeNames = product?.variantsEnabled
     ? [...new Set(product.variants.flatMap((variant) => Object.keys(variant.attributes)))]
@@ -118,10 +84,6 @@ export default function ProductDetailsScreen() {
         line.productId === product.id &&
         line.variantId === (product.variantsEnabled ? selectedVariant?.id ?? null : null))
     : undefined;
-
-  useEffect(() => {
-    void cartStore.load();
-  }, []);
 
   function selectVariantAttribute(name: string, value: string) {
     if (!product?.variantsEnabled) return;
@@ -159,7 +121,7 @@ export default function ProductDetailsScreen() {
               <ThemedText themeColor="textSecondary">{error}</ThemedText>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => setRetry((attempt) => attempt + 1)}
+                onPress={() => void productQuery.refetch()}
                 style={[styles.retryButton, { backgroundColor: theme.primary }]}>
                 <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>Try again</ThemedText>
               </Pressable>
@@ -170,10 +132,12 @@ export default function ProductDetailsScreen() {
                 {selectedVariant?.imageUrl || product.imageUrl ? (
                   <Image
                     accessibilityLabel={product.name}
+                    cachePolicy="memory-disk"
                     contentFit="contain"
+                    recyclingKey={selectedVariant?.id ?? product.id}
                     source={{ uri: selectedVariant?.imageUrl ?? product.imageUrl ?? undefined }}
                     style={StyleSheet.absoluteFill}
-                    transition={180}
+                    transition={150}
                   />
                 ) : (
                   <ThemedText themeColor="textSecondary">Product image unavailable</ThemedText>
@@ -338,8 +302,7 @@ export default function ProductDetailsScreen() {
                     />
                     <AddToCartButton
                       disabled={!canPurchase}
-                      productId={product.id}
-                      productName={product.name}
+                      product={product}
                       quantity={quantity}
                       variantId={selectedVariant?.id}
                     />

@@ -8,6 +8,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useTheme } from '@/hooks/use-theme';
 import { customerApi, type CustomerOrder } from '@/lib/api';
+import { useAuth } from '@/features/auth/use-auth';
+import { queryKeys } from '@/services/query-client';
 
 const statusLabels: Record<CustomerOrder['status'], string> = {
   placed: 'Placed',
@@ -31,9 +33,12 @@ function formatPrice(value: number) {
 
 export default function OrdersScreen() {
   const theme = useTheme();
+  const { user } = useAuth();
+  const accountId = user?.id ?? null;
   const query = useQuery({
-    queryKey: ['customer', 'orders'],
+    queryKey: queryKeys.orders(accountId),
     queryFn: ({ signal }) => customerApi.orders(signal).then((result) => result.data),
+    enabled: Boolean(accountId),
   });
 
   return (

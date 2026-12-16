@@ -8,23 +8,28 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useTheme } from '@/hooks/use-theme';
 import { customerApi, type AppNotification } from '@/lib/api';
+import { useAuth } from '@/features/auth/use-auth';
+import { queryKeys } from '@/services/query-client';
 
 export default function NotificationsScreen() {
   const theme = useTheme();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const accountId = user?.id ?? null;
   const query = useQuery({
-    queryKey: ['customer', 'notifications'],
+    queryKey: queryKeys.notifications(accountId),
     queryFn: ({ signal }) => customerApi.notifications(signal).then((result) => result.data),
+    enabled: Boolean(accountId),
   });
 
   const markRead = useMutation({
     mutationFn: (id: string) => customerApi.markNotificationRead(id),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['customer', 'notifications'] }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.notifications(accountId) }),
   });
 
   const markAll = useMutation({
     mutationFn: () => customerApi.markAllNotificationsRead(),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['customer', 'notifications'] }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.notifications(accountId) }),
   });
 
   return (
@@ -37,14 +42,42 @@ export default function NotificationsScreen() {
           contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center' }}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} tintColor={theme.primary} />}
           ListHeaderComponent={
-            <View className="mb-5 flex-row items-end justify-between gap-3">
-              <View>
-                <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primary }}>UPDATES</ThemedText>
-                <ThemedText type="subtitle" className="mt-1 text-[29px] leading-[37px]">Notifications</ThemedText>
-              </View>
-              <Pressable accessibilityRole="button" disabled={markAll.isPending} onPress={() => markAll.mutate()} className="min-h-11 justify-center">
-                <ThemedText className="font-bold" style={{ color: theme.primary }}>Mark all read</ThemedText>
+            <View className="mb-5 gap-3">
+              <Pressable accessibilityRole="button" onPress={() => router.replace('/(tabs)/account')} className="min-h-11 self-start flex-row items-center gap-1">
+                <MaterialCommunityIcons name="chevron-left" size={22} color={theme.secondary} />
+                <ThemedText className="font-bold" style={{ color: theme.secondary }}>Back to account</ThemedText>
               </Pressable>
+              <View className="flex-row items-end justify-between gap-3">
+                <View>
+                  <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primary }}>UPDATES</ThemedText>
+                  <ThemedText type="subtitle" className="mt-1 text-[29px] leading-[37px]">Notifications</ThemedText>
+                </View>
+                <Pressable accessibilityRole="button" disabled={markAll.isPending} onPress={() => markAll.mutate()} className="min-h-11 justify-center">
+                  <ThemedText className="font-bold" style={{ color: theme.primary }}>
+                    {markAll.isPending ? 'Marking...' : 'Mark all read'}
+                  </ThemedText>
+                </Pressable>
+              </View>
+              {markAll.isError ? (
+                <View className="flex-row items-center justify-between gap-3 rounded-xl border p-3" style={{ borderColor: theme.destructive }}>
+                  <ThemedText accessibilityRole="alert" className="flex-1 text-sm" style={{ color: theme.destructive }}>
+                    {markAll.error instanceof Error ? markAll.error.message : 'Unable to mark notifications read.'}
+                  </ThemedText>
+                  <Pressable accessibilityRole="button" onPress={() => markAll.mutate()} className="min-h-11 justify-center px-2">
+                    <ThemedText className="font-bold" style={{ color: theme.primary }}>Retry</ThemedText>
+                  </Pressable>
+                </View>
+              ) : null}
+              {markRead.isError ? (
+                <View className="flex-row items-center justify-between gap-3 rounded-xl border p-3" style={{ borderColor: theme.destructive }}>
+                  <ThemedText accessibilityRole="alert" className="flex-1 text-sm" style={{ color: theme.destructive }}>
+                    {markRead.error instanceof Error ? markRead.error.message : 'Unable to mark the notification read.'}
+                  </ThemedText>
+                  <Pressable accessibilityRole="button" onPress={() => markRead.mutate(markRead.variables)} className="min-h-11 justify-center px-2">
+                    <ThemedText className="font-bold" style={{ color: theme.primary }}>Retry</ThemedText>
+                  </Pressable>
+                </View>
+              ) : null}
             </View>
           }
           ListEmptyComponent={

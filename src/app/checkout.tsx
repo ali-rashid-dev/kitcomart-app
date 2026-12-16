@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import {
   ActivityIndicator,
@@ -20,12 +20,14 @@ import { useTheme } from '@/hooks/use-theme';
 import { customerApi, placeOrderSchema, type PlaceOrderInput } from '@/lib/api';
 import { useAccountProfile } from '@/services/profile';
 import { useCartState } from '@/services/cart-queries';
+import { queryKeys } from '@/services/query-client';
 
 type FieldKey = keyof PlaceOrderInput;
 
 export default function CheckoutScreen() {
   const theme = useTheme();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const cart = useCartState();
   const profile = useAccountProfile(user?.id ?? null);
   const [form, setForm] = useState<PlaceOrderInput>({
@@ -39,11 +41,39 @@ export default function CheckoutScreen() {
     notes: '',
   });
   const [error, setError] = useState<string>();
+  const submissionInFlight = useRef(false);
+  const touchedFields = useRef(new Set<FieldKey>());
+  const seededAccountId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!profile.data || !user?.id || seededAccountId.current === user.id) return;
+    const accountId = user.id;
+    const profileData = profile.data;
+    const frame = requestAnimationFrame(() => {
+      if (seededAccountId.current === accountId) return;
+      seededAccountId.current = accountId;
+      setForm((current) => ({
+        fullName: touchedFields.current.has('fullName') ? current.fullName : profileData.name,
+        phone: touchedFields.current.has('phone') ? current.phone : profileData.phone ?? '',
+        house: touchedFields.current.has('house') ? current.house : profileData.houseNo ?? '',
+        street: touchedFields.current.has('street') ? current.street : profileData.street ?? '',
+        area: touchedFields.current.has('area') ? current.area : profileData.area ?? '',
+        city: touchedFields.current.has('city') ? current.city : profileData.city ?? '',
+        postal: touchedFields.current.has('postal') ? current.postal : profileData.postalCode ?? '',
+        notes: touchedFields.current.has('notes') ? current.notes : current.notes,
+      }));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [profile.data, user?.id]);
 
   const mutation = useMutation({
     mutationFn: (input: PlaceOrderInput) => customerApi.placeOrder(input).then((result) => result.data),
     onSuccess: (order) => {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (user?.id) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.orders(user.id) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.cart(user.id) });
+      }
       router.replace({ pathname: '/(tabs)/orders', params: { placed: order.code } });
     },
   });
@@ -59,32 +89,26 @@ export default function CheckoutScreen() {
   }, [form]);
 
   function update(key: FieldKey, value: string) {
+    touchedFields.current.add(key);
     setError(undefined);
     setForm((current) => ({ ...current, [key]: value }));
   }
 
   async function submit() {
+    if (submissionInFlight.current) return;
+    submissionInFlight.current = true;
     setError(undefined);
-    const submittedForm: PlaceOrderInput = {
-      ...form,
-      fullName: form.fullName || profile.data?.name || '',
-      phone: form.phone || profile.data?.phone || '',
-      house: form.house || profile.data?.houseNo || '',
-      street: form.street || profile.data?.street || '',
-      area: form.area || profile.data?.area || '',
-      city: form.city || profile.data?.city || '',
-      postal: form.postal || profile.data?.postalCode || '',
-    };
-    setForm(submittedForm);
-    const parsed = placeOrderSchema.safeParse(submittedForm);
-    if (!parsed.success) {
-      setError('Please complete all required delivery fields.');
-      return;
-    }
     try {
+      const parsed = placeOrderSchema.safeParse(form);
+      if (!parsed.success) {
+        setError('Please complete all required delivery fields.');
+        return;
+      }
       await mutation.mutateAsync(parsed.data);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Unable to place your order.');
+    } finally {
+      submissionInFlight.current = false;
     }
   }
 
@@ -119,6 +143,24 @@ export default function CheckoutScreen() {
 
             {cart.status === 'loading' ? (
               <ActivityIndicator color={theme.primary} className="py-16" />
+            ) : cart.status === 'error' && cart.lines.length === 0 ? (
+              <ThemedView type="backgroundElement" className="items-center gap-3 rounded-2xl p-6">
+                <ThemedText accessibilityRole="alert" className="text-center font-display text-xl">
+                  Could not load your cart
+                </ThemedText>
+                <ThemedText themeColor="textSecondary" className="text-center">{cart.error}</ThemedText>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => cart.needsSignIn
+                    ? router.replace('/(auth)/login')
+                    : void cart.refetch()}
+                  className="min-h-11 justify-center rounded-xl px-5"
+                  style={{ backgroundColor: theme.primary }}>
+                  <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>
+                    {cart.needsSignIn ? 'Sign in to continue' : 'Try again'}
+                  </ThemedText>
+                </Pressable>
+              </ThemedView>
             ) : cart.lines.length === 0 ? (
               <ThemedView type="backgroundElement" className="items-center gap-3 rounded-2xl p-6">
                 <ThemedText className="font-display text-xl">Your cart is empty</ThemedText>
@@ -143,15 +185,7 @@ export default function CheckoutScreen() {
                         onChangeText={(value) => update(field.key, value)}
                         placeholder={field.placeholder}
                         placeholderTextColor={theme.textSecondary}
-                        value={String(form[field.key] || (
-                          field.key === 'fullName' ? profile.data?.name ?? '' :
-                          field.key === 'phone' ? profile.data?.phone ?? '' :
-                          field.key === 'house' ? profile.data?.houseNo ?? '' :
-                          field.key === 'street' ? profile.data?.street ?? '' :
-                          field.key === 'area' ? profile.data?.area ?? '' :
-                          field.key === 'city' ? profile.data?.city ?? '' :
-                          field.key === 'postal' ? profile.data?.postalCode ?? '' : ''
-                        ))}
+                        value={String(form[field.key] ?? '')}
                         className="min-h-12 rounded-xl border px-3 text-sm"
                         style={{
                           backgroundColor: 'transparent',

@@ -10,4 +10,6 @@ export async function logoutUser() {
 
   await queryClient.cancelQueries({ queryKey: ['cart'] });
   queryClient.removeQueries({ queryKey: ['cart'] });
+  await queryClient.cancelQueries({ queryKey: ['customer'] });
+  queryClient.removeQueries({ queryKey: ['customer'] });
 }

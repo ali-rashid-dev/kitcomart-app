@@ -53,6 +53,18 @@ export default function RootLayout() {
         queryKey: queryKeys.profile(previousAccountId.current),
         exact: true,
       });
+      void queryClient.removeQueries({
+        queryKey: queryKeys.orders(previousAccountId.current),
+        exact: true,
+      });
+      void queryClient.removeQueries({
+        queryKey: queryKeys.notifications(previousAccountId.current),
+        exact: true,
+      });
+      void queryClient.removeQueries({
+        queryKey: ['customer', 'order', previousAccountId.current],
+        exact: false,
+      });
     }
     previousAccountId.current = nextAccountId;
   }, [status, user?.id]);

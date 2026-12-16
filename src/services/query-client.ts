@@ -8,6 +8,11 @@ export const queryKeys = {
   products: (filters: object) => ['catalog', 'products', filters] as const,
   product: (slug: string) => ['catalog', 'product', slug] as const,
   profile: (accountId: string | null) => ['profile', accountId] as const,
+  orders: (accountId: string | null) => ['customer', 'orders', accountId] as const,
+  order: (accountId: string | null, orderId: string) =>
+    ['customer', 'order', accountId, orderId] as const,
+  notifications: (accountId: string | null) =>
+    ['customer', 'notifications', accountId] as const,
   cart: (accountId: string | null) => ['cart', accountId] as const,
   cartMutation: (accountId: string | null) => ['cart', accountId, 'mutation'] as const,
 };

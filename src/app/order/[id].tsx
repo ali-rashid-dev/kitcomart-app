@@ -8,6 +8,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useTheme } from '@/hooks/use-theme';
 import { customerApi } from '@/lib/api';
+import { useAuth } from '@/features/auth/use-auth';
+import { queryKeys } from '@/services/query-client';
 
 function formatPrice(value: number) {
   return `Rs ${new Intl.NumberFormat('en-PK', { maximumFractionDigits: 0 }).format(value)}`;
@@ -15,12 +17,14 @@ function formatPrice(value: number) {
 
 export default function OrderDetailScreen() {
   const theme = useTheme();
+  const { user } = useAuth();
+  const accountId = user?.id ?? null;
   const { id } = useLocalSearchParams<{ id?: string }>();
   const orderId = typeof id === 'string' ? id : '';
   const query = useQuery({
-    queryKey: ['customer', 'order', orderId],
+    queryKey: queryKeys.order(accountId, orderId),
     queryFn: ({ signal }) => customerApi.order(orderId, signal).then((result) => result.data),
-    enabled: Boolean(orderId),
+    enabled: Boolean(accountId && orderId),
   });
   const order = query.data;
 
@@ -31,9 +35,15 @@ export default function OrderDetailScreen() {
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} tintColor={theme.primary} />}
           contentContainerClassName="gap-5 px-5 pb-10 pt-5"
           contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center' }}>
-          <Pressable accessibilityRole="button" onPress={() => router.back()} className="min-h-11 self-start flex-row items-center gap-1">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              if (router.canGoBack()) router.back();
+              else router.replace('/(tabs)/orders');
+            }}
+            className="min-h-11 self-start flex-row items-center gap-1">
             <MaterialCommunityIcons name="chevron-left" size={22} color={theme.secondary} />
-            <ThemedText className="font-bold" style={{ color: theme.secondary }}>Back to orders</ThemedText>
+            <ThemedText className="font-bold" style={{ color: theme.secondary }}>Back</ThemedText>
           </Pressable>
 
           {query.isPending ? (

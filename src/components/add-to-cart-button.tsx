@@ -62,7 +62,7 @@ export function AddToCartButton({
         return;
       }
       setFeedback({ ...submittedItem, requestId: request, status: 'added' });
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       resetTimer.current = setTimeout(() => {
         if (request === requestId.current) setFeedback(null);
       }, 1600);

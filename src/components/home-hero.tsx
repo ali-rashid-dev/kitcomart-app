@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Svg, { Text as SvgText } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
@@ -13,11 +13,11 @@ export function HomeHero() {
       colors={['#2F5443', '#3F6B54', '#6E9F7F']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={styles.hero}>
+      className="min-h-[190px] justify-center overflow-hidden rounded-2xl py-4 pl-4">
       <Svg
         pointerEvents="none"
         accessibilityElementsHidden
-        style={styles.wordmark}
+        style={{ position: 'absolute', top: '30%', left: 0 }}
         width="100%"
         height={90}>
         <SvgText
@@ -34,15 +34,15 @@ export function HomeHero() {
         </SvgText>
       </Svg>
 
-      <View style={styles.heroCopy}>
+      <View className="z-10 w-3/5 gap-[14px]">
         <View>
-          <ThemedText style={styles.heroTitle} numberOfLines={1}>
+          <ThemedText className="font-display text-2xl font-bold leading-7 text-white" numberOfLines={1}>
             Ghar Ka Har
           </ThemedText>
-          <ThemedText style={[styles.heroTitle, styles.heroAccent]} numberOfLines={1}>
+          <ThemedText className="font-display text-2xl font-bold leading-7 text-[#A8D4B8]" numberOfLines={1}>
             Zaroori
           </ThemedText>
-          <ThemedText style={styles.heroTitle} numberOfLines={1}>
+          <ThemedText className="font-display text-2xl font-bold leading-7 text-white" numberOfLines={1}>
             Saaman.
           </ThemedText>
         </View>
@@ -50,8 +50,9 @@ export function HomeHero() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/(tabs)/explore')}
-          style={({ pressed }) => [styles.shopButton, pressed && styles.pressed]}>
-          <ThemedText style={styles.shopButtonText}>Shop Now</ThemedText>
+          className="h-10 flex-row items-center gap-2 self-start rounded-xl bg-[#D96C3F] px-[18px] shadow-lg"
+          style={({ pressed }) => ({ opacity: pressed ? 0.78 : 1 })}>
+          <ThemedText className="text-[13px] font-bold text-white">Shop Now</ThemedText>
           <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
         </Pressable>
       </View>
@@ -61,69 +62,8 @@ export function HomeHero() {
         contentFit="contain"
         contentPosition="bottom right"
         source={require('@/assets/images/kitcomart-hero.webp')}
-        style={styles.heroImage}
+        style={{ position: 'absolute', width: '48%', height: '100%', right: 0, bottom: 0 }}
       />
     </LinearGradient>
   );
 }
-
-const styles = StyleSheet.create({
-  hero: {
-    minHeight: 190,
-    overflow: 'hidden',
-    justifyContent: 'center',
-    borderRadius: 16,
-    paddingVertical: 16,
-    paddingLeft: 16,
-  },
-  wordmark: {
-    position: 'absolute',
-    top: '30%',
-    left: 0,
-  },
-  heroCopy: {
-    width: '60%',
-    gap: 14,
-    zIndex: 1,
-  },
-  heroTitle: {
-    color: '#FFFFFF',
-    fontFamily: 'Fraunces',
-    fontSize: 24,
-    lineHeight: 28,
-    fontWeight: '700',
-  },
-  heroAccent: {
-    color: '#A8D4B8',
-  },
-  shopButton: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    height: 40,
-    borderRadius: 12,
-    paddingHorizontal: 18,
-    backgroundColor: '#D96C3F',
-    shadowColor: '#D96C3F',
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
-  },
-  shopButtonText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  heroImage: {
-    position: 'absolute',
-    width: '48%',
-    height: '100%',
-    right: 0,
-    bottom: 0,
-  },
-  pressed: {
-    opacity: 0.78,
-  },
-});

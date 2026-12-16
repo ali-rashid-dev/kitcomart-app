@@ -6,7 +6,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
@@ -137,18 +136,25 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
   }
 
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
         <FlatList
           data={visibleProducts}
           keyExtractor={(product) => product.id}
           numColumns={2}
-          columnWrapperStyle={styles.productRow}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
           renderItem={({ item }) => <StoreProductCard product={item} />}
           initialNumToRender={6}
           maxToRenderPerBatch={6}
           windowSize={5}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={{
+            maxWidth: MaxContentWidth,
+            width: '100%',
+            alignSelf: 'center',
+            paddingHorizontal: Spacing.four,
+            paddingTop: Spacing.five,
+            paddingBottom: 112,
+          }}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl
@@ -158,10 +164,10 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
             />
           }
           ListHeaderComponent={
-            <View style={styles.listHeader}>
-              <View style={styles.heading}>
-                <ThemedText style={[styles.eyebrow, { color: theme.primary }]}>KITCOMART MARKET</ThemedText>
-                <ThemedText style={styles.title}>Find your essentials</ThemedText>
+            <View className="mb-6 gap-6">
+              <View className="gap-2">
+                <ThemedText className="text-[10px] font-bold" style={{ color: theme.primary }}>KITCOMART MARKET</ThemedText>
+                <ThemedText className="font-display text-[34px] leading-[41px]">Find your essentials</ThemedText>
                 <ThemedText themeColor="textSecondary">Everyday groceries and household favorites.</ThemedText>
               </View>
 
@@ -173,26 +179,18 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                 placeholder="Search products"
                 placeholderTextColor={theme.textSecondary}
                 returnKeyType="search"
-                style={[
-                  styles.searchInput,
-                  {
-                    backgroundColor: theme.backgroundElement,
-                    borderColor: theme.backgroundSelected,
-                    color: theme.text,
-                  },
-                ]}
+                className="min-h-[50px] rounded-2xl border px-4 font-sans text-sm"
+                style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected, color: theme.text }}
                 value={query}
               />
 
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: !selectedCategory }}
                   onPress={() => setSelectedCategory('')}
-                  style={[
-                    styles.categoryChip,
-                    { backgroundColor: selectedCategory ? theme.backgroundElement : theme.secondary },
-                  ]}>
+                  className="min-h-[38px] justify-center rounded-full px-4"
+                  style={{ backgroundColor: selectedCategory ? theme.backgroundElement : theme.secondary }}>
                   <ThemedText style={{ color: selectedCategory ? theme.text : theme.secondaryForeground }}>All</ThemedText>
                 </Pressable>
                 {categories.map((category) => {
@@ -203,10 +201,8 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                       accessibilityState={{ selected }}
                       key={category.id}
                       onPress={() => setSelectedCategory(selected ? '' : category.id)}
-                      style={[
-                        styles.categoryChip,
-                        { backgroundColor: selected ? theme.secondary : theme.backgroundElement },
-                      ]}>
+                      className="min-h-[38px] justify-center rounded-full px-4"
+                      style={{ backgroundColor: selected ? theme.secondary : theme.backgroundElement }}>
                       <ThemedText style={{ color: selected ? theme.secondaryForeground : theme.text }}>
                         {category.name}
                       </ThemedText>
@@ -219,7 +215,7 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                 <ThemedText themeColor="textSecondary">Categories could not be loaded: {categoryError}</ThemedText>
               ) : null}
 
-              <View style={styles.priceFilter}>
+              <View className="flex-row gap-2">
                 <TextInput
                   accessibilityLabel="Minimum price"
                   keyboardType="decimal-pad"
@@ -227,14 +223,8 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                   placeholder="Min price"
                   placeholderTextColor={theme.textSecondary}
                   value={minimumPrice}
-                  style={[
-                    styles.priceInput,
-                    {
-                      backgroundColor: theme.backgroundElement,
-                      borderColor: theme.backgroundSelected,
-                      color: theme.text,
-                    },
-                  ]}
+                  className="min-h-11 flex-1 rounded-[10px] border px-2 font-sans text-[13px]"
+                  style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected, color: theme.text }}
                 />
                 <TextInput
                   accessibilityLabel="Maximum price"
@@ -243,20 +233,15 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                   placeholder="Max price"
                   placeholderTextColor={theme.textSecondary}
                   value={maximumPrice}
-                  style={[
-                    styles.priceInput,
-                    {
-                      backgroundColor: theme.backgroundElement,
-                      borderColor: theme.backgroundSelected,
-                      color: theme.text,
-                    },
-                  ]}
+                  className="min-h-11 flex-1 rounded-[10px] border px-2 font-sans text-[13px]"
+                  style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected, color: theme.text }}
                 />
                 <Pressable
                   accessibilityRole="button"
                   onPress={applyPriceRange}
-                  style={[styles.applyPriceButton, { backgroundColor: theme.secondary }]}>
-                  <ThemedText style={{ color: theme.secondaryForeground, fontWeight: '700' }}>Apply</ThemedText>
+                  className="min-h-11 justify-center rounded-[10px] px-4"
+                  style={{ backgroundColor: theme.secondary }}>
+                  <ThemedText className="font-bold" style={{ color: theme.secondaryForeground }}>Apply</ThemedText>
                 </Pressable>
               </View>
               {priceError ? (
@@ -265,7 +250,7 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                 </ThemedText>
               ) : null}
 
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>
                 {SORT_OPTIONS.map((option) => {
                   const selected = sort === option.value;
                   return (
@@ -274,10 +259,8 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                       accessibilityState={{ selected }}
                       key={option.value}
                       onPress={() => setSort(option.value)}
-                      style={[
-                        styles.sortChip,
-                        { borderColor: selected ? theme.secondary : theme.backgroundSelected },
-                      ]}>
+                      className="min-h-[38px] justify-center rounded-full border px-4"
+                      style={{ borderColor: selected ? theme.secondary : theme.backgroundSelected }}>
                       <ThemedText style={{ color: selected ? theme.secondary : theme.text }}>
                         {option.label}
                       </ThemedText>
@@ -289,31 +272,32 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
           }
           ListEmptyComponent={
             loading ? (
-              <ActivityIndicator color={theme.primary} style={styles.loader} />
+              <ActivityIndicator color={theme.primary} className="py-16" />
             ) : error ? (
-              <ThemedView type="backgroundElement" style={styles.emptyState}>
-                <ThemedText style={styles.emptyTitle}>Products are unavailable</ThemedText>
+              <ThemedView type="backgroundElement" className="gap-2 rounded-xl p-6">
+                <ThemedText className="font-display text-lg">Products are unavailable</ThemedText>
                 <ThemedText themeColor="textSecondary">{error}</ThemedText>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => void productsQuery.refetch()}
-                  style={[styles.retryButton, { backgroundColor: theme.primary }]}>
-                  <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>
+                  className="min-h-11 self-start justify-center rounded-[10px] px-4"
+                  style={{ backgroundColor: theme.primary }}>
+                  <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>
                     Try again
                   </ThemedText>
                 </Pressable>
               </ThemedView>
             ) : (
-              <ThemedView type="backgroundElement" style={styles.emptyState}>
-                <ThemedText style={styles.emptyTitle}>No matches found</ThemedText>
+              <ThemedView type="backgroundElement" className="gap-2 rounded-xl p-6">
+                <ThemedText className="font-display text-lg">No matches found</ThemedText>
                 <ThemedText themeColor="textSecondary">Try another search or choose a different aisle.</ThemedText>
               </ThemedView>
             )
           }
           ListFooterComponent={
-            <View style={styles.listFooter}>
+            <View className="mt-2 gap-4">
               {error && visibleProducts.length ? (
-                <View style={styles.inlineError}>
+                <View className="gap-2">
                   <ThemedText accessibilityRole="alert" style={{ color: theme.destructive }}>
                     {error}
                   </ThemedText>
@@ -327,11 +311,12 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                   accessibilityRole="button"
                   disabled={loadingMore}
                   onPress={loadMore}
-                  style={[styles.loadMoreButton, { borderColor: theme.backgroundSelected }]}>
+                  className="mt-2 min-h-[46px] items-center justify-center rounded-[10px] border"
+                  style={{ borderColor: theme.backgroundSelected }}>
                   {loadingMore ? (
                     <ActivityIndicator color={theme.primary} />
                   ) : (
-                    <ThemedText style={{ color: theme.secondary, fontWeight: '700' }}>Load more</ThemedText>
+                    <ThemedText className="font-bold" style={{ color: theme.secondary }}>Load more</ThemedText>
                   )}
                 </Pressable>
               ) : null}
@@ -342,118 +327,3 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  content: {
-    maxWidth: MaxContentWidth,
-    width: '100%',
-    alignSelf: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.five,
-    paddingBottom: 112,
-  },
-  listHeader: {
-    gap: Spacing.four,
-    marginBottom: Spacing.four,
-  },
-  listFooter: {
-    gap: Spacing.four,
-    marginTop: Spacing.two,
-  },
-  productRow: {
-    justifyContent: 'space-between',
-  },
-  heading: {
-    gap: Spacing.two,
-  },
-  eyebrow: {
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  title: {
-    fontFamily: 'Fraunces',
-    fontSize: 34,
-    lineHeight: 41,
-  },
-  searchInput: {
-    minHeight: 50,
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: Spacing.three,
-    fontFamily: 'Manrope',
-    fontSize: 14,
-  },
-  categoryList: {
-    gap: Spacing.two,
-    paddingBottom: Spacing.one,
-  },
-  categoryChip: {
-    minHeight: 38,
-    justifyContent: 'center',
-    borderRadius: 19,
-    paddingHorizontal: Spacing.three,
-  },
-  sortChip: {
-    minHeight: 38,
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 19,
-    paddingHorizontal: Spacing.three,
-  },
-  priceFilter: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-  },
-  priceInput: {
-    flex: 1,
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: Spacing.two,
-    fontFamily: 'Manrope',
-    fontSize: 13,
-  },
-  applyPriceButton: {
-    minHeight: 44,
-    justifyContent: 'center',
-    borderRadius: 10,
-    paddingHorizontal: Spacing.three,
-  },
-  loader: {
-    paddingVertical: Spacing.six,
-  },
-  emptyState: {
-    gap: Spacing.two,
-    padding: Spacing.four,
-    borderRadius: 12,
-  },
-  emptyTitle: {
-    fontFamily: 'Fraunces',
-    fontSize: 18,
-  },
-  inlineError: {
-    gap: Spacing.two,
-  },
-  retryButton: {
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'flex-start',
-    borderRadius: 10,
-    paddingHorizontal: Spacing.three,
-  },
-  loadMoreButton: {
-    minHeight: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 10,
-    marginTop: Spacing.two,
-  },
-});

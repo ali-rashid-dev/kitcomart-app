@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
@@ -15,7 +14,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 import {
   resetPasswordSchema,
   type ResetPasswordFormValues,
@@ -58,24 +56,24 @@ export default function ResetPasswordScreen() {
   }
 
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardAvoidingView}>
+          className="flex-1">
           <ScrollView
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}
             keyboardShouldPersistTaps="handled">
-            <View style={styles.header}>
-              <ThemedText style={[styles.brand, { color: theme.primary }]}>Kitcomart</ThemedText>
-              <ThemedText type="subtitle" style={styles.title}>
+            <View className="mb-8 gap-2">
+              <ThemedText className="text-base font-bold tracking-[0.6px]" style={{ color: theme.primary }}>Kitcomart</ThemedText>
+              <ThemedText type="subtitle" className="text-[32px] leading-[38px]">
                 {complete
                   ? 'Password updated'
                   : hasInvalidLink
                     ? 'Reset link unavailable'
                     : 'Set a new password'}
               </ThemedText>
-              <ThemedText themeColor="textSecondary" style={styles.subtitle}>
+              <ThemedText themeColor="textSecondary" className="text-base">
                 {complete
                   ? 'Your password has been changed. Sign in with your new password.'
                   : hasInvalidLink
@@ -88,14 +86,15 @@ export default function ResetPasswordScreen() {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.replace('/(auth)/login')}
-                style={({ pressed }) => [styles.submitButton, { backgroundColor: theme.primary }, pressed && styles.pressed]}>
-                <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>
+                className="min-h-[52px] items-center justify-center rounded-xl"
+                style={({ pressed }) => ({ backgroundColor: theme.primary, opacity: pressed ? 0.72 : 1 })}>
+                <ThemedText className="text-base font-bold" style={{ color: theme.primaryForeground }}>
                   {complete ? 'Go to login' : 'Back to login'}
                 </ThemedText>
               </Pressable>
             ) : (
-              <View style={styles.form}>
-                <View style={styles.field}>
+              <View className="gap-4">
+                <View className="gap-2">
                   <ThemedText type="smallBold">New password</ThemedText>
                   <Controller
                     control={control}
@@ -114,25 +113,19 @@ export default function ResetPasswordScreen() {
                         placeholderTextColor={theme.textSecondary}
                         returnKeyType="next"
                         secureTextEntry
-                        style={[
-                          styles.input,
-                          {
-                            backgroundColor: theme.backgroundElement,
-                            borderColor: errors.password ? '#D92D20' : theme.backgroundSelected,
-                            color: theme.text,
-                          },
-                        ]}
+                        className="min-h-[52px] rounded-xl border px-4 text-base"
+                        style={{ backgroundColor: theme.backgroundElement, borderColor: errors.password ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
                         textContentType="newPassword"
                         value={value}
                       />
                     )}
                   />
                   {errors.password?.message && (
-                    <ThemedText style={styles.errorText}>{errors.password.message}</ThemedText>
+                    <ThemedText className="text-sm text-[#D92D20]">{errors.password.message}</ThemedText>
                   )}
                 </View>
 
-                <View style={styles.field}>
+                <View className="gap-2">
                   <ThemedText type="smallBold">Confirm new password</ThemedText>
                   <Controller
                     control={control}
@@ -151,30 +144,22 @@ export default function ResetPasswordScreen() {
                         placeholderTextColor={theme.textSecondary}
                         returnKeyType="done"
                         secureTextEntry
-                        style={[
-                          styles.input,
-                          {
-                            backgroundColor: theme.backgroundElement,
-                            borderColor: errors.confirmPassword
-                              ? '#D92D20'
-                              : theme.backgroundSelected,
-                            color: theme.text,
-                          },
-                        ]}
+                        className="min-h-[52px] rounded-xl border px-4 text-base"
+                        style={{ backgroundColor: theme.backgroundElement, borderColor: errors.confirmPassword ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
                         textContentType="newPassword"
                         value={value}
                       />
                     )}
                   />
                   {errors.confirmPassword?.message && (
-                    <ThemedText style={styles.errorText}>
+                    <ThemedText className="text-sm text-[#D92D20]">
                       {errors.confirmPassword.message}
                     </ThemedText>
                   )}
                 </View>
 
                 {apiError && (
-                  <ThemedText accessibilityRole="alert" style={styles.errorText}>
+                  <ThemedText accessibilityRole="alert" className="text-sm text-[#D92D20]">
                     {apiError}
                   </ThemedText>
                 )}
@@ -184,12 +169,9 @@ export default function ResetPasswordScreen() {
                   accessibilityState={{ disabled: isSubmitting }}
                   disabled={isSubmitting}
                   onPress={() => void handleSubmit(onSubmit)()}
-                  style={({ pressed }) => [
-                    styles.submitButton,
-                    { backgroundColor: theme.primary },
-                    (pressed || isSubmitting) && styles.pressed,
-                  ]}>
-                  <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>
+                  className="mt-1 min-h-[52px] items-center justify-center rounded-xl"
+                  style={({ pressed }) => ({ backgroundColor: theme.primary, opacity: pressed || isSubmitting ? 0.72 : 1 })}>
+                  <ThemedText className="text-base font-bold" style={{ color: theme.primaryForeground }}>
                     {isSubmitting ? 'Updating password...' : 'Update password'}
                   </ThemedText>
                 </Pressable>
@@ -201,67 +183,3 @@ export default function ResetPasswordScreen() {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: Spacing.four,
-  },
-  header: {
-    gap: Spacing.two,
-    marginBottom: Spacing.five,
-  },
-  brand: {
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-  },
-  title: {
-    fontSize: 32,
-    lineHeight: 38,
-  },
-  subtitle: {
-    fontSize: 16,
-  },
-  form: {
-    gap: Spacing.three,
-  },
-  field: {
-    gap: Spacing.two,
-  },
-  input: {
-    minHeight: 52,
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.three,
-    fontSize: 16,
-  },
-  errorText: {
-    color: '#D92D20',
-    fontSize: 14,
-  },
-  submitButton: {
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    marginTop: Spacing.one,
-  },
-  submitButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  pressed: {
-    opacity: 0.72,
-  },
-});

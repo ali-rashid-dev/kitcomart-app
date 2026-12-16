@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CartQuantityControl } from '@/components/cart-quantity-control';
@@ -37,18 +37,16 @@ export default function CartScreen() {
   }
 
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
         <FlatList
           data={cart.lines}
           keyExtractor={(line) => `${line.productId}:${line.variantId ?? 'simple'}`}
           renderItem={({ item: line }) => (
             <View
-              style={[
-                styles.itemCard,
-                { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-              ]}>
-              <View style={[styles.itemImage, { backgroundColor: theme.accent }]}>
+              className="mb-4 flex-row items-start gap-2 rounded-2xl border p-2"
+              style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }}>
+              <View className="h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-xl" style={{ backgroundColor: theme.accent }}>
                 {isImageUrl(line.image) && !failedImages.has(line.image) ? (
                   <Image
                     cachePolicy="memory-disk"
@@ -56,24 +54,24 @@ export default function CartScreen() {
                     onError={() => setFailedImages((current) => new Set(current).add(line.image))}
                     recyclingKey={`${line.productId}:${line.variantId ?? 'simple'}`}
                     source={{ uri: line.image }}
-                    style={StyleSheet.absoluteFill}
+                    style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
                     transition={150}
                   />
                 ) : (
                   <MaterialCommunityIcons color={theme.primary} name="basket-outline" size={27} />
                 )}
               </View>
-              <View style={styles.itemDetails}>
-                <ThemedText numberOfLines={2} style={styles.itemName}>{line.name}</ThemedText>
+              <View className="flex-1 gap-1">
+                <ThemedText numberOfLines={2} className="font-bold">{line.name}</ThemedText>
                 {line.unit ? (
-                  <ThemedText numberOfLines={2} themeColor="textSecondary" style={styles.variantText}>
+                  <ThemedText numberOfLines={2} themeColor="textSecondary" className="text-[11px] leading-4">
                     {line.unit}
                   </ThemedText>
                 ) : null}
-                <ThemedText style={[styles.itemPrice, { color: theme.secondary }]}>
+                <ThemedText className="font-bold" style={{ color: theme.secondary }}>
                   {formatPrice(line.effectivePrice)}
                 </ThemedText>
-                <View style={styles.itemActions}>
+                <View className="mt-1 flex-row items-center gap-2">
                   <CartQuantityControl
                     productId={line.productId}
                     variantId={line.variantId}
@@ -86,7 +84,7 @@ export default function CartScreen() {
                     accessibilityLabel={`Remove ${line.name} from cart`}
                     disabled={cartMutations.isPending}
                     onPress={() => removeItem(line)}
-                    style={styles.removeButton}>
+                    className="h-[42px] w-[42px] items-center justify-center">
                     <MaterialCommunityIcons color={theme.destructive} name="trash-can-outline" size={20} />
                   </Pressable>
                 </View>
@@ -96,27 +94,27 @@ export default function CartScreen() {
           initialNumToRender={6}
           maxToRenderPerBatch={6}
           windowSize={5}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.three, paddingBottom: 80 }}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
-            <View style={styles.listHeader}>
-              <View style={styles.header}>
+            <View className="mb-4 gap-4">
+              <View className="flex-row items-center gap-2">
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Back to shopping"
                   onPress={() => router.back()}
-                  style={styles.backButton}>
+                  className="h-[42px] w-[42px] items-center justify-center">
                   <MaterialCommunityIcons color={theme.secondary} name="arrow-left" size={20} />
                 </Pressable>
                 <View>
-                  <ThemedText style={styles.title}>Your cart</ThemedText>
+                  <ThemedText className="font-display text-[28px] leading-[34px]">Your cart</ThemedText>
                   <ThemedText themeColor="textSecondary">
                     {cart.totals.itemCount} {cart.totals.itemCount === 1 ? 'item' : 'items'}
                   </ThemedText>
                 </View>
               </View>
               {cart.status === 'error' && cart.lines.length ? (
-                <ThemedView type="backgroundElement" style={styles.loadError}>
+                <ThemedView type="backgroundElement" className="flex-row items-center justify-between gap-2 rounded-xl p-4">
                   <ThemedText>{cart.error}</ThemedText>
                   <Pressable
                     accessibilityRole="button"
@@ -133,10 +131,10 @@ export default function CartScreen() {
           }
           ListEmptyComponent={
             cart.status === 'loading' ? (
-              <ActivityIndicator color={theme.primary} style={styles.loader} />
+              <ActivityIndicator color={theme.primary} className="py-16" />
             ) : cart.status === 'error' ? (
-              <ThemedView type="backgroundElement" style={styles.messageCard}>
-                <ThemedText style={styles.emptyTitle}>Could not load your cart</ThemedText>
+              <ThemedView type="backgroundElement" className="items-center gap-2 rounded-2xl p-6">
+                <ThemedText className="text-center font-display text-[21px]">Could not load your cart</ThemedText>
                 <ThemedText themeColor="textSecondary">{cart.error}</ThemedText>
                 <Pressable
                   accessibilityRole="button"
@@ -149,15 +147,16 @@ export default function CartScreen() {
                 </Pressable>
               </ThemedView>
             ) : (
-              <ThemedView type="backgroundElement" style={styles.messageCard}>
+              <ThemedView type="backgroundElement" className="items-center gap-2 rounded-2xl p-6">
                 <MaterialCommunityIcons color={theme.secondary} name="cart-outline" size={40} />
-                <ThemedText style={styles.emptyTitle}>Your cart is empty</ThemedText>
+                <ThemedText className="text-center font-display text-[21px]">Your cart is empty</ThemedText>
                 <ThemedText themeColor="textSecondary">Add something you love to get started.</ThemedText>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => router.push('/(tabs)/explore')}
-                  style={[styles.shopButton, { backgroundColor: theme.primary }]}>
-                  <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>
+                  className="mt-2 min-h-[46px] items-center justify-center rounded-xl px-6"
+                  style={{ backgroundColor: theme.primary }}>
+                  <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>
                     Browse products
                   </ThemedText>
                 </Pressable>
@@ -165,27 +164,25 @@ export default function CartScreen() {
             )
           }
           ListFooterComponent={cart.lines.length ? (
-            <View style={styles.listFooter}>
+            <View className="mt-4 gap-4">
               {actionError ? (
                 <ThemedText accessibilityRole="alert" style={{ color: theme.destructive }}>
                   {actionError}
                 </ThemedText>
               ) : null}
               <View
-                style={[
-                  styles.summary,
-                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-                ]}>
-                <ThemedText style={styles.summaryTitle}>Order summary</ThemedText>
+                className="gap-2 rounded-2xl border p-4"
+                style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }}>
+                <ThemedText className="font-display text-[21px]">Order summary</ThemedText>
                 {cart.totals.discountAmount > 0 ? (
                   <>
-                    <View style={styles.summaryRow}>
+                    <View className="flex-row items-center justify-between">
                       <ThemedText themeColor="textSecondary">Original price</ThemedText>
-                      <ThemedText themeColor="textSecondary" style={styles.strikethrough}>
+                      <ThemedText themeColor="textSecondary" className="line-through">
                         {formatPrice(cart.totals.originalSubtotal)}
                       </ThemedText>
                     </View>
-                    <View style={styles.summaryRow}>
+                    <View className="flex-row items-center justify-between">
                       <ThemedText style={{ color: theme.destructive }}>
                         Discount savings · {cart.totals.discountPercent}% off
                       </ThemedText>
@@ -195,35 +192,36 @@ export default function CartScreen() {
                     </View>
                   </>
                 ) : null}
-                <View style={styles.summaryRow}>
+                <View className="flex-row items-center justify-between">
                   <ThemedText themeColor="textSecondary">
                     Subtotal · {cart.totals.itemCount} {cart.totals.itemCount === 1 ? 'item' : 'items'}
                   </ThemedText>
                   <ThemedText>{formatPrice(cart.totals.subtotal)}</ThemedText>
                 </View>
-                <View style={styles.summaryRow}>
+                <View className="flex-row items-center justify-between">
                   <ThemedText themeColor="textSecondary">Delivery fee</ThemedText>
                   <ThemedText style={cart.totals.deliveryFee === 0 ? { color: theme.successText } : undefined}>
                     {cart.totals.deliveryFee === 0 ? 'FREE' : formatPrice(cart.totals.deliveryFee)}
                   </ThemedText>
                 </View>
                 {cart.totals.subtotal > 0 ? (
-                  <View style={styles.summaryRow}>
+                  <View className="flex-row items-center justify-between">
                     <ThemedText themeColor="textSecondary">Platform fee</ThemedText>
                     <ThemedText>{formatPrice(cart.totals.platformFee)}</ThemedText>
                   </View>
                 ) : null}
-                <View style={[styles.summaryRow, styles.totalRow]}>
-                  <ThemedText style={styles.totalLabel}>Total</ThemedText>
-                  <ThemedText style={[styles.totalLabel, { color: theme.secondary }]}>
+                <View className="mt-1 flex-row items-center justify-between border-t border-[#BEB3A5] pt-2">
+                  <ThemedText className="font-bold">Total</ThemedText>
+                  <ThemedText className="font-bold" style={{ color: theme.secondary }}>
                     {formatPrice(cart.totals.total)}
                   </ThemedText>
                 </View>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => router.push('/(tabs)/explore')}
-                  style={[styles.shopButton, { backgroundColor: theme.primary }]}>
-                  <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>
+                  className="mt-2 min-h-[46px] items-center justify-center rounded-xl px-6"
+                  style={{ backgroundColor: theme.primary }}>
+                  <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>
                     Continue shopping
                   </ThemedText>
                 </Pressable>
@@ -235,143 +233,3 @@ export default function CartScreen() {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  content: {
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    alignSelf: 'center',
-    padding: Spacing.three,
-    paddingBottom: 80,
-  },
-  listHeader: {
-    gap: Spacing.three,
-    marginBottom: Spacing.three,
-  },
-  listFooter: {
-    gap: Spacing.three,
-    marginTop: Spacing.three,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  backButton: {
-    width: 42,
-    height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontFamily: 'Fraunces',
-    fontSize: 28,
-    lineHeight: 34,
-  },
-  loader: {
-    paddingVertical: Spacing.six,
-  },
-  messageCard: {
-    alignItems: 'center',
-    gap: Spacing.two,
-    padding: Spacing.four,
-    borderRadius: 16,
-  },
-  loadError: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: 12,
-  },
-  emptyTitle: {
-    fontFamily: 'Fraunces',
-    fontSize: 21,
-    textAlign: 'center',
-  },
-  itemCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.two,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 16,
-    padding: Spacing.two,
-    marginBottom: Spacing.three,
-  },
-  itemImage: {
-    width: 76,
-    height: 76,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    borderRadius: 12,
-  },
-  itemDetails: {
-    flex: 1,
-    gap: Spacing.one,
-  },
-  itemName: {
-    fontWeight: '700',
-  },
-  variantText: {
-    fontSize: 11,
-    lineHeight: 16,
-  },
-  itemPrice: {
-    fontWeight: '700',
-  },
-  itemActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    marginTop: Spacing.one,
-  },
-  removeButton: {
-    width: 42,
-    height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  summary: {
-    gap: Spacing.two,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 16,
-    padding: Spacing.three,
-  },
-  summaryTitle: {
-    fontFamily: 'Fraunces',
-    fontSize: 21,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  totalRow: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#BEB3A5',
-    paddingTop: Spacing.two,
-    marginTop: Spacing.one,
-  },
-  totalLabel: {
-    fontWeight: '700',
-  },
-  strikethrough: {
-    textDecorationLine: 'line-through',
-  },
-  shopButton: {
-    minHeight: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    paddingHorizontal: Spacing.three,
-    marginTop: Spacing.two,
-  },
-});

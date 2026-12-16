@@ -1,8 +1,7 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 
 type AuthScreenHeaderProps = {
   title: string;
@@ -11,39 +10,19 @@ type AuthScreenHeaderProps = {
 
 export function AuthScreenHeader({ title, subtitle }: AuthScreenHeaderProps) {
   return (
-    <View style={styles.container}>
+    <View className="mb-8 gap-2">
       <Image
         accessibilityLabel="Kitcomart"
         contentFit="contain"
         source={require('@/assets/images/kitcomart-logo.png')}
-        style={styles.logo}
+        className="mb-2 h-[66px] w-[184px]"
       />
-      <ThemedText type="subtitle" style={styles.title}>
+      <ThemedText type="subtitle" className="text-[32px] leading-[38px]">
         {title}
       </ThemedText>
-      <ThemedText themeColor="textSecondary" style={styles.subtitle}>
+      <ThemedText themeColor="textSecondary" className="text-[15px] leading-[23px]">
         {subtitle}
       </ThemedText>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: Spacing.two,
-    marginBottom: Spacing.five,
-  },
-  logo: {
-    width: 184,
-    height: 66,
-    marginBottom: Spacing.two,
-  },
-  title: {
-    fontSize: 32,
-    lineHeight: 38,
-  },
-  subtitle: {
-    fontSize: 15,
-    lineHeight: 23,
-  },
-});

@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
@@ -16,7 +15,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthScreenHeader } from '@/components/auth-screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 import { googleLogin } from '@/features/auth/google-login';
 import { useTheme } from '@/hooks/use-theme';
 import { loginSchema, loginUser, type LoginFormValues } from '@/features/auth/login';
@@ -95,21 +93,21 @@ export default function LoginScreen() {
   }
 
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardAvoidingView}>
+          className="flex-1">
           <ScrollView
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 520, alignSelf: 'center', padding: 24 }}
             keyboardShouldPersistTaps="handled">
             <AuthScreenHeader
               title="Welcome back"
               subtitle="Sign in to pick up your basket where you left it."
             />
 
-            <View style={styles.form}>
-              <View style={styles.field}>
+            <View className="gap-4">
+              <View className="gap-2">
                 <ThemedText type="smallBold">Email</ThemedText>
                 <Controller
                   control={control}
@@ -128,25 +126,19 @@ export default function LoginScreen() {
                       placeholder="you@example.com"
                       placeholderTextColor={theme.textSecondary}
                       returnKeyType="next"
-                      style={[
-                        styles.input,
-                        {
-                          backgroundColor: theme.backgroundElement,
-                          borderColor: errors.email ? '#D92D20' : theme.backgroundSelected,
-                          color: theme.text,
-                        },
-                      ]}
+                      className="min-h-[52px] rounded-2xl border px-4 text-base"
+                      style={{ backgroundColor: theme.backgroundElement, borderColor: errors.email ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
                       textContentType="emailAddress"
                       value={value}
                     />
                   )}
                 />
                 {errors.email?.message && (
-                  <ThemedText style={styles.errorText}>{errors.email.message}</ThemedText>
+                  <ThemedText className="text-sm text-[#D92D20]">{errors.email.message}</ThemedText>
                 )}
               </View>
 
-              <View style={styles.field}>
+              <View className="gap-2">
                 <ThemedText type="smallBold">Password</ThemedText>
                 <Controller
                   control={control}
@@ -165,31 +157,25 @@ export default function LoginScreen() {
                       placeholderTextColor={theme.textSecondary}
                       returnKeyType="done"
                       secureTextEntry
-                      style={[
-                        styles.input,
-                        {
-                          backgroundColor: theme.backgroundElement,
-                          borderColor: errors.password ? '#D92D20' : theme.backgroundSelected,
-                          color: theme.text,
-                        },
-                      ]}
+                      className="min-h-[52px] rounded-2xl border px-4 text-base"
+                      style={{ backgroundColor: theme.backgroundElement, borderColor: errors.password ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
                       textContentType="password"
                       value={value}
                     />
                   )}
                 />
                 {errors.password?.message && (
-                  <ThemedText style={styles.errorText}>{errors.password.message}</ThemedText>
+                  <ThemedText className="text-sm text-[#D92D20]">{errors.password.message}</ThemedText>
                 )}
                 <Link href="./forgot-password" asChild>
-                  <Pressable accessibilityRole="link" style={styles.forgotPasswordLink}>
+                  <Pressable accessibilityRole="link" className="self-end">
                     <ThemedText type="linkPrimary">Forgot password?</ThemedText>
                   </Pressable>
                 </Link>
               </View>
 
               {apiError && (
-                <ThemedText accessibilityRole="alert" style={styles.errorText}>
+                <ThemedText accessibilityRole="alert" className="text-sm text-[#D92D20]">
                   {apiError}
                 </ThemedText>
               )}
@@ -199,22 +185,19 @@ export default function LoginScreen() {
                 accessibilityState={{ disabled: isSubmitting }}
                 disabled={isSubmitting}
                 onPress={() => void handleSubmit(onSubmit)()}
-                style={({ pressed }) => [
-                  styles.submitButton,
-                  { backgroundColor: theme.primary },
-                  (pressed || isSubmitting) && styles.pressed,
-                ]}>
-                <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>
+                className="mt-1 min-h-[52px] items-center justify-center rounded-xl"
+                style={({ pressed }) => ({ backgroundColor: theme.primary, opacity: pressed || isSubmitting ? 0.72 : 1 })}>
+                <ThemedText className="text-base font-bold" style={{ color: theme.primaryForeground }}>
                   {isSubmitting ? 'Signing in...' : 'Login'}
                 </ThemedText>
               </Pressable>
 
-              <View style={styles.separator}>
-                <View style={[styles.separatorLine, { backgroundColor: theme.backgroundSelected }]} />
+              <View className="flex-row items-center gap-2">
+                <View className="h-px flex-1" style={{ backgroundColor: theme.backgroundSelected }} />
                 <ThemedText type="small" themeColor="textSecondary">
                   or
                 </ThemedText>
-                <View style={[styles.separatorLine, { backgroundColor: theme.backgroundSelected }]} />
+                <View className="h-px flex-1" style={{ backgroundColor: theme.backgroundSelected }} />
               </View>
 
               <Pressable
@@ -222,29 +205,26 @@ export default function LoginScreen() {
                 accessibilityState={{ disabled: isGoogleSubmitting }}
                 disabled={isGoogleSubmitting}
                 onPress={() => void onGoogleLogin()}
-                style={({ pressed }) => [
-                  styles.googleButton,
-                  { borderColor: theme.backgroundSelected },
-                  (pressed || isGoogleSubmitting) && styles.pressed,
-                ]}>
-                <ThemedText style={styles.googleButtonText}>
+                className="min-h-[52px] items-center justify-center rounded-xl border bg-transparent"
+                style={({ pressed }) => ({ borderColor: theme.backgroundSelected, opacity: pressed || isGoogleSubmitting ? 0.72 : 1 })}>
+                <ThemedText className="text-base font-bold">
                   {isGoogleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}
                 </ThemedText>
               </Pressable>
             </View>
 
-            <View style={styles.footer}>
+            <View className="mt-6 flex-row items-center justify-center gap-1">
               <ThemedText themeColor="textSecondary">New to Kitcomart?</ThemedText>
               <Link href="./signup" asChild>
                 <Pressable accessibilityRole="link">
-                  <ThemedText type="linkPrimary" style={styles.footerLink}>
+                  <ThemedText type="linkPrimary" className="font-bold">
                     Create an account
                   </ThemedText>
                 </Pressable>
               </Link>
             </View>
             <Link href="/" asChild>
-              <Pressable accessibilityRole="link" style={styles.homeLink}>
+              <Pressable accessibilityRole="link" className="mt-4 self-center">
                 <ThemedText type="linkPrimary">Back to Home</ThemedText>
               </Pressable>
             </Link>
@@ -254,92 +234,3 @@ export default function LoginScreen() {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-    padding: Spacing.four,
-  },
-  form: {
-    gap: Spacing.three,
-  },
-  field: {
-    gap: Spacing.two,
-  },
-  input: {
-    minHeight: 52,
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: Spacing.three,
-    fontSize: 16,
-  },
-  errorText: {
-    color: '#D92D20',
-    fontSize: 14,
-  },
-  submitButton: {
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    marginTop: Spacing.one,
-  },
-  submitButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  separator: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  separatorLine: {
-    flex: 1,
-    height: StyleSheet.hairlineWidth,
-  },
-  googleButton: {
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    borderWidth: 1,
-    backgroundColor: 'transparent',
-  },
-  googleButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  pressed: {
-    opacity: 0.72,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginTop: Spacing.four,
-  },
-  footerLink: {
-    fontWeight: '700',
-  },
-  forgotPasswordLink: {
-    alignSelf: 'flex-end',
-  },
-  homeLink: {
-    alignSelf: 'center',
-    marginTop: Spacing.three,
-  },
-});

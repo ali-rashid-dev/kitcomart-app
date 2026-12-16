@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 import { logoutUser } from '@/features/auth/logout';
 import { useAuth } from '@/features/auth/use-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -33,15 +32,15 @@ export default function AccountScreen() {
   }
 
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.content}>
-          <View style={styles.heading}>
-            <View style={[styles.headingIcon, { backgroundColor: theme.accent }]}>
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
+        <View className="flex-1 justify-center gap-6 p-6">
+          <View className="gap-2">
+            <View className="h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: theme.accent }}>
               <MaterialCommunityIcons name="account-outline" size={24} color={theme.secondary} />
             </View>
-            <ThemedText style={[styles.brand, { color: theme.primary }]}>KITCOMART</ThemedText>
-            <ThemedText type="subtitle" style={styles.title}>
+            <ThemedText className="text-[11px] font-bold tracking-[1.4px]" style={{ color: theme.primary }}>KITCOMART</ThemedText>
+            <ThemedText type="subtitle" className="text-[32px] leading-[38px]">
               Your account
             </ThemedText>
           </View>
@@ -54,22 +53,22 @@ export default function AccountScreen() {
             </ThemedText>
           ) : user ? (
             <>
-              <View style={styles.userCard}>
-                <ThemedView type="backgroundElement" style={styles.userCardContent}>
-                  <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
-                    <ThemedText style={[styles.avatarText, { color: theme.secondary }]}>
+              <View className="overflow-hidden rounded-[20px]">
+                <ThemedView type="backgroundElement" className="flex-row items-center gap-4 p-6">
+                  <View className="h-14 w-14 items-center justify-center rounded-full" style={{ backgroundColor: theme.accent }}>
+                    <ThemedText className="font-display text-2xl" style={{ color: theme.secondary }}>
                       {user.name?.charAt(0).toUpperCase() || 'K'}
                     </ThemedText>
                   </View>
-                  <View style={styles.userCopy}>
-                    <ThemedText themeColor="textSecondary" style={styles.welcomeLabel}>WELCOME BACK</ThemedText>
-                    <ThemedText type="smallBold" style={styles.userName}>{user.name}</ThemedText>
+                  <View className="flex-1 gap-0.5">
+                    <ThemedText themeColor="textSecondary" className="text-[9px] font-bold tracking-widest">WELCOME BACK</ThemedText>
+                    <ThemedText type="smallBold" className="font-display text-lg">{user.name}</ThemedText>
                     <ThemedText themeColor="textSecondary">{user.email}</ThemedText>
                   </View>
                 </ThemedView>
               </View>
               {errorMessage && (
-                <ThemedText accessibilityRole="alert" style={styles.errorText}>
+                <ThemedText accessibilityRole="alert" className="text-sm text-[#D92D20]">
                   {errorMessage}
                 </ThemedText>
               )}
@@ -78,12 +77,9 @@ export default function AccountScreen() {
                 accessibilityState={{ disabled: isSigningOut }}
                 disabled={isSigningOut}
                 onPress={() => void handleSignOut()}
-                style={({ pressed }) => [
-                  styles.signOutButton,
-                  { backgroundColor: theme.primary },
-                  (pressed || isSigningOut) && styles.pressed,
-                ]}>
-                <ThemedText style={[styles.signOutButtonText, { color: theme.primaryForeground }]}>
+                className="min-h-[52px] items-center justify-center rounded-xl"
+                style={({ pressed }) => ({ backgroundColor: theme.primary, opacity: pressed || isSigningOut ? 0.72 : 1 })}>
+                <ThemedText className="text-base font-bold" style={{ color: theme.primaryForeground }}>
                   {isSigningOut ? 'Signing out...' : 'Sign out'}
                 </ThemedText>
               </Pressable>
@@ -96,88 +92,3 @@ export default function AccountScreen() {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: Spacing.four,
-    padding: Spacing.four,
-  },
-  heading: {
-    gap: Spacing.two,
-  },
-  headingIcon: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 24,
-  },
-  brand: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.4,
-  },
-  title: {
-    fontSize: 32,
-    lineHeight: 38,
-  },
-  userCard: {
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  userCardContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    padding: Spacing.four,
-  },
-  avatar: {
-    width: 56,
-    height: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 28,
-  },
-  avatarText: {
-    fontFamily: 'Fraunces',
-    fontSize: 24,
-  },
-  userCopy: {
-    flex: 1,
-    gap: 2,
-  },
-  welcomeLabel: {
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 1,
-  },
-  userName: {
-    fontFamily: 'Fraunces',
-    fontSize: 18,
-  },
-  errorText: {
-    color: '#D92D20',
-    fontSize: 14,
-  },
-  signOutButton: {
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-  },
-  signOutButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  pressed: {
-    opacity: 0.72,
-  },
-});

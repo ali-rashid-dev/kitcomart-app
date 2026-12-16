@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
@@ -16,7 +15,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthScreenHeader } from '@/components/auth-screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { signupSchema, signupUser, type SignupFormValues } from '@/features/auth/signup';
 
@@ -93,13 +91,13 @@ export default function SignupScreen() {
   }
 
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardAvoidingView}>
+          className="flex-1">
           <ScrollView
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 520, alignSelf: 'center', padding: 24 }}
             keyboardShouldPersistTaps="handled">
             <AuthScreenHeader
               title={created ? "You're all set" : 'Create your account'}
@@ -114,13 +112,14 @@ export default function SignupScreen() {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.replace('/')}
-                style={({ pressed }) => [styles.submitButton, { backgroundColor: theme.primary }, pressed && styles.pressed]}>
-                <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>Continue</ThemedText>
+                className="mt-1 min-h-[52px] items-center justify-center rounded-xl"
+                style={({ pressed }) => ({ backgroundColor: theme.primary, opacity: pressed ? 0.72 : 1 })}>
+                <ThemedText className="text-base font-bold" style={{ color: theme.primaryForeground }}>Continue</ThemedText>
               </Pressable>
             ) : (
-              <View style={styles.form}>
+              <View className="gap-4">
                 {fields.map((field) => (
-                  <View key={field.name} style={styles.field}>
+                  <View key={field.name} className="gap-2">
                     <ThemedText type="smallBold">{field.label}</ThemedText>
                     <Controller
                       control={control}
@@ -146,21 +145,15 @@ export default function SignupScreen() {
                           placeholderTextColor={theme.textSecondary}
                           returnKeyType={field.name === 'confirmPassword' ? 'done' : 'next'}
                           secureTextEntry={field.secureTextEntry}
-                          style={[
-                            styles.input,
-                            {
-                              backgroundColor: theme.backgroundElement,
-                              borderColor: errors[field.name] ? '#D92D20' : theme.backgroundSelected,
-                              color: theme.text,
-                            },
-                          ]}
+                          className="min-h-[52px] rounded-2xl border px-4 text-base"
+                          style={{ backgroundColor: theme.backgroundElement, borderColor: errors[field.name] ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
                           textContentType={field.textContentType}
                           value={value}
                         />
                       )}
                     />
                     {errors[field.name]?.message && (
-                      <ThemedText style={styles.errorText}>
+                      <ThemedText className="text-sm text-[#D92D20]">
                         {errors[field.name]?.message}
                       </ThemedText>
                     )}
@@ -168,7 +161,7 @@ export default function SignupScreen() {
                 ))}
 
                 {apiError && (
-                  <ThemedText accessibilityRole="alert" style={styles.errorText}>
+                  <ThemedText accessibilityRole="alert" className="text-sm text-[#D92D20]">
                     {apiError}
                   </ThemedText>
                 )}
@@ -178,12 +171,9 @@ export default function SignupScreen() {
                   accessibilityState={{ disabled: isSubmitting }}
                   disabled={isSubmitting}
                   onPress={() => void handleSubmit(onSubmit)()}
-                  style={({ pressed }) => [
-                    styles.submitButton,
-                    { backgroundColor: theme.primary },
-                    (pressed || isSubmitting) && styles.pressed,
-                  ]}>
-                    <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>
+                  className="mt-1 min-h-[52px] items-center justify-center rounded-xl"
+                  style={({ pressed }) => ({ backgroundColor: theme.primary, opacity: pressed || isSubmitting ? 0.72 : 1 })}>
+                    <ThemedText className="text-base font-bold" style={{ color: theme.primaryForeground }}>
                     {isSubmitting ? 'Creating account...' : 'Create account'}
                   </ThemedText>
                 </Pressable>
@@ -191,11 +181,11 @@ export default function SignupScreen() {
             )}
 
             {!created && (
-              <View style={styles.footer}>
+              <View className="mt-6 flex-row items-center justify-center gap-1">
                 <ThemedText themeColor="textSecondary">Already have an account?</ThemedText>
                 <Link href="./login" asChild>
                   <Pressable accessibilityRole="link">
-                    <ThemedText type="linkPrimary" style={styles.signInLink}>
+                    <ThemedText type="linkPrimary" className="font-bold">
                       Log in
                     </ThemedText>
                   </Pressable>
@@ -208,64 +198,3 @@ export default function SignupScreen() {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-    padding: Spacing.four,
-  },
-  form: {
-    gap: Spacing.three,
-  },
-  field: {
-    gap: Spacing.two,
-  },
-  input: {
-    minHeight: 52,
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: Spacing.three,
-    fontSize: 16,
-  },
-  errorText: {
-    color: '#D92D20',
-    fontSize: 14,
-  },
-  submitButton: {
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    marginTop: Spacing.one,
-  },
-  submitButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  pressed: {
-    opacity: 0.72,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginTop: Spacing.four,
-  },
-  signInLink: {
-    fontWeight: '700',
-  },
-});

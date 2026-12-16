@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AddToCartButton } from '@/components/add-to-cart-button';
@@ -107,33 +107,36 @@ export default function ProductDetailsScreen() {
   }
 
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
+        <ScrollView
+          contentContainerStyle={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingHorizontal: Spacing.four, paddingTop: Spacing.three, paddingBottom: 112, gap: Spacing.four }}
+          showsVerticalScrollIndicator={false}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Go back"
             onPress={() => router.back()}
-            style={styles.backButton}>
+            className="min-h-11 self-start justify-center">
             <ThemedText style={{ color: theme.secondary, fontWeight: '700' }}>‹  Back to browsing</ThemedText>
           </Pressable>
 
           {loading ? (
-            <ActivityIndicator color={theme.primary} style={styles.loader} />
+            <ActivityIndicator color={theme.primary} className="py-16" />
           ) : error ? (
-            <ThemedView type="backgroundElement" style={styles.messageCard}>
-              <ThemedText style={styles.messageTitle}>Product details unavailable</ThemedText>
+            <ThemedView type="backgroundElement" className="items-start gap-2 rounded-xl p-6">
+              <ThemedText className="font-display text-xl">Product details unavailable</ThemedText>
               <ThemedText themeColor="textSecondary">{error}</ThemedText>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => void productQuery.refetch()}
-                style={[styles.retryButton, { backgroundColor: theme.primary }]}>
-                <ThemedText style={{ color: theme.primaryForeground, fontWeight: '700' }}>Try again</ThemedText>
+                className="mt-2 min-h-11 justify-center rounded-[10px] px-4"
+                style={{ backgroundColor: theme.primary }}>
+                <ThemedText className="font-bold" style={{ color: theme.primaryForeground }}>Try again</ThemedText>
               </Pressable>
             </ThemedView>
           ) : product ? (
             <>
-              <View style={[styles.imageFrame, { backgroundColor: theme.accent }]}>
+              <View className="max-h-[420px] w-full aspect-square items-center justify-center overflow-hidden rounded-xl" style={{ backgroundColor: theme.accent }}>
                 {imageUrl && !imageFailed ? (
                   <Image
                     accessibilityLabel={product.name}
@@ -142,7 +145,7 @@ export default function ProductDetailsScreen() {
                     onError={() => imageUrl && setFailedImageUrl(imageUrl)}
                     recyclingKey={selectedVariant?.id ?? product.id}
                     source={{ uri: imageUrl }}
-                    style={StyleSheet.absoluteFill}
+                    style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
                     transition={150}
                   />
                 ) : (
@@ -150,49 +153,47 @@ export default function ProductDetailsScreen() {
                 )}
               </View>
 
-              <View style={styles.productInfo}>
-                <ThemedText style={[styles.eyebrow, { color: theme.primary }]}>
+              <View className="gap-2">
+                <ThemedText className="text-[10px] font-bold uppercase" style={{ color: theme.primary }}>
                   {product.brand?.name ?? product.category?.name ?? 'GROCERY ESSENTIALS'}
                 </ThemedText>
-                <ThemedText style={styles.title}>{product.name}</ThemedText>
+                <ThemedText className="font-display text-[30px] leading-[37px]">{product.name}</ThemedText>
                 {product.category ? (
                   <ThemedText themeColor="textSecondary">{product.category.name}</ThemedText>
                 ) : null}
                 {displayedPrice ? (
-                  <View style={styles.priceRow}>
-                    <ThemedText style={[styles.price, { color: theme.secondary }]}>
+                  <View className="mt-1 flex-row items-baseline gap-x-2">
+                    <ThemedText className="font-display text-[26px] font-bold" style={{ color: theme.secondary }}>
                       {formatPrice(displayedPrice)}
                     </ThemedText>
                     {isOnSale && regularPrice ? (
-                      <ThemedText themeColor="textSecondary" style={styles.oldPrice}>
+                      <ThemedText themeColor="textSecondary" className="text-sm line-through">
                         {formatPrice(regularPrice)}
                       </ThemedText>
                     ) : null}
                     {isOnSale ? (
-                      <ThemedText style={[styles.saleLabel, { color: theme.destructive }]}>SALE</ThemedText>
+                      <ThemedText className="rounded-lg bg-[#C9483A1A] px-2 py-1 text-[10px] font-bold" style={{ color: theme.destructive }}>SALE</ThemedText>
                     ) : null}
                   </View>
                 ) : null}
                 <ThemedText
-                  style={[
-                    styles.availability,
-                    { color: availability === 'Unavailable' ? theme.destructive : theme.successText },
-                  ]}>
+                  className="text-[13px] font-bold"
+                  style={{ color: availability === 'Unavailable' ? theme.destructive : theme.successText }}>
                   {availability}
                 </ThemedText>
               </View>
 
               {product.variantsEnabled ? (
-                <View style={styles.variantSection}>
-                  <ThemedText style={styles.sectionTitle}>Choose your option</ThemedText>
+                <View className="gap-4">
+                  <ThemedText className="font-display text-[21px]">Choose your option</ThemedText>
                   {variantAttributeNames.length ? (
                     variantAttributeNames.map((name) => {
                       const options = [
                         ...new Set(product.variants.map((variant) => variant.attributes[name]).filter(Boolean)),
                       ];
                       return (
-                        <View key={name} style={styles.attributeGroup}>
-                          <ThemedText style={styles.attributeLabel}>
+                        <View key={name} className="gap-2">
+                          <ThemedText className="text-sm font-bold capitalize">
                             {name.replace(/([A-Z])/g, ' $1')}
                             {selectedVariant?.attributes[name] ? (
                               <ThemedText themeColor="textSecondary">
@@ -200,7 +201,7 @@ export default function ProductDetailsScreen() {
                               </ThemedText>
                             ) : null}
                           </ThemedText>
-                          <View style={styles.attributeOptions}>
+                          <View className="flex-row flex-wrap gap-2">
                             {options.map((value) => {
                               const available = product.variants.some(
                                 (variant) => variant.available && variant.attributes[name] === value,
@@ -213,23 +214,15 @@ export default function ProductDetailsScreen() {
                                   disabled={!available}
                                   key={value}
                                   onPress={() => selectVariantAttribute(name, value)}
-                                  style={[
-                                    styles.attributeOption,
-                                    {
-                                      backgroundColor: selected ? theme.accent : theme.backgroundElement,
-                                      borderColor: selected ? theme.primary : theme.backgroundSelected,
-                                      opacity: available ? 1 : 0.45,
-                                    },
-                                  ]}>
+                                  className="min-h-10 flex-row items-center gap-1 rounded-[10px] border px-4 py-2"
+                                  style={{ backgroundColor: selected ? theme.accent : theme.backgroundElement, borderColor: selected ? theme.primary : theme.backgroundSelected, opacity: available ? 1 : 0.45 }}>
                                   <ThemedText
-                                    style={{
-                                      color: selected ? theme.primary : theme.text,
-                                      fontWeight: selected ? '700' : '500',
-                                    }}>
+                                    className={selected ? 'font-bold' : 'font-medium'}
+                                    style={{ color: selected ? theme.primary : theme.text }}>
                                     {value}
                                   </ThemedText>
                                   {!available ? (
-                                    <ThemedText style={{ color: theme.destructive, fontSize: 10 }}>
+                                    <ThemedText className="text-[10px]" style={{ color: theme.destructive }}>
                                       Out of stock
                                     </ThemedText>
                                   ) : null}
@@ -241,7 +234,7 @@ export default function ProductDetailsScreen() {
                       );
                     })
                   ) : product.variants.length ? (
-                    <View style={styles.variantList}>
+                    <View className="gap-2">
                       {product.variants.map((variant) => {
                         const selected = variant.id === selectedVariant?.id;
                         return (
@@ -251,23 +244,17 @@ export default function ProductDetailsScreen() {
                             disabled={!variant.available}
                             key={variant.id}
                             onPress={() => setSelectedVariantId(variant.id)}
-                            style={[
-                              styles.variantOption,
-                              {
-                                backgroundColor: selected ? theme.accent : theme.backgroundElement,
-                                borderColor: selected ? theme.secondary : theme.backgroundSelected,
-                                opacity: variant.available ? 1 : 0.55,
-                              },
-                            ]}>
-                            <View style={styles.variantCopy}>
-                              <ThemedText style={styles.variantName}>
+                            className="min-h-[62px] flex-row items-center justify-between rounded-[10px] border px-4 py-2"
+                            style={{ backgroundColor: selected ? theme.accent : theme.backgroundElement, borderColor: selected ? theme.secondary : theme.backgroundSelected, opacity: variant.available ? 1 : 0.55 }}>
+                            <View className="flex-1 gap-1">
+                              <ThemedText className="font-bold">
                                 {formatVariantAttributes(variant.attributes)} · {variant.sku}
                               </ThemedText>
                               <ThemedText themeColor="textSecondary">
                                 {variant.available ? 'Available' : 'Unavailable'}
                               </ThemedText>
                             </View>
-                            <ThemedText style={[styles.variantPrice, { color: theme.secondary }]}>
+                            <ThemedText className="ml-2 font-bold" style={{ color: theme.secondary }}>
                               {formatPrice(variant.effectivePrice)}
                             </ThemedText>
                           </Pressable>
@@ -281,12 +268,10 @@ export default function ProductDetailsScreen() {
               ) : null}
 
               <View
-                style={[
-                  styles.purchasePanel,
-                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-                ]}>
+                className="gap-2 rounded-[18px] border p-4"
+                style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }}>
                 {cartLine ? (
-                  <View style={styles.inCartActions}>
+                  <View className="flex-row flex-wrap items-center gap-2">
                     <CartQuantityControl
                       productId={product.id}
                       variantId={cartLine.variantId}
@@ -294,12 +279,12 @@ export default function ProductDetailsScreen() {
                       max={cartLine.maxQuantity}
                       label={product.name}
                     />
-                    <ThemedText style={[styles.inCartLabel, { color: theme.successText }]}>
+                    <ThemedText className="text-[13px] font-bold" style={{ color: theme.successText }}>
                       In your basket
                     </ThemedText>
                   </View>
                 ) : (
-                  <View style={styles.purchaseActions}>
+                  <View className="flex-row items-start gap-2">
                     <QuantityStepper
                       value={quantity}
                       onChange={setQuantity}
@@ -318,15 +303,15 @@ export default function ProductDetailsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="View cart"
                   onPress={() => router.push('/cart')}
-                  style={styles.viewCartButton}>
+                  className="min-h-9 self-end justify-center px-2">
                   <ThemedText type="linkPrimary">View cart</ThemedText>
                 </Pressable>
               </View>
 
               {product.description ? (
-                <View style={styles.descriptionSection}>
-                  <ThemedText style={styles.sectionTitle}>About this product</ThemedText>
-                  <ThemedText themeColor="textSecondary" style={styles.description}>
+                <View className="gap-2">
+                  <ThemedText className="font-display text-[21px]">About this product</ThemedText>
+                  <ThemedText themeColor="textSecondary" className="leading-6">
                     {product.description}
                   </ThemedText>
                 </View>
@@ -338,182 +323,3 @@ export default function ProductDetailsScreen() {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  content: {
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    alignSelf: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-    paddingBottom: 112,
-    gap: Spacing.four,
-  },
-  backButton: {
-    minHeight: 44,
-    alignSelf: 'flex-start',
-    justifyContent: 'center',
-  },
-  loader: {
-    paddingVertical: Spacing.six,
-  },
-  messageCard: {
-    alignItems: 'flex-start',
-    gap: Spacing.two,
-    padding: Spacing.four,
-    borderRadius: 12,
-  },
-  messageTitle: {
-    fontFamily: 'Fraunces',
-    fontSize: 20,
-  },
-  retryButton: {
-    minHeight: 44,
-    justifyContent: 'center',
-    borderRadius: 10,
-    paddingHorizontal: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageFrame: {
-    width: '100%',
-    aspectRatio: 1,
-    maxHeight: 420,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    borderRadius: 12,
-  },
-  productInfo: {
-    gap: Spacing.two,
-  },
-  eyebrow: {
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-  title: {
-    fontFamily: 'Fraunces',
-    fontSize: 30,
-    lineHeight: 37,
-  },
-  priceRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    columnGap: Spacing.two,
-    marginTop: Spacing.one,
-  },
-  price: {
-    fontFamily: 'Fraunces',
-    fontSize: 26,
-    fontWeight: '700',
-  },
-  saleLabel: {
-    borderRadius: 8,
-    backgroundColor: 'rgba(201,72,58,0.10)',
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  oldPrice: {
-    fontSize: 14,
-    textDecorationLine: 'line-through',
-  },
-  availability: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  variantSection: {
-    gap: Spacing.three,
-  },
-  purchasePanel: {
-    gap: Spacing.two,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 18,
-    padding: Spacing.three,
-  },
-  purchaseActions: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.two,
-  },
-  inCartActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  inCartLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  viewCartButton: {
-    minHeight: 36,
-    alignSelf: 'flex-end',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.two,
-  },
-  attributeGroup: {
-    gap: Spacing.two,
-  },
-  attributeLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    textTransform: 'capitalize',
-  },
-  attributeOptions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  attributeOption: {
-    minHeight: 40,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-  },
-  sectionTitle: {
-    fontFamily: 'Fraunces',
-    fontSize: 21,
-  },
-  variantList: {
-    gap: Spacing.two,
-  },
-  variantOption: {
-    minHeight: 62,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-  },
-  variantCopy: {
-    flex: 1,
-    gap: Spacing.one,
-  },
-  variantName: {
-    fontWeight: '700',
-  },
-  variantPrice: {
-    marginLeft: Spacing.two,
-    fontWeight: '700',
-  },
-  descriptionSection: {
-    gap: Spacing.two,
-  },
-  description: {
-    lineHeight: 24,
-  },
-});

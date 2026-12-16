@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { QuantityStepper } from '@/components/quantity-stepper';
 import { ThemedText } from '@/components/themed-text';
@@ -33,7 +33,7 @@ export function CartQuantityControl({
   }
 
   return (
-    <View style={styles.container}>
+    <View className="gap-1">
       <QuantityStepper
         value={quantity}
         onChange={updateQuantity}
@@ -42,20 +42,10 @@ export function CartQuantityControl({
         disabled={cartMutations.isPending}
       />
       {error ? (
-        <ThemedText accessibilityRole="alert" style={[styles.error, { color: theme.destructive }]}>
+        <ThemedText accessibilityRole="alert" className="text-[10px] leading-[14px]" style={{ color: theme.destructive }}>
           {error}
         </ThemedText>
       ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: 4,
-  },
-  error: {
-    fontSize: 10,
-    lineHeight: 14,
-  },
-});

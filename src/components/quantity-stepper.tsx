@@ -1,8 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export function QuantityStepper({
@@ -23,19 +22,19 @@ export function QuantityStepper({
   const theme = useTheme();
 
   return (
-    <View style={[styles.container, { borderColor: theme.backgroundSelected }]}>
+    <View className="min-h-[42px] flex-row items-center rounded-xl border" style={{ borderColor: theme.backgroundSelected }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Decrease ${label} quantity`}
         accessibilityState={{ disabled: disabled || value <= min }}
         disabled={disabled || value <= min}
         onPress={() => onChange(value - 1)}
-        style={styles.control}>
+        className="h-10 w-10 items-center justify-center">
         <MaterialCommunityIcons color={theme.text} name="minus" size={18} />
       </Pressable>
-      <View accessibilityLiveRegion="polite" style={styles.valueContainer}>
+      <View accessibilityLiveRegion="polite" className="min-w-9 flex-1 flex-row items-center justify-center gap-1">
         <MaterialCommunityIcons color={theme.secondary} name="basket-outline" size={15} />
-        <ThemedText accessibilityLabel={`${value} items`} style={styles.valueText}>{value}</ThemedText>
+        <ThemedText accessibilityLabel={`${value} items`} className="text-sm font-bold">{value}</ThemedText>
       </View>
       <Pressable
         accessibilityRole="button"
@@ -43,37 +42,9 @@ export function QuantityStepper({
         accessibilityState={{ disabled: disabled || value >= max }}
         disabled={disabled || value >= max}
         onPress={() => onChange(value + 1)}
-        style={styles.control}>
+        className="h-10 w-10 items-center justify-center">
         <MaterialCommunityIcons color={theme.text} name="plus" size={18} />
       </Pressable>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    minHeight: 42,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 12,
-  },
-  control: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  valueContainer: {
-    minWidth: 36,
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-  },
-  valueText: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-});

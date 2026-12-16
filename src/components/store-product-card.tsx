@@ -2,12 +2,11 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { memo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AddToCartButton } from '@/components/add-to-cart-button';
 import { CartQuantityControl } from '@/components/cart-quantity-control';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCartLine } from '@/services/cart-queries';
 import type { CatalogProduct } from '@/services/catalog';
@@ -42,20 +41,14 @@ export const StoreProductCard = memo(function StoreProductCard({
     (product.variantsEnabled && availableVariantCount === 0);
   return (
     <View
-      style={[
-        styles.card,
-        {
-          width,
-          backgroundColor: theme.backgroundElement,
-          borderColor: theme.backgroundSelected,
-        },
-      ]}>
+      className="mb-4 overflow-hidden rounded-[18px] border shadow-md"
+      style={{ width, backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`View ${product.name} details`}
         onPress={() => openProduct(product.slug)}
-        style={({ pressed }) => pressed && styles.pressed}>
-        <View style={[styles.imageFrame, { backgroundColor: theme.accent }]}>
+        style={({ pressed }) => ({ opacity: pressed ? 0.82 : 1 })}>
+        <View className="aspect-square items-center justify-center overflow-hidden" style={{ backgroundColor: theme.accent }}>
           {imageUrl && !imageFailed ? (
             <Image
               accessibilityLabel={product.name}
@@ -64,64 +57,62 @@ export const StoreProductCard = memo(function StoreProductCard({
               onError={() => imageUrl && setFailedImageUrl(imageUrl)}
               recyclingKey={product.id}
               source={{ uri: imageUrl }}
-              style={[StyleSheet.absoluteFill, isUnavailable && styles.unavailableImage]}
+              style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: isUnavailable ? 0.45 : 1 }}
               transition={150}
             />
           ) : (
-            <ThemedText style={styles.imageFallback}>Grocery essentials</ThemedText>
+            <ThemedText className="p-2 text-center text-[13px]">Grocery essentials</ThemedText>
           )}
           {discountPercent > 0 ? (
-            <View style={[styles.saleBadge, { backgroundColor: theme.destructive }]}>
-              <ThemedText style={styles.saleBadgeText}>−{discountPercent}%</ThemedText>
+            <View className="absolute left-2 top-2 rounded-md px-2 py-1" style={{ backgroundColor: theme.destructive }}>
+              <ThemedText className="text-[10px] font-bold text-white">−{discountPercent}%</ThemedText>
             </View>
           ) : null}
           {isUnavailable ? (
-            <View style={styles.unavailableBadge}>
-              <ThemedText style={styles.unavailableBadgeText}>Unavailable</ThemedText>
+            <View className="absolute bottom-0 left-0 right-0 items-center bg-[#2B2420D1] py-1">
+              <ThemedText className="text-[10px] font-bold uppercase tracking-[0.6px] text-white">Unavailable</ThemedText>
             </View>
           ) : null}
         </View>
-        <View style={styles.details}>
-          <ThemedText numberOfLines={1} themeColor="textSecondary" style={styles.category}>
+        <View className="gap-1 p-[14px]">
+          <ThemedText numberOfLines={1} themeColor="textSecondary" className="text-[10px] font-bold uppercase">
             {[product.brand?.name, product.category?.name].filter(Boolean).join(' · ') || 'Kitcomart'}
           </ThemedText>
-          <ThemedText numberOfLines={2} style={styles.productName}>
+          <ThemedText numberOfLines={2} className="min-h-[42px] font-display text-[15px] leading-[21px]">
             {product.name}
           </ThemedText>
-          <View style={styles.priceRow}>
+          <View className="flex-row flex-wrap items-baseline gap-x-2">
             {product.variantsEnabled ? (
-              <ThemedText themeColor="textSecondary" style={styles.fromLabel}>From</ThemedText>
+              <ThemedText themeColor="textSecondary" className="text-[9px] font-bold uppercase">From</ThemedText>
             ) : null}
-            <ThemedText style={[styles.price, { color: theme.secondary }]}>
+            <ThemedText className="font-display text-lg font-bold" style={{ color: theme.secondary }}>
               {formatPrice(product.effectivePrice)}
             </ThemedText>
             {isOnSale ? (
-              <ThemedText themeColor="textSecondary" style={styles.oldPrice}>
+              <ThemedText themeColor="textSecondary" className="text-[11px] line-through">
                 {formatPrice(product.price)}
               </ThemedText>
             ) : null}
           </View>
           {discountPercent > 0 ? (
-            <ThemedText style={[styles.discount, { color: theme.destructive }]}>
+            <ThemedText className="text-[10px] font-bold" style={{ color: theme.destructive }}>
               {discountPercent}% off
             </ThemedText>
           ) : null}
           <ThemedText
-            style={[
-              styles.availability,
-              { color: isUnavailable ? theme.destructive : theme.successText },
-            ]}>
+            className="text-[11px] font-bold"
+            style={{ color: isUnavailable ? theme.destructive : theme.successText }}>
             {isUnavailable ? 'Unavailable' : 'Available'}
           </ThemedText>
           {product.variantsEnabled && product.variants.length > 0 ? (
-            <ThemedText themeColor="textSecondary" style={styles.variantCount}>
+            <ThemedText themeColor="textSecondary" className="text-[10px]">
               {availableVariantCount} {availableVariantCount === 1 ? 'option' : 'options'} available
             </ThemedText>
           ) : null}
         </View>
       </Pressable>
 
-      <View style={styles.actions}>
+      <View className="flex-row px-[14px] pb-[14px]">
         {product.variantsEnabled ? (
           <Pressable
             accessibilityRole="button"
@@ -129,11 +120,12 @@ export const StoreProductCard = memo(function StoreProductCard({
             accessibilityState={{ disabled: isUnavailable }}
             disabled={isUnavailable}
             onPress={() => openProduct(product.slug)}
-            style={({ pressed }) => [
-              styles.optionsButton,
-              { backgroundColor: isUnavailable ? theme.backgroundSelected : theme.primary },
-              pressed && !isUnavailable && styles.actionPressed,
-            ]}>
+            className="min-h-[42px] flex-1 flex-row items-center justify-center gap-2 rounded-xl px-2"
+            style={({ pressed }) => ({
+              backgroundColor: isUnavailable ? theme.backgroundSelected : theme.primary,
+              opacity: pressed && !isUnavailable ? 0.84 : 1,
+              transform: [{ scale: pressed && !isUnavailable ? 0.98 : 1 }],
+            })}>
             <MaterialCommunityIcons
               color={isUnavailable ? theme.textSecondary : theme.primaryForeground}
               name="format-list-bulleted"
@@ -141,10 +133,8 @@ export const StoreProductCard = memo(function StoreProductCard({
             />
             <ThemedText
               numberOfLines={1}
-              style={[
-                styles.actionLabel,
-                { color: isUnavailable ? theme.textSecondary : theme.primaryForeground },
-              ]}>
+              className="text-xs font-bold"
+              style={{ color: isUnavailable ? theme.textSecondary : theme.primaryForeground }}>
               Options
             </ThemedText>
           </Pressable>
@@ -164,133 +154,4 @@ export const StoreProductCard = memo(function StoreProductCard({
       </View>
     </View>
   );
-});
-
-const styles = StyleSheet.create({
-  card: {
-    overflow: 'hidden',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 18,
-    marginBottom: Spacing.three,
-    shadowColor: '#3D342A',
-    shadowOpacity: 0.055,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 2,
-  },
-  imageFrame: {
-    aspectRatio: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  imageFallback: {
-    fontSize: 13,
-    textAlign: 'center',
-    padding: Spacing.two,
-  },
-  saleBadge: {
-    position: 'absolute',
-    left: Spacing.two,
-    top: Spacing.two,
-    borderRadius: 6,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-  },
-  saleBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  unavailableBadge: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    paddingVertical: Spacing.one,
-    backgroundColor: 'rgba(43,36,32,0.82)',
-  },
-  unavailableBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-  },
-  unavailableImage: {
-    opacity: 0.45,
-  },
-  details: {
-    gap: Spacing.one,
-    padding: 14,
-  },
-  category: {
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-  productName: {
-    minHeight: 42,
-    fontFamily: 'Fraunces',
-    fontSize: 15,
-    lineHeight: 21,
-  },
-  priceRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: Spacing.two,
-  },
-  price: {
-    fontFamily: 'Fraunces',
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  fromLabel: {
-    fontSize: 9,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-  discount: {
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  variantCount: {
-    fontSize: 10,
-  },
-  oldPrice: {
-    fontSize: 11,
-    textDecorationLine: 'line-through',
-  },
-  availability: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  actions: {
-    flexDirection: 'row',
-    paddingHorizontal: 14,
-    paddingBottom: 14,
-  },
-  optionsButton: {
-    minHeight: 42,
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.two,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.two,
-  },
-  actionLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  actionPressed: {
-    opacity: 0.84,
-    transform: [{ scale: 0.98 }],
-  },
-  pressed: {
-    opacity: 0.82,
-  },
 });

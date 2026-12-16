@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
@@ -16,7 +15,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthScreenHeader } from '@/components/auth-screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 import {
   forgotPasswordSchema,
   type ForgotPasswordFormValues,
@@ -50,13 +48,13 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardAvoidingView}>
+          className="flex-1">
           <ScrollView
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}
             keyboardShouldPersistTaps="handled">
             <AuthScreenHeader
               title={sent ? 'Check your email' : 'Forgot your password?'}
@@ -69,13 +67,13 @@ export default function ForgotPasswordScreen() {
 
             {sent ? (
               <Link href="./login" asChild>
-                <Pressable accessibilityRole="button" style={[styles.submitButton, { backgroundColor: theme.primary }]}>
-                  <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>Back to login</ThemedText>
+                <Pressable accessibilityRole="button" className="min-h-[52px] items-center justify-center rounded-xl" style={{ backgroundColor: theme.primary }}>
+                  <ThemedText className="text-base font-bold" style={{ color: theme.primaryForeground }}>Back to login</ThemedText>
                 </Pressable>
               </Link>
             ) : (
-              <View style={styles.form}>
-                <View style={styles.field}>
+              <View className="gap-4">
+                <View className="gap-2">
                   <ThemedText type="smallBold">Email</ThemedText>
                   <Controller
                     control={control}
@@ -94,26 +92,20 @@ export default function ForgotPasswordScreen() {
                         placeholder="you@example.com"
                         placeholderTextColor={theme.textSecondary}
                         returnKeyType="done"
-                        style={[
-                          styles.input,
-                          {
-                            backgroundColor: theme.backgroundElement,
-                            borderColor: errors.email ? '#D92D20' : theme.backgroundSelected,
-                            color: theme.text,
-                          },
-                        ]}
+                        className="min-h-[52px] rounded-xl border px-4 text-base"
+                        style={{ backgroundColor: theme.backgroundElement, borderColor: errors.email ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
                         textContentType="emailAddress"
                         value={value}
                       />
                     )}
                   />
                   {errors.email?.message && (
-                    <ThemedText style={styles.errorText}>{errors.email.message}</ThemedText>
+                    <ThemedText className="text-sm text-[#D92D20]">{errors.email.message}</ThemedText>
                   )}
                 </View>
 
                 {apiError && (
-                  <ThemedText accessibilityRole="alert" style={styles.errorText}>
+                  <ThemedText accessibilityRole="alert" className="text-sm text-[#D92D20]">
                     {apiError}
                   </ThemedText>
                 )}
@@ -123,12 +115,9 @@ export default function ForgotPasswordScreen() {
                   accessibilityState={{ disabled: isSubmitting }}
                   disabled={isSubmitting}
                   onPress={() => void handleSubmit(onSubmit)()}
-                  style={({ pressed }) => [
-                    styles.submitButton,
-                    { backgroundColor: theme.primary },
-                    (pressed || isSubmitting) && styles.pressed,
-                  ]}>
-                  <ThemedText style={[styles.submitButtonText, { color: theme.primaryForeground }]}>
+                  className="mt-1 min-h-[52px] items-center justify-center rounded-xl"
+                  style={({ pressed }) => ({ backgroundColor: theme.primary, opacity: pressed || isSubmitting ? 0.72 : 1 })}>
+                  <ThemedText className="text-base font-bold" style={{ color: theme.primaryForeground }}>
                     {isSubmitting ? 'Sending link...' : 'Send reset link'}
                   </ThemedText>
                 </Pressable>
@@ -136,7 +125,7 @@ export default function ForgotPasswordScreen() {
             )}
 
             <Link href="./login" asChild>
-              <Pressable accessibilityRole="link" style={styles.footerLink}>
+              <Pressable accessibilityRole="link" className="mt-6 self-center">
                 <ThemedText type="linkPrimary">Back to login</ThemedText>
               </Pressable>
             </Link>
@@ -146,55 +135,3 @@ export default function ForgotPasswordScreen() {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: Spacing.four,
-  },
-  form: {
-    gap: Spacing.three,
-  },
-  field: {
-    gap: Spacing.two,
-  },
-  input: {
-    minHeight: 52,
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.three,
-    fontSize: 16,
-  },
-  errorText: {
-    color: '#D92D20',
-    fontSize: 14,
-  },
-  submitButton: {
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    marginTop: Spacing.one,
-  },
-  submitButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  pressed: {
-    opacity: 0.72,
-  },
-  footerLink: {
-    alignSelf: 'center',
-    marginTop: Spacing.four,
-  },
-});

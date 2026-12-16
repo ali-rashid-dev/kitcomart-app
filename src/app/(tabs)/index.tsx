@@ -9,7 +9,6 @@ import {
   FlatList,
   Pressable,
   ScrollView,
-  StyleSheet,
   TextInput,
   useWindowDimensions,
   View,
@@ -60,49 +59,45 @@ export default function HomeScreen() {
   );
 
   return (
-    <ThemedView style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
+    <ThemedView className="flex-1">
+      <SafeAreaView className="flex-1">
         <StoreTopBar />
         <FlatList
           key={`home-products-${columns}`}
           data={products}
           keyExtractor={(product) => product.id}
           numColumns={columns}
-          columnWrapperStyle={styles.productRow}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
           renderItem={renderProduct}
           initialNumToRender={6}
           maxToRenderPerBatch={6}
           windowSize={5}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[
-            styles.content,
-            {
-              maxWidth: isCompact ? 800 : 1120,
-              paddingHorizontal: contentPadding,
-            },
-          ]}
+          contentContainerStyle={{
+            width: '100%',
+            maxWidth: isCompact ? 800 : 1120,
+            alignSelf: 'center',
+            paddingHorizontal: contentPadding,
+            paddingTop: Spacing.three,
+            paddingBottom: 112,
+          }}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
-            <View style={styles.listHeader}>
+            <View className="mb-6 gap-6">
               {home?.promotionalBanners[0] ? (
                 <Image
                   accessibilityLabel={home.promotionalBanners[0].altText}
                   cachePolicy="memory-disk"
                   contentFit="cover"
                   source={{ uri: home.promotionalBanners[0].imageUrl }}
-                  style={[
-                    styles.promoImage,
-                    { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
-                  ]}
+                  style={{ width: '100%', aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6, borderRadius: 18, backgroundColor: '#F2ECE3' }}
                   transition={150}
                 />
               ) : null}
 
               <View
-                style={[
-                  styles.searchBar,
-                  { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-                ]}>
+                className="min-h-[52px] flex-row items-center gap-2 rounded-2xl border pl-4"
+                style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }}>
                 <MaterialCommunityIcons name="magnify" size={20} color={theme.textSecondary} />
                 <TextInput
                   accessibilityLabel="Search groceries and essentials"
@@ -113,23 +108,24 @@ export default function HomeScreen() {
                   placeholder="Search groceries and essentials"
                   placeholderTextColor={theme.textSecondary}
                   returnKeyType="search"
-                  style={[styles.searchInput, { color: theme.text }]}
+                  className="h-11 flex-1 py-0 text-sm"
+                  style={{ color: theme.text }}
                   value={query}
                 />
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Submit search"
                   onPress={openSearch}
-                  style={styles.searchAction}>
+                  className="h-11 w-11 items-center justify-center">
                   <MaterialCommunityIcons name="arrow-right" size={19} color={theme.primary} />
                 </Pressable>
               </View>
 
               <HomeHero />
 
-              <View style={styles.sectionHeader}>
+              <View className="flex-row items-end justify-between gap-2">
                 <View>
-                  <ThemedText style={styles.sectionTitle}>Shop groceries</ThemedText>
+                  <ThemedText className="mt-1 font-display text-[23px] leading-[29px]">Shop groceries</ThemedText>
                 </View>
                 <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')}>
                   <ThemedText type="linkPrimary">See all  ›</ThemedText>
@@ -139,31 +135,22 @@ export default function HomeScreen() {
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={[
-                  styles.categoryList,
-                  !isCompact && styles.categoryListWide,
-                ]}>
+                contentContainerStyle={{ gap: isCompact ? 16 : 24, paddingBottom: 4 }}>
                 {home?.categories.map((category) => (
                   <Pressable
                     accessibilityRole="button"
                     key={category.id}
                     onPress={() => router.push({ pathname: '/(tabs)/explore', params: { category: category.id } })}
-                    style={[styles.categoryItem, !isCompact && styles.categoryItemWide]}>
+                    className={`items-center gap-1.5 ${isCompact ? 'w-20' : 'w-24'}`}>
                     <View
-                      style={[
-                        styles.categoryImageFrame,
-                        !isCompact && styles.categoryImageFrameWide,
-                        {
-                          backgroundColor: theme.backgroundElement,
-                          borderColor: theme.backgroundSelected,
-                        },
-                      ]}>
+                      className={`items-center justify-center overflow-hidden rounded-[18px] border ${isCompact ? 'h-16 w-16' : 'h-[72px] w-[72px]'}`}
+                      style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }}>
                       {category.imageUrl ? (
                         <Image
                           cachePolicy="memory-disk"
                           contentFit="cover"
                           source={{ uri: category.imageUrl }}
-                          style={StyleSheet.absoluteFill}
+                          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
                           transition={150}
                         />
                       ) : (
@@ -174,14 +161,15 @@ export default function HomeScreen() {
                         />
                       )}
                     </View>
-                    <ThemedText numberOfLines={1} style={styles.categoryName}>{category.name}</ThemedText>
+                    <ThemedText numberOfLines={1} className="text-center text-[11px] font-semibold">{category.name}</ThemedText>
                   </Pressable>
                 ))}
                 {!loading && !home?.categories.length ? (
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => router.push('/(tabs)/explore')}
-                    style={[styles.categoryFallback, { borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }]}>
+                    className="min-h-16 justify-center rounded-[10px] border px-4"
+                    style={{ borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }}>
                     <ThemedText type="linkPrimary">Browse all products</ThemedText>
                   </Pressable>
                 ) : null}
@@ -194,19 +182,16 @@ export default function HomeScreen() {
                   cachePolicy="memory-disk"
                   contentFit="cover"
                   source={{ uri: home.promotionalBanners[1].imageUrl }}
-                  style={[
-                    styles.promoImage,
-                    { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
-                  ]}
+                  style={{ width: '100%', aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6, borderRadius: 18, backgroundColor: '#F2ECE3' }}
                   transition={150}
                 />
               ) : null}
 
-              <View style={styles.sectionHeader}>
+              <View className="flex-row items-end justify-between gap-2">
                 <View>
-                  <ThemedText style={styles.sectionTitle}>Browse products</ThemedText>
+                  <ThemedText className="mt-1 font-display text-[23px] leading-[29px]">Browse products</ThemedText>
                 </View>
-                <ThemedText themeColor="textSecondary" style={styles.productCount}>
+                <ThemedText themeColor="textSecondary" className="text-xs">
                   {products.length} {products.length === 1 ? 'product' : 'products'}
                 </ThemedText>
               </View>
@@ -214,34 +199,31 @@ export default function HomeScreen() {
           }
           ListEmptyComponent={
             loading ? (
-              <ActivityIndicator color={theme.primary} style={styles.loader} />
+              <ActivityIndicator color={theme.primary} className="py-8" />
             ) : error ? (
-              <ThemedView type="backgroundElement" style={styles.emptyState}>
-                <ThemedText style={styles.emptyTitle}>The market is taking a moment</ThemedText>
+              <ThemedView type="backgroundElement" className="gap-2 rounded-xl p-6">
+                <ThemedText className="font-display text-lg">The market is taking a moment</ThemedText>
                 <ThemedText themeColor="textSecondary">{error}</ThemedText>
                 <Pressable onPress={() => void homeQuery.refetch()}>
                   <ThemedText type="linkPrimary">Try again</ThemedText>
                 </Pressable>
               </ThemedView>
             ) : (
-              <ThemedView type="backgroundElement" style={styles.emptyState}>
-                <ThemedText style={styles.emptyTitle}>No products to show yet</ThemedText>
+              <ThemedView type="backgroundElement" className="gap-2 rounded-xl p-6">
+                <ThemedText className="font-display text-lg">No products to show yet</ThemedText>
                 <ThemedText themeColor="textSecondary">Please check back soon.</ThemedText>
               </ThemedView>
             )
           }
           ListFooterComponent={
             home?.promotionalBanners[2] ? (
-              <View style={styles.listFooter}>
+              <View className="mt-2">
                 <Image
                   accessibilityLabel={home.promotionalBanners[2].altText}
                   cachePolicy="memory-disk"
                   contentFit="cover"
                   source={{ uri: home.promotionalBanners[2].imageUrl }}
-                  style={[
-                    styles.promoImage,
-                    { aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6 },
-                  ]}
+                  style={{ width: '100%', aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6, borderRadius: 18, backgroundColor: '#F2ECE3' }}
                   transition={150}
                 />
               </View>
@@ -253,167 +235,3 @@ export default function HomeScreen() {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  content: {
-    width: '100%',
-    alignSelf: 'center',
-    paddingTop: Spacing.three,
-    paddingBottom: 112,
-  },
-  listHeader: {
-    gap: Spacing.four,
-    marginBottom: Spacing.four,
-  },
-  listFooter: {
-    marginTop: Spacing.two,
-  },
-  productRow: {
-    justifyContent: 'space-between',
-  },
-  searchBar: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingLeft: Spacing.three,
-  },
-  searchInput: {
-    flex: 1,
-    height: 44,
-    paddingVertical: 0,
-    fontSize: 14,
-  },
-  searchAction: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  promoImage: {
-    width: '100%',
-    borderRadius: 18,
-    backgroundColor: '#F2ECE3',
-  },
-  promoCallout: {
-    gap: Spacing.three,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 24,
-    padding: Spacing.four,
-  },
-  promoCalloutCopy: {
-    gap: Spacing.two,
-  },
-  promoEyebrow: {
-    alignSelf: 'flex-start',
-    overflow: 'hidden',
-    borderRadius: 20,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-  },
-  promoTitle: {
-    color: '#FFFFFF',
-    fontFamily: 'Fraunces',
-    fontSize: 24,
-    lineHeight: 30,
-  },
-  promoDescription: {
-    color: 'rgba(255,255,255,0.78)',
-    fontSize: 13,
-    lineHeight: 19,
-  },
-  promoButton: {
-    minHeight: 44,
-    alignSelf: 'flex-start',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 11,
-    paddingHorizontal: Spacing.three,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
-  },
-  eyebrow: {
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  sectionTitle: {
-    marginTop: Spacing.one,
-    fontFamily: 'Fraunces',
-    fontSize: 23,
-    lineHeight: 29,
-  },
-  productCount: {
-    fontSize: 12,
-  },
-  categoryList: {
-    gap: Spacing.three,
-    paddingBottom: Spacing.one,
-  },
-  categoryListWide: {
-    gap: Spacing.four,
-  },
-  categoryItem: {
-    width: 80,
-    alignItems: 'center',
-    gap: 6,
-  },
-  categoryItemWide: {
-    width: 96,
-  },
-  categoryImageFrame: {
-    width: 64,
-    height: 64,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 18,
-  },
-  categoryImageFrameWide: {
-    width: 72,
-    height: 72,
-  },
-  categoryName: {
-    textAlign: 'center',
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  categoryFallback: {
-    minHeight: 64,
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: Spacing.three,
-  },
-  loader: {
-    paddingVertical: Spacing.five,
-  },
-  emptyState: {
-    gap: Spacing.two,
-    padding: Spacing.four,
-    borderRadius: 12,
-  },
-  emptyTitle: {
-    fontFamily: 'Fraunces',
-    fontSize: 18,
-  },
-});

@@ -1,10 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { ApiRequestError } from '@/services/api';
 import { useCartMutations } from '@/services/cart-queries';
@@ -96,17 +95,15 @@ export function AddToCartButton({
         : theme.primary;
 
   return (
-    <View style={styles.container}>
+    <View className="flex-1 gap-1">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={status === 'added' ? `${product.name} added to cart` : `Add ${product.name} to cart`}
         accessibilityState={{ disabled: disabled || status === 'loading' || cartMutations.isPending }}
         disabled={disabled || status === 'loading' || cartMutations.isPending}
         onPress={() => void addItem()}
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor, opacity: pressed ? 0.84 : 1 },
-        ]}>
+        className="min-h-[42px] flex-row items-center justify-center gap-2 rounded-xl px-2"
+        style={({ pressed }) => ({ backgroundColor, opacity: pressed ? 0.84 : 1 })}>
         <MaterialCommunityIcons
           color={disabled ? theme.textSecondary : theme.primaryForeground}
           name={status === 'added' ? 'check' : status === 'loading' || cartMutations.isPending ? 'loading' : 'cart-plus'}
@@ -114,10 +111,8 @@ export function AddToCartButton({
         />
         <ThemedText
           numberOfLines={1}
-          style={[
-            styles.label,
-            { color: disabled ? theme.textSecondary : theme.primaryForeground },
-          ]}>
+          className="text-xs font-bold"
+          style={{ color: disabled ? theme.textSecondary : theme.primaryForeground }}>
           {status === 'loading'
             ? 'Adding…'
             : cartMutations.isPending
@@ -132,35 +127,10 @@ export function AddToCartButton({
         </ThemedText>
       </Pressable>
       {status === 'error' ? (
-        <ThemedText accessibilityRole="alert" style={[styles.error, { color: theme.destructive }]}>
+        <ThemedText accessibilityRole="alert" className="text-center text-[10px] leading-[14px]" style={{ color: theme.destructive }}>
           {feedback?.errorMessage} Try again.
         </ThemedText>
       ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    gap: Spacing.one,
-  },
-  button: {
-    minHeight: 42,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.two,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.two,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  error: {
-    fontSize: 10,
-    lineHeight: 14,
-    textAlign: 'center',
-  },
-});

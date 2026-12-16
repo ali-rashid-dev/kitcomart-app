@@ -8,9 +8,7 @@ import {
 } from 'expo-router/ui';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
-
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Pressable } from 'react-native';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
@@ -49,10 +47,10 @@ export function TabButton({ children, icon, isFocused, ...props }: TabButtonProp
   const theme = useTheme();
 
   return (
-    <Pressable {...props} style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}>
+    <Pressable {...props} className="flex-1" style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
       <ThemedView
         type={isFocused ? 'accent' : 'backgroundElement'}
-        style={styles.tabButtonView}>
+        className="w-full items-center gap-1 rounded-[10px] px-1 py-1">
         <MaterialCommunityIcons
           name={icon}
           size={20}
@@ -73,48 +71,11 @@ export function CustomTabList(props: TabListProps) {
     <ThemedView
       {...props}
       type="backgroundElement"
-      style={[styles.tabListContainer, { borderTopColor: theme.backgroundSelected }]}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
+      className="absolute bottom-0 left-0 right-0 z-10 w-full items-center justify-center border-t px-4 py-2"
+      style={{ borderTopColor: theme.backgroundSelected }}>
+      <ThemedView type="backgroundElement" className="w-full max-w-[800px] flex-row items-center justify-around">
         {props.children}
       </ThemedView>
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  tabListContainer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 10,
-    width: '100%',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#F0E9DE',
-  },
-  innerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    width: '100%',
-    maxWidth: MaxContentWidth,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButton: {
-    flex: 1,
-  },
-  tabButtonView: {
-    width: '100%',
-    alignItems: 'center',
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.one,
-    borderRadius: 10,
-    gap: Spacing.one,
-  },
-});

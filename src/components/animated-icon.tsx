@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
@@ -36,31 +36,31 @@ export function AnimatedSplashOverlay({ isReady }: SplashOverlayProps) {
           console.warn('Unable to hide the native splash screen.', error);
         });
       }}
-      style={styles.splashOverlay}>
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.content}>
-          <Animated.View entering={ZoomIn.duration(650)} style={styles.brandBlock}>
+      className="absolute inset-0 z-[1000] bg-[#FAF6F0]">
+      <SafeAreaView className="w-full flex-1">
+        <View className="w-full max-w-[520px] flex-1 items-center justify-between self-center px-7 pb-6 pt-7">
+          <Animated.View entering={ZoomIn.duration(650)} className="z-10 w-full items-center gap-3">
             <Image
               accessibilityLabel="Kitcomart"
               contentFit="contain"
               source={require('@/assets/images/kitcomart-logo.png')}
-              style={styles.brandLogo}
+              style={{ width: '84%', height: 86 }}
             />
-            <ThemedText style={styles.tagline}>Your Everyday Essentials, Delivered.</ThemedText>
+            <ThemedText className="text-center font-sans text-[15px] tracking-[0.2px] text-[#2B2420]">Your Everyday Essentials, Delivered.</ThemedText>
           </Animated.View>
 
-          <Animated.View entering={FadeIn.delay(180).duration(650)} style={styles.illustrationFrame}>
+          <Animated.View entering={FadeIn.delay(180).duration(650)} className="my-2 min-h-[220px] w-full flex-1 items-center justify-center">
             <Image
               accessibilityLabel="A shopper carrying a bag of grocery essentials"
               contentFit="contain"
               source={require('@/assets/images/kitcomart-hero.webp')}
-              style={styles.illustration}
+              style={{ width: '100%', height: '100%', maxHeight: 420 }}
             />
           </Animated.View>
 
-          <View style={styles.loading}>
+          <View className="items-center gap-[10px] pb-2">
             <ActivityIndicator color="#D96C3F" size="small" />
-            <ThemedText style={styles.loadingText}>Preparing your market</ThemedText>
+            <ThemedText className="font-sans text-xs tracking-[0.5px] text-[#7A6F63]">Preparing your market</ThemedText>
           </View>
         </View>
       </SafeAreaView>
@@ -74,75 +74,7 @@ export function AnimatedIcon() {
       accessibilityLabel="Kitcomart"
       contentFit="contain"
       source={require('@/assets/images/kitcomart-logo.png')}
-      style={styles.icon}
+      style={{ width: 240, height: 84 }}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  icon: {
-    width: 240,
-    height: 84,
-  },
-  safeArea: {
-    flex: 1,
-    width: '100%',
-  },
-  content: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 28,
-    paddingTop: 28,
-    paddingBottom: 24,
-  },
-  brandBlock: {
-    width: '100%',
-    alignItems: 'center',
-    gap: 12,
-    zIndex: 1,
-  },
-  brandLogo: {
-    width: '84%',
-    height: 86,
-  },
-  tagline: {
-    color: '#2B2420',
-    fontFamily: 'Manrope',
-    fontSize: 15,
-    textAlign: 'center',
-    letterSpacing: 0.2,
-  },
-  illustrationFrame: {
-    flex: 1,
-    width: '100%',
-    maxHeight: 420,
-    minHeight: 220,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 8,
-  },
-  illustration: {
-    width: '100%',
-    height: '100%',
-  },
-  loading: {
-    alignItems: 'center',
-    gap: 10,
-    paddingBottom: 8,
-  },
-  loadingText: {
-    color: '#7A6F63',
-    fontFamily: 'Manrope',
-    fontSize: 12,
-    letterSpacing: 0.5,
-  },
-  splashOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: '#FAF6F0',
-    zIndex: 1000,
-  },
-});

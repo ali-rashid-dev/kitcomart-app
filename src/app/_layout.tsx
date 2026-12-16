@@ -11,6 +11,7 @@ import { useFonts } from 'expo-font';
 import { useEffect, useRef, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
 import { View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { QueryProvider } from '@/components/query-provider';
@@ -18,10 +19,20 @@ import { NAV_THEME } from '@/lib/theme';
 import { useAuth } from '@/features/auth/use-auth';
 import { queryClient, queryKeys } from '@/services/query-client';
 import { PortalHost } from '@rn-primitives/portal';
+import { ThemeSettingsProvider, useThemeSettings } from '@/theme/theme-provider';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <ThemeSettingsProvider>
+      <RootLayoutContent />
+    </ThemeSettingsProvider>
+  );
+}
+
+function RootLayoutContent() {
+  const { theme, resolvedTheme, ready: themeReady } = useThemeSettings();
   const [fontsLoaded, fontsError] = useFonts({
     Fraunces: Fraunces_700Bold,
     FrauncesSemiBold: Fraunces_600SemiBold,
@@ -39,7 +50,7 @@ export default function RootLayout() {
   const previousAccountId = useRef<string | null>(null);
   const [initialAuthResolved, setInitialAuthResolved] = useState(false);
   const isProtectedRoute = segments.some((segment) =>
-    ['account', 'cart', 'checkout', 'profile', 'notifications', 'order'].includes(segment),
+    ['account', 'cart', 'checkout', 'profile', 'notifications', 'order', 'settings'].includes(segment),
   );
 
   useEffect(() => {
@@ -103,19 +114,23 @@ export default function RootLayout() {
   const initialRouteResolved =
     !isStartupGroup || (isAuthenticated ? segments[0] !== '(auth)' : segments[0] === '(auth)');
   const splashReady =
+    themeReady &&
     Boolean(fontsLoaded || fontsError) &&
     status !== 'loading' &&
     Boolean(rootNavigationState?.key) &&
     (initialAuthResolved || initialRouteResolved);
 
-  if (!fontsLoaded && !fontsError) {
+  if ((!fontsLoaded && !fontsError) || !themeReady) {
     return null;
   }
 
   return (
     <QueryProvider>
-      <ThemeProvider value={NAV_THEME.light}>
-        <View className="flex-1">
+      <ThemeProvider value={NAV_THEME[resolvedTheme]}>
+        <View
+          className={`${resolvedTheme === 'dark' ? 'dark ' : ''}flex-1`}
+          style={{ backgroundColor: theme.background }}>
+          <StatusBar style={resolvedTheme === 'dark' ? 'light' : 'dark'} />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="(auth)" />

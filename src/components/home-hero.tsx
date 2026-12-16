@@ -7,11 +7,13 @@ import Svg, { Text as SvgText } from 'react-native-svg';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { useTheme } from '@/hooks/use-theme';
 
 export function HomeHero() {
+  const theme = useTheme();
   return (
     <LinearGradient
-      colors={['#2F5443', '#3F6B54', '#6E9F7F']}
+      colors={[theme.heroBackground, theme.heroBackground, theme.heroBackground]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       className="min-h-[190px] justify-center overflow-hidden rounded-2xl py-4 pl-4">
@@ -29,7 +31,8 @@ export function HomeHero() {
           fontWeight="700"
           letterSpacing={-2}
           fill="none"
-          stroke="rgba(255,255,255,0.14)"
+          stroke={theme.onBrand}
+          strokeOpacity={0.14}
           strokeWidth={1}>
           kitcomart
         </SvgText>
@@ -37,22 +40,22 @@ export function HomeHero() {
 
       <View className="z-10 w-3/5 gap-[14px]">
         <View>
-          <Text className="font-display text-2xl font-bold leading-7 text-white" numberOfLines={1}>
+          <Text className="font-display text-2xl font-bold leading-7 text-secondary-foreground" numberOfLines={1}>
             Ghar Ka Har
           </Text>
-          <Text className="font-display text-2xl font-bold leading-7 text-[#A8D4B8]" numberOfLines={1}>
+          <Text className="font-display text-2xl font-bold leading-7" style={{ color: theme.secondaryForeground }} numberOfLines={1}>
             Zaroori
           </Text>
-          <Text className="font-display text-2xl font-bold leading-7 text-white" numberOfLines={1}>
+          <Text className="font-display text-2xl font-bold leading-7 text-secondary-foreground" numberOfLines={1}>
             Saaman.
           </Text>
         </View>
 
         <Button
           onPress={() => router.push('/(tabs)/explore')}
-          className="h-10 self-start rounded-xl bg-[#D96C3F] px-[18px] shadow-lg">
-          <Text className="text-[13px] font-bold text-white">Shop Now</Text>
-          <ArrowRight color="#FFFFFF" size={15} />
+          className="h-10 self-start rounded-xl bg-primary px-[18px] shadow-lg">
+          <Text className="text-[13px] font-bold text-primary-foreground">Shop Now</Text>
+          <ArrowRight color={theme.primaryForeground} size={15} />
         </Button>
       </View>
 

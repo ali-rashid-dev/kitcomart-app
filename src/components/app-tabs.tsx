@@ -1,16 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function AppTabs() {
-  const colors = Colors.light;
+  const colors = useTheme();
 
   return (
     <NativeTabs
       backgroundColor={colors.background}
       iconColor={{ default: colors.textSecondary, selected: colors.primary }}
-      indicatorColor={colors.backgroundElement}
+      indicatorColor={colors.surface}
       labelStyle={{ selected: { color: colors.primary } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>

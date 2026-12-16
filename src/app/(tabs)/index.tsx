@@ -18,11 +18,13 @@ import { Text } from '@/components/ui/text';
 import { HomeHero } from '@/components/home-hero';
 import { StoreProductCard } from '@/components/store-product-card';
 import { StoreTopBar } from '@/components/store-top-bar';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { getHome } from '@/services/catalog';
 import { queryKeys } from '@/services/query-client';
 
 export default function HomeScreen() {
+  const theme = useTheme();
   const { width } = useWindowDimensions();
   const isCompact = width < 600;
   const isTablet = width >= 600 && width < 960;
@@ -83,8 +85,8 @@ export default function HomeScreen() {
             <RefreshControl
               refreshing={isRefreshing}
               onRefresh={() => void homeQuery.refetch()}
-              tintColor={Colors.dark.primary}
-              colors={[Colors.dark.primary]}
+              tintColor={theme.primary}
+              colors={[theme.primary]}
             />
           }
           ListHeaderComponent={
@@ -99,12 +101,12 @@ export default function HomeScreen() {
                     style={{
                       width: '100%',
                       aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6,
-                      backgroundColor: Colors.dark.accent,
+                      backgroundColor: theme.surface,
                     }}
                     transition={180}
                   />
-                  <View className="absolute bottom-2 right-2 rounded-full bg-black/50 px-2 py-1">
-                    <Text className="text-[9px] font-bold uppercase tracking-wider text-white">
+                  <View className="absolute bottom-2 right-2 rounded-full bg-text-primary/70 px-2 py-1">
+                    <Text className="text-[9px] font-bold uppercase tracking-wider text-surface">
                       Sponsored
                     </Text>
                   </View>
@@ -112,7 +114,7 @@ export default function HomeScreen() {
               ) : null}
 
               <View className="h-12 flex-row items-center gap-2 rounded-xl border border-border bg-card px-3">
-                <Search color="#B9AA98" size={20} />
+                <Search color={theme.textSecondary} size={20} />
                 <Input
                   accessibilityLabel="Search groceries and essentials"
                   autoCapitalize="none"
@@ -130,7 +132,7 @@ export default function HomeScreen() {
                   onPress={openSearch}
                   size="icon"
                   variant="ghost">
-                  <ArrowRight color="#E17C4E" size={18} />
+                  <ArrowRight color={theme.primary} size={18} />
                 </Button>
               </View>
 
@@ -144,8 +146,8 @@ export default function HomeScreen() {
                     className="h-9 rounded-full px-3"
                     onPress={() => router.push('/(tabs)/explore')}
                     variant="ghost">
-                    <Text className="text-xs font-bold text-primary">See all</Text>
-                    <ChevronRight color="#E17C4E" size={16} />
+                    <Text className="text-xs font-bold text-primary-text">See all</Text>
+                    <ChevronRight color={theme.primary} size={16} />
                   </Button>
                 </View>
 
@@ -189,12 +191,12 @@ export default function HomeScreen() {
                     style={{
                       width: '100%',
                       aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6,
-                      backgroundColor: Colors.dark.accent,
+                      backgroundColor: theme.surface,
                     }}
                     transition={180}
                   />
-                  <View className="absolute bottom-2 right-2 rounded-full bg-black/50 px-2 py-1">
-                    <Text className="text-[9px] font-bold uppercase tracking-wider text-white">
+                  <View className="absolute bottom-2 right-2 rounded-full bg-text-primary/70 px-2 py-1">
+                    <Text className="text-[9px] font-bold uppercase tracking-wider text-surface">
                       Sponsored
                     </Text>
                   </View>
@@ -256,7 +258,7 @@ export default function HomeScreen() {
                   className="mt-2 min-h-11 rounded-xl px-5"
                   onPress={() => router.push('/(tabs)/explore')}>
                   <Text className="font-bold">Browse all products</Text>
-                  <ArrowRight color="#211811" size={17} />
+                  <ArrowRight color={theme.primaryForeground} size={17} />
                 </Button>
               </View>
             )
@@ -272,12 +274,12 @@ export default function HomeScreen() {
                   style={{
                     width: '100%',
                     aspectRatio: isCompact ? 2.1 : isTablet ? 3 : 3.6,
-                    backgroundColor: Colors.dark.accent,
+                    backgroundColor: theme.surface,
                   }}
                   transition={180}
                 />
-                <View className="absolute bottom-2 right-2 rounded-full bg-black/50 px-2 py-1">
-                  <Text className="text-[9px] font-bold uppercase tracking-wider text-white">
+                <View className="absolute bottom-2 right-2 rounded-full bg-text-primary/70 px-2 py-1">
+                  <Text className="text-[9px] font-bold uppercase tracking-wider text-surface">
                     Sponsored
                   </Text>
                 </View>

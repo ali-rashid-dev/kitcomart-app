@@ -42,7 +42,7 @@ export function CartQuantityControl({
         disabled={cartMutations.isPending}
       />
       {error ? (
-        <ThemedText accessibilityRole="alert" className="text-[10px] leading-[14px]" style={{ color: theme.destructive }}>
+        <ThemedText accessibilityRole="alert" className="text-[10px] leading-[14px]" style={{ color: theme.alertText }}>
           {error}
         </ThemedText>
       ) : null}

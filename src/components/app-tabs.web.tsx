@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { ClipboardList, Home, Store, UserRound, type LucideIcon } from 'lucide-react-native';
 
 import { Text } from '@/components/ui/text';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function AppTabs() {
   return (
@@ -36,6 +37,7 @@ type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
 
 export function TabButton({ children, icon, isFocused, ...props }: TabButtonProps) {
   const Icon = icon;
+  const theme = useTheme();
 
   return (
     <Pressable {...props} className="flex-1 active:opacity-70">
@@ -43,8 +45,8 @@ export function TabButton({ children, icon, isFocused, ...props }: TabButtonProp
         className={`w-full items-center gap-1 rounded-xl px-1 py-2 ${
           isFocused ? 'bg-accent' : 'bg-background'
         }`}>
-        <Icon color={isFocused ? '#E17C4E' : '#B9AA98'} size={20} />
-        <Text className={`text-xs ${isFocused ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
+        <Icon color={isFocused ? theme.primary : theme.textSecondary} size={20} />
+        <Text className={`text-xs ${isFocused ? 'font-bold text-primary-text' : 'text-muted-foreground'}`}>
           {children}
         </Text>
       </View>

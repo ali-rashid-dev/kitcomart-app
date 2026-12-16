@@ -11,6 +11,7 @@ import { router } from 'expo-router';
 import { List } from 'lucide-react-native';
 import { memo, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useTheme } from '@/hooks/use-theme';
 
 function formatPrice(value: string) {
   const amount = Number(value);
@@ -28,6 +29,7 @@ export const StoreProductCard = memo(function StoreProductCard({
   product: CatalogProduct;
   width?: number | `${number}%`;
 }) {
+  const theme = useTheme();
   const { data: cartLine } = useCartLine(product.id, null);
   const imageUrl = product.imageUrl;
   const [failedImageUrl, setFailedImageUrl] = useState<string>();
@@ -80,8 +82,8 @@ export const StoreProductCard = memo(function StoreProductCard({
             </Badge>
           ) : null}
           {isUnavailable ? (
-            <View className="absolute bottom-0 left-0 right-0 items-center bg-black/80 py-1">
-              <Text className="text-[10px] font-bold uppercase tracking-wider text-white">
+            <View className="absolute bottom-0 left-0 right-0 items-center bg-text-primary/80 py-1">
+              <Text className="text-[10px] font-bold uppercase tracking-wider text-surface">
                 Unavailable
               </Text>
             </View>
@@ -101,7 +103,7 @@ export const StoreProductCard = memo(function StoreProductCard({
             {product.variantsEnabled ? (
               <Text className="text-[9px] font-bold uppercase text-muted-foreground">From</Text>
             ) : null}
-            <Text className="font-display text-lg font-bold text-primary">
+            <Text className="font-display text-lg font-bold text-primary-text">
               {formatPrice(product.effectivePrice)}
             </Text>
             {isOnSale ? (
@@ -111,11 +113,11 @@ export const StoreProductCard = memo(function StoreProductCard({
             ) : null}
           </View>
           {discountPercent > 0 ? (
-            <Text className="text-[10px] font-bold text-destructive">{discountPercent}% off</Text>
+            <Text className="text-[10px] font-bold text-alert-text">{discountPercent}% off</Text>
           ) : null}
           <Text
             className={`text-[11px] font-bold ${
-              isUnavailable ? 'text-destructive' : 'text-secondary'
+              isUnavailable ? 'text-alert-text' : 'text-secondary'
             }`}>
             {isUnavailable ? 'Unavailable' : 'Available'}
           </Text>
@@ -136,7 +138,7 @@ export const StoreProductCard = memo(function StoreProductCard({
             disabled={isUnavailable}
             onPress={() => openProduct(product.slug)}
             variant="outline">
-            <List color="#E17C4E" size={17} />
+            <List color={theme.primary} size={17} />
             <Text numberOfLines={1} className="text-xs font-bold">
               Options
             </Text>

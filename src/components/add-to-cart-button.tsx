@@ -6,6 +6,7 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { useTheme } from '@/hooks/use-theme';
 import { ApiRequestError } from '@/services/api';
 import { useCartMutations } from '@/services/cart-queries';
 import type { CatalogProduct } from '@/services/catalog';
@@ -21,6 +22,7 @@ export function AddToCartButton({
   variantId?: string;
   disabled?: boolean;
 }) {
+  const theme = useTheme();
   const cartMutations = useCartMutations();
   const [feedback, setFeedback] = useState<{
     productId: string;
@@ -105,11 +107,11 @@ export function AddToCartButton({
         }`}
         variant={status === 'error' ? 'destructive' : status === 'added' ? 'secondary' : 'default'}>
         {status === 'added' ? (
-          <Check color="#F7F2EA" size={17} />
+          <Check color={theme.secondaryForeground} size={17} />
         ) : status === 'loading' || cartMutations.isPending ? (
-          <LoaderCircle className="animate-spin" color="#211811" size={17} />
+          <LoaderCircle className="animate-spin" color={theme.primaryForeground} size={17} />
         ) : (
-          <ShoppingCart color={disabled ? '#B9AA98' : '#211811'} size={17} />
+          <ShoppingCart color={disabled ? theme.textSecondary : theme.primaryForeground} size={17} />
         )}
         <Text numberOfLines={1} className="text-xs font-bold">
           {status === 'loading'
@@ -126,7 +128,7 @@ export function AddToCartButton({
         </Text>
       </Button>
       {status === 'error' ? (
-        <Text accessibilityRole="alert" className="text-center text-[10px] leading-[14px] text-destructive">
+        <Text accessibilityRole="alert" className="text-center text-[10px] leading-[14px] text-alert-text">
           {feedback?.errorMessage} Try again.
         </Text>
       ) : null}

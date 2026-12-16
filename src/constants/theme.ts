@@ -1,44 +1,90 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import { Platform } from 'react-native';
 
-export const Colors = {
+export type ThemeMode = 'light' | 'dark' | 'system';
+export type ResolvedTheme = 'light' | 'dark';
+
+export type ThemeTokens = {
+  background: string;
+  surface: string;
+  border: string;
+  textPrimary: string;
+  textSecondary: string;
+  primary: string;
+  secondary: string;
+  success: string;
+  alert: string;
+  primaryText: string;
+  alertText: string;
+};
+
+export const ThemeTokensByMode: Record<ResolvedTheme, ThemeTokens> = {
   light: {
-    text: '#2B2420',
     background: '#FAF6F0',
-    backgroundElement: '#FFFFFF',
-    backgroundSelected: '#F0E9DE',
+    surface: '#FFFFFF',
+    border: '#F0E9DE',
+    textPrimary: '#2B2420',
     textSecondary: '#7A6F63',
     primary: '#D96C3F',
-    primaryForeground: '#211811',
     secondary: '#2D4A3E',
-    secondaryForeground: '#FFFFFF',
-    accent: '#F5E9DE',
     success: '#7A8B5C',
-    successText: '#52633D',
-    destructive: '#C9483A',
+    alert: '#C9483A',
+    primaryText: '#A64427',
+    alertText: '#B2352A',
   },
   dark: {
-    text: '#F7F2EA',
-    background: '#1D1915',
-    backgroundElement: '#28221D',
-    backgroundSelected: '#40372E',
-    textSecondary: '#B9AA98',
-    primary: '#E17C4E',
-    primaryForeground: '#211811',
-    secondary: '#355747',
-    secondaryForeground: '#F7F2EA',
-    accent: '#3A2B20',
-    success: '#8BA27F',
-    successText: '#B5C69A',
-    destructive: '#E26B57',
+    background: '#1A1512',
+    surface: '#241E1A',
+    border: '#3A312B',
+    textPrimary: '#F3EBE1',
+    textSecondary: '#A89C8E',
+    primary: '#EF8A5E',
+    secondary: '#77A78F',
+    success: '#A4BE7A',
+    alert: '#F0786B',
+    primaryText: '#EF8A5E',
+    alertText: '#F0786B',
   },
+};
+
+export type AppTheme = ThemeTokens & {
+  heroBackground: string;
+  onBrand: string;
+  successForeground: string;
+  alertForeground: string;
+  backgroundElement: string;
+  backgroundSelected: string;
+  text: string;
+  primaryForeground: string;
+  secondaryForeground: string;
+  accent: string;
+  successText: string;
+  destructive: string;
+};
+
+function withAliases(tokens: ThemeTokens, mode: ResolvedTheme): AppTheme {
+  return {
+    ...tokens,
+    heroBackground: mode === 'dark' ? '#203B32' : tokens.secondary,
+    onBrand: '#FFFFFF',
+    successForeground: mode === 'dark' ? '#17120F' : '#172015',
+    alertForeground: mode === 'dark' ? '#17120F' : '#FFFFFF',
+    backgroundElement: tokens.surface,
+    backgroundSelected: tokens.border,
+    text: tokens.textPrimary,
+    primaryForeground: '#211811',
+    secondaryForeground: mode === 'dark' ? tokens.background : tokens.surface,
+    accent: tokens.surface,
+    successText: mode === 'dark' ? tokens.textPrimary : tokens.secondary,
+    destructive: tokens.alert,
+  };
+}
+
+export const Colors = {
+  light: withAliases(ThemeTokensByMode.light, 'light'),
+  dark: withAliases(ThemeTokensByMode.dark, 'dark'),
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light;
+export type ThemeColor = keyof AppTheme;
 
 export const Fonts = {
   sans: 'Manrope',

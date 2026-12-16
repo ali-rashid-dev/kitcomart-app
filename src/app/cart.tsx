@@ -166,7 +166,7 @@ export default function CartScreen() {
           ListFooterComponent={cart.lines.length ? (
             <View className="mt-4 gap-4">
               {actionError ? (
-                <ThemedText accessibilityRole="alert" style={{ color: theme.destructive }}>
+                <ThemedText accessibilityRole="alert" style={{ color: theme.alertText }}>
                   {actionError}
                 </ThemedText>
               ) : null}
@@ -183,10 +183,10 @@ export default function CartScreen() {
                       </ThemedText>
                     </View>
                     <View className="flex-row items-center justify-between">
-                      <ThemedText style={{ color: theme.destructive }}>
+                      <ThemedText style={{ color: theme.alertText }}>
                         Discount savings · {cart.totals.discountPercent}% off
                       </ThemedText>
-                      <ThemedText style={{ color: theme.destructive }}>
+                      <ThemedText style={{ color: theme.alertText }}>
                         − {formatPrice(cart.totals.discountAmount)}
                       </ThemedText>
                     </View>
@@ -210,7 +210,7 @@ export default function CartScreen() {
                     <ThemedText>{formatPrice(cart.totals.platformFee)}</ThemedText>
                   </View>
                 ) : null}
-                <View className="mt-1 flex-row items-center justify-between border-t border-[#BEB3A5] pt-2">
+                <View className="mt-1 flex-row items-center justify-between border-t border-border pt-2">
                   <ThemedText className="font-bold">Total</ThemedText>
                   <ThemedText className="font-bold" style={{ color: theme.secondary }}>
                     {formatPrice(cart.totals.total)}

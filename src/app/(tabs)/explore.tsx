@@ -166,7 +166,7 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
           ListHeaderComponent={
             <View className="mb-6 gap-6">
               <View className="gap-2">
-                <ThemedText className="text-[10px] font-bold" style={{ color: theme.primary }}>KITCOMART MARKET</ThemedText>
+                <ThemedText className="text-[10px] font-bold" style={{ color: theme.primaryText }}>KITCOMART MARKET</ThemedText>
                 <ThemedText className="font-display text-[34px] leading-[41px]">Find your essentials</ThemedText>
                 <ThemedText themeColor="textSecondary">Everyday groceries and household favorites.</ThemedText>
               </View>
@@ -245,7 +245,7 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
                 </Pressable>
               </View>
               {priceError ? (
-                <ThemedText accessibilityRole="alert" style={{ color: theme.destructive }}>
+                <ThemedText accessibilityRole="alert" style={{ color: theme.alertText }}>
                   {priceError}
                 </ThemedText>
               ) : null}
@@ -298,7 +298,7 @@ function ExploreContent({ initialCategory, initialQuery }: { initialCategory: st
             <View className="mt-2 gap-4">
               {error && visibleProducts.length ? (
                 <View className="gap-2">
-                  <ThemedText accessibilityRole="alert" style={{ color: theme.destructive }}>
+                  <ThemedText accessibilityRole="alert" style={{ color: theme.alertText }}>
                     {error}
                   </ThemedText>
                   <Pressable accessibilityRole="button" onPress={() => void productsQuery.refetch()}>

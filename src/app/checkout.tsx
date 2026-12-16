@@ -132,7 +132,7 @@ export default function CheckoutScreen() {
             keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
             keyboardShouldPersistTaps="handled">
             <View className="gap-1">
-              <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primary }}>
+              <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primaryText }}>
                 CHECKOUT
               </ThemedText>
               <ThemedText type="subtitle" className="text-[29px] leading-[37px]">Delivery details</ThemedText>
@@ -194,7 +194,7 @@ export default function CheckoutScreen() {
                         }}
                       />
                       {fieldErrors[field.key] ? (
-                        <ThemedText className="text-xs" style={{ color: theme.destructive }}>
+                        <ThemedText className="text-xs" style={{ color: theme.alertText }}>
                           {fieldErrors[field.key]}
                         </ThemedText>
                       ) : null}
@@ -217,7 +217,7 @@ export default function CheckoutScreen() {
                 </View>
 
                 {error ? (
-                  <ThemedText accessibilityRole="alert" className="text-sm" style={{ color: theme.destructive }}>{error}</ThemedText>
+                  <ThemedText accessibilityRole="alert" className="text-sm" style={{ color: theme.alertText }}>{error}</ThemedText>
                 ) : null}
 
                 <View className="rounded-2xl border p-4" style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }}>

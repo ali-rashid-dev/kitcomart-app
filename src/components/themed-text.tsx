@@ -24,10 +24,8 @@ export function ThemedText({ style, className, type = 'default', themeColor, ...
   const theme = useTheme();
   const color = themeColor ? theme[themeColor] : type === 'linkPrimary' ? theme.primary : theme.text;
   const hasColorClass = className?.split(/\s+/).some((token) =>
-    token === 'text-white' ||
-    token === 'text-black' ||
-    /^text-\[(?:#|rgba?\(|hsla?\()/i.test(token) ||
-    /^text-(?:cream|ink|terracotta|olive|surface-light|border-light|muted-light|muted-bg-light|cream-dark|ink-dark|terracotta-dark|olive-dark|surface-dark|border-dark|muted-dark|muted-bg-dark)$/.test(token),
+    /^(?:dark:)?text-(?:white|black|background|surface|border|text-primary|text-secondary|primary|primary-text|primary-foreground|secondary|secondary-foreground|success|alert|alert-text|alert-foreground|destructive|muted-foreground|foreground|card-foreground|popover-foreground|accent-foreground)$/.test(token) ||
+    /^text-\[(?:#|rgba?\(|hsla?\()/i.test(token),
   );
 
   return (

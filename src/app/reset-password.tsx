@@ -65,7 +65,7 @@ export default function ResetPasswordScreen() {
             contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}
             keyboardShouldPersistTaps="handled">
             <View className="mb-8 gap-2">
-              <ThemedText className="text-base font-bold tracking-[0.6px]" style={{ color: theme.primary }}>Kitcomart</ThemedText>
+              <ThemedText className="text-base font-bold tracking-[0.6px]" style={{ color: theme.primaryText }}>Kitcomart</ThemedText>
               <ThemedText type="subtitle" className="text-[32px] leading-[38px]">
                 {complete
                   ? 'Password updated'
@@ -114,14 +114,14 @@ export default function ResetPasswordScreen() {
                         returnKeyType="next"
                         secureTextEntry
                         className="min-h-[52px] rounded-xl border px-4 text-base"
-                        style={{ backgroundColor: theme.backgroundElement, borderColor: errors.password ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
+                        style={{ backgroundColor: theme.surface, borderColor: errors.password ? theme.alert : theme.border, color: theme.textPrimary }}
                         textContentType="newPassword"
                         value={value}
                       />
                     )}
                   />
                   {errors.password?.message && (
-                    <ThemedText className="text-sm text-[#D92D20]">{errors.password.message}</ThemedText>
+                    <ThemedText className="text-sm" style={{ color: theme.alertText }}>{errors.password.message}</ThemedText>
                   )}
                 </View>
 
@@ -145,21 +145,21 @@ export default function ResetPasswordScreen() {
                         returnKeyType="done"
                         secureTextEntry
                         className="min-h-[52px] rounded-xl border px-4 text-base"
-                        style={{ backgroundColor: theme.backgroundElement, borderColor: errors.confirmPassword ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
+                        style={{ backgroundColor: theme.surface, borderColor: errors.confirmPassword ? theme.alert : theme.border, color: theme.textPrimary }}
                         textContentType="newPassword"
                         value={value}
                       />
                     )}
                   />
                   {errors.confirmPassword?.message && (
-                    <ThemedText className="text-sm text-[#D92D20]">
+                    <ThemedText className="text-sm" style={{ color: theme.alertText }}>
                       {errors.confirmPassword.message}
                     </ThemedText>
                   )}
                 </View>
 
                 {apiError && (
-                  <ThemedText accessibilityRole="alert" className="text-sm text-[#D92D20]">
+                  <ThemedText accessibilityRole="alert" className="text-sm" style={{ color: theme.alertText }}>
                     {apiError}
                   </ThemedText>
                 )}

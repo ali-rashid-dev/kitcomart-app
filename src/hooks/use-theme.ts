@@ -3,7 +3,8 @@
  * https://docs.expo.dev/guides/color-schemes/
  */
 
-import { Colors } from '@/constants/theme';
+import { useThemeSettings } from '@/theme/theme-provider';
+
 export function useTheme() {
-  return Colors.light;
+  return useThemeSettings().theme;
 }

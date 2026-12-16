@@ -146,14 +146,14 @@ export default function SignupScreen() {
                           returnKeyType={field.name === 'confirmPassword' ? 'done' : 'next'}
                           secureTextEntry={field.secureTextEntry}
                           className="min-h-[52px] rounded-2xl border px-4 text-base"
-                          style={{ backgroundColor: theme.backgroundElement, borderColor: errors[field.name] ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
+                          style={{ backgroundColor: theme.surface, borderColor: errors[field.name] ? theme.alert : theme.border, color: theme.textPrimary }}
                           textContentType={field.textContentType}
                           value={value}
                         />
                       )}
                     />
                     {errors[field.name]?.message && (
-                      <ThemedText className="text-sm text-[#D92D20]">
+                      <ThemedText className="text-sm" style={{ color: theme.alertText }}>
                         {errors[field.name]?.message}
                       </ThemedText>
                     )}
@@ -161,7 +161,7 @@ export default function SignupScreen() {
                 ))}
 
                 {apiError && (
-                  <ThemedText accessibilityRole="alert" className="text-sm text-[#D92D20]">
+                  <ThemedText accessibilityRole="alert" className="text-sm" style={{ color: theme.alertText }}>
                     {apiError}
                   </ThemedText>
                 )}

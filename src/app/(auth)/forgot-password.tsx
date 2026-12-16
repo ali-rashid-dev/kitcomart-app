@@ -93,19 +93,19 @@ export default function ForgotPasswordScreen() {
                         placeholderTextColor={theme.textSecondary}
                         returnKeyType="done"
                         className="min-h-[52px] rounded-xl border px-4 text-base"
-                        style={{ backgroundColor: theme.backgroundElement, borderColor: errors.email ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
+                        style={{ backgroundColor: theme.surface, borderColor: errors.email ? theme.alert : theme.border, color: theme.textPrimary }}
                         textContentType="emailAddress"
                         value={value}
                       />
                     )}
                   />
                   {errors.email?.message && (
-                    <ThemedText className="text-sm text-[#D92D20]">{errors.email.message}</ThemedText>
+                    <ThemedText className="text-sm" style={{ color: theme.alertText }}>{errors.email.message}</ThemedText>
                   )}
                 </View>
 
                 {apiError && (
-                  <ThemedText accessibilityRole="alert" className="text-sm text-[#D92D20]">
+                  <ThemedText accessibilityRole="alert" className="text-sm" style={{ color: theme.alertText }}>
                     {apiError}
                   </ThemedText>
                 )}

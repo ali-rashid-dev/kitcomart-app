@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
+import { useTheme } from '@/hooks/use-theme';
 
 const SPLASH_HOLD_DURATION_MS = 700;
 
@@ -14,6 +15,7 @@ type SplashOverlayProps = {
 };
 
 export function AnimatedSplashOverlay({ isReady }: SplashOverlayProps) {
+  const theme = useTheme();
   const nativeSplashHidden = useRef(false);
   const [visible, setVisible] = useState(true);
 
@@ -43,7 +45,7 @@ export function AnimatedSplashOverlay({ isReady }: SplashOverlayProps) {
         bottom: 0,
         left: 0,
         zIndex: 1000,
-        backgroundColor: '#FAF6F0',
+        backgroundColor: theme.background,
       }}>
       <SafeAreaView className="w-full flex-1">
         <View className="w-full max-w-[520px] flex-1 items-center justify-between self-center px-7 pb-6 pt-7">
@@ -56,7 +58,7 @@ export function AnimatedSplashOverlay({ isReady }: SplashOverlayProps) {
               source={require('@/assets/images/kitcomart-logo.png')}
               style={{ width: '84%', height: 86 }}
             />
-            <ThemedText className="text-center font-sans text-[15px] tracking-[0.2px] text-[#2B2420]">Your Everyday Essentials, Delivered.</ThemedText>
+            <ThemedText className="text-center font-sans text-[15px] tracking-[0.2px]">Your Everyday Essentials, Delivered.</ThemedText>
           </Animated.View>
 
           <Animated.View
@@ -78,8 +80,8 @@ export function AnimatedSplashOverlay({ isReady }: SplashOverlayProps) {
           </Animated.View>
 
           <View className="items-center gap-[10px] pb-2">
-            <ActivityIndicator color="#D96C3F" size="small" />
-            <ThemedText className="font-sans text-xs tracking-[0.5px] text-[#7A6F63]">Preparing your market</ThemedText>
+            <ActivityIndicator color={theme.primary} size="small" />
+            <ThemedText className="font-sans text-xs tracking-[0.5px]" themeColor="textSecondary">Preparing your market</ThemedText>
           </View>
         </View>
       </SafeAreaView>

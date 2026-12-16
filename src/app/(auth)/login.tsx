@@ -127,14 +127,14 @@ export default function LoginScreen() {
                       placeholderTextColor={theme.textSecondary}
                       returnKeyType="next"
                       className="min-h-[52px] rounded-2xl border px-4 text-base"
-                      style={{ backgroundColor: theme.backgroundElement, borderColor: errors.email ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
+                      style={{ backgroundColor: theme.surface, borderColor: errors.email ? theme.alert : theme.border, color: theme.textPrimary }}
                       textContentType="emailAddress"
                       value={value}
                     />
                   )}
                 />
                 {errors.email?.message && (
-                  <ThemedText className="text-sm text-[#D92D20]">{errors.email.message}</ThemedText>
+                  <ThemedText className="text-sm" style={{ color: theme.alertText }}>{errors.email.message}</ThemedText>
                 )}
               </View>
 
@@ -158,14 +158,14 @@ export default function LoginScreen() {
                       returnKeyType="done"
                       secureTextEntry
                       className="min-h-[52px] rounded-2xl border px-4 text-base"
-                      style={{ backgroundColor: theme.backgroundElement, borderColor: errors.password ? '#D92D20' : theme.backgroundSelected, color: theme.text }}
+                      style={{ backgroundColor: theme.surface, borderColor: errors.password ? theme.alert : theme.border, color: theme.textPrimary }}
                       textContentType="password"
                       value={value}
                     />
                   )}
                 />
                 {errors.password?.message && (
-                  <ThemedText className="text-sm text-[#D92D20]">{errors.password.message}</ThemedText>
+                  <ThemedText className="text-sm" style={{ color: theme.alertText }}>{errors.password.message}</ThemedText>
                 )}
                 <Link href="./forgot-password" asChild>
                   <Pressable accessibilityRole="link" className="self-end">
@@ -175,7 +175,7 @@ export default function LoginScreen() {
               </View>
 
               {apiError && (
-                <ThemedText accessibilityRole="alert" className="text-sm text-[#D92D20]">
+                <ThemedText accessibilityRole="alert" className="text-sm" style={{ color: theme.alertText }}>
                   {apiError}
                 </ThemedText>
               )}

@@ -164,7 +164,7 @@ function ProfileField({
           backgroundColor: editable ? 'transparent' : theme.background,
         }}
       />
-      {error ? <ThemedText className="text-xs text-[#C9483A]">{error}</ThemedText> : null}
+      {error ? <ThemedText className="text-xs" style={{ color: theme.alertText }}>{error}</ThemedText> : null}
     </View>
   );
 }
@@ -184,10 +184,10 @@ function StatusRow({
     <View className="min-h-11 flex-row items-center justify-between gap-3 border-b py-2.5" style={{ borderColor: theme.backgroundSelected }}>
       <ThemedText themeColor="textSecondary" className="flex-1 text-sm">{label}</ThemedText>
       <ThemedText
-        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${positive ? 'text-[#66744F]' : ''}`}
+        className="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold"
         style={{
           backgroundColor: positive ? `${theme.success}22` : theme.backgroundSelected,
-          color: positive ? theme.successText : theme.textSecondary,
+          color: positive ? theme.success : theme.textSecondary,
         }}>
         {value}
       </ThemedText>
@@ -310,7 +310,7 @@ export default function AccountScreen() {
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
             <View className="gap-1">
-              <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primary }}>
+              <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primaryText }}>
                 YOUR ACCOUNT
               </ThemedText>
               <ThemedText type="subtitle" className="text-[29px] leading-[37px]">
@@ -339,7 +339,7 @@ export default function AccountScreen() {
               </View>
             ) : profileQuery.isError && !profile ? (
               <View className="items-center gap-3 rounded-3xl border p-6" style={{ borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }}>
-                <ThemedText accessibilityRole="alert" className="text-center text-sm text-[#C9483A]">
+                <ThemedText accessibilityRole="alert" className="text-center text-sm" style={{ color: theme.alertText }}>
                   {profileQuery.error instanceof Error
                     ? profileQuery.error.message
                     : 'Unable to load your profile right now.'}
@@ -391,7 +391,7 @@ export default function AccountScreen() {
                   <View className="mt-5 border-t pt-4" style={{ borderColor: theme.backgroundSelected }}>
                     <View className="flex-row items-center justify-between gap-3">
                       <ThemedText className="text-sm font-bold">Profile completion</ThemedText>
-                      <ThemedText className="text-sm font-bold" style={{ color: theme.primary }}>{completionPercent}%</ThemedText>
+                      <ThemedText className="text-sm font-bold" style={{ color: theme.primaryText }}>{completionPercent}%</ThemedText>
                     </View>
                     <View className="mt-2 h-2 overflow-hidden rounded-full" style={{ backgroundColor: theme.backgroundSelected }}>
                       <View className="h-full rounded-full" style={{ width: `${completionPercent}%`, backgroundColor: theme.primary }} />
@@ -473,7 +473,7 @@ export default function AccountScreen() {
                       <ThemedText className="text-xs font-bold">Email address</ThemedText>
                       <View className="min-h-12 flex-row items-center justify-between gap-2 rounded-xl border px-3 py-2" style={{ borderColor: theme.backgroundSelected, backgroundColor: theme.background }}>
                         <ThemedText className="flex-1 text-sm">{profile.email}</ThemedText>
-                        <ThemedText className="text-xs font-bold" style={{ color: profile.emailVerified ? theme.successText : theme.destructive }}>
+                        <ThemedText className="text-xs font-bold" style={{ color: profile.emailVerified ? theme.successText : theme.alertText }}>
                           {profile.emailVerified ? 'Verified' : 'Unverified'}
                         </ThemedText>
                       </View>
@@ -588,12 +588,12 @@ export default function AccountScreen() {
                 {editing ? (
                   <View className="gap-3 rounded-3xl border p-5" style={{ borderColor: theme.backgroundSelected, backgroundColor: theme.backgroundElement }}>
                     {updateProfile.error ? (
-                      <ThemedText accessibilityRole="alert" className="rounded-xl px-3 py-2 text-sm text-[#C9483A]" style={{ backgroundColor: `${theme.destructive}18` }}>
+                      <ThemedText accessibilityRole="alert" className="rounded-xl px-3 py-2 text-sm" style={{ color: theme.alertText, backgroundColor: `${theme.alert}18` }}>
                         {updateProfile.error.message}
                       </ThemedText>
                     ) : null}
                     {Object.keys(errors).length > 0 ? (
-                      <ThemedText className="text-sm" style={{ color: theme.destructive }}>
+                      <ThemedText className="text-sm" style={{ color: theme.alertText }}>
                         Please fix the highlighted fields before saving.
                       </ThemedText>
                     ) : null}
@@ -647,7 +647,7 @@ export default function AccountScreen() {
             {user && !loading ? (
               <View className="gap-3">
                 {signOutError ? (
-                  <ThemedText accessibilityRole="alert" className="text-sm text-[#C9483A]">{signOutError}</ThemedText>
+                  <ThemedText accessibilityRole="alert" className="text-sm" style={{ color: theme.alertText }}>{signOutError}</ThemedText>
                 ) : null}
                 <Pressable
                   accessibilityRole="button"

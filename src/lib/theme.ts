@@ -1,77 +1,24 @@
 import { DarkTheme, DefaultTheme } from 'expo-router';
 
-export const THEME = {
-  light: {
-    background: '#FAF6F0',
-    foreground: '#2B2420',
-    card: '#FFFFFF',
-    cardForeground: '#2B2420',
-    popover: '#FFFFFF',
-    popoverForeground: '#2B2420',
-    primary: '#D96C3F',
-    primaryForeground: '#211811',
-    secondary: '#2D4A3E',
-    secondaryForeground: '#FFFFFF',
-    muted: '#F2ECE3',
-    mutedForeground: '#7A6F63',
-    accent: '#F5E9DE',
-    accentForeground: '#2B2420',
-    success: '#7A8B5C',
-    successText: '#52633D',
-    destructive: '#C9483A',
-    border: '#F0E9DE',
-    input: '#F0E9DE',
-    ring: '#D96C3F',
-    radius: 10,
-  },
-  dark: {
-    background: '#1D1915',
-    foreground: '#F7F2EA',
-    card: '#28221D',
-    cardForeground: '#F7F2EA',
-    popover: '#28221D',
-    popoverForeground: '#F7F2EA',
-    primary: '#E17C4E',
-    primaryForeground: '#211811',
-    secondary: '#355747',
-    secondaryForeground: '#F7F2EA',
-    muted: '#302921',
-    mutedForeground: '#B9AA98',
-    accent: '#3A2B20',
-    accentForeground: '#F7F2EA',
-    success: '#8BA27F',
-    successText: '#B5C69A',
-    destructive: '#E26B57',
-    border: '#40372E',
-    input: '#40372E',
-    ring: '#E17C4E',
-    radius: 10,
-  },
-} as const;
+import { Colors } from '@/constants/theme';
+
+function navigationTheme(mode: 'light' | 'dark', base: typeof DefaultTheme) {
+  const tokens = Colors[mode];
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      background: tokens.background,
+      border: tokens.border,
+      card: tokens.surface,
+      notification: tokens.alert,
+      primary: tokens.primary,
+      text: tokens.textPrimary,
+    },
+  };
+}
 
 export const NAV_THEME = {
-  light: {
-    ...DefaultTheme,
-    colors: {
-      ...DefaultTheme.colors,
-      background: THEME.light.background,
-      border: THEME.light.border,
-      card: THEME.light.card,
-      notification: THEME.light.destructive,
-      primary: THEME.light.primary,
-      text: THEME.light.foreground,
-    },
-  },
-  dark: {
-    ...DarkTheme,
-    colors: {
-      ...DarkTheme.colors,
-      background: THEME.dark.background,
-      border: THEME.dark.border,
-      card: THEME.dark.card,
-      notification: THEME.dark.destructive,
-      primary: THEME.dark.primary,
-      text: THEME.dark.foreground,
-    },
-  },
+  light: navigationTheme('light', DefaultTheme),
+  dark: navigationTheme('dark', DarkTheme),
 };

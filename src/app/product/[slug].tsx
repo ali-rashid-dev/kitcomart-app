@@ -154,7 +154,7 @@ export default function ProductDetailsScreen() {
               </View>
 
               <View className="gap-2">
-                <ThemedText className="text-[10px] font-bold uppercase" style={{ color: theme.primary }}>
+                <ThemedText className="text-[10px] font-bold uppercase" style={{ color: theme.primaryText }}>
                   {product.brand?.name ?? product.category?.name ?? 'GROCERY ESSENTIALS'}
                 </ThemedText>
                 <ThemedText className="font-display text-[30px] leading-[37px]">{product.name}</ThemedText>
@@ -172,13 +172,13 @@ export default function ProductDetailsScreen() {
                       </ThemedText>
                     ) : null}
                     {isOnSale ? (
-                      <ThemedText className="rounded-lg bg-[#C9483A1A] px-2 py-1 text-[10px] font-bold" style={{ color: theme.destructive }}>SALE</ThemedText>
+                      <ThemedText className="rounded-lg bg-alert/10 px-2 py-1 text-[10px] font-bold" style={{ color: theme.alertText }}>SALE</ThemedText>
                     ) : null}
                   </View>
                 ) : null}
                 <ThemedText
                   className="text-[13px] font-bold"
-                  style={{ color: availability === 'Unavailable' ? theme.destructive : theme.successText }}>
+                  style={{ color: availability === 'Unavailable' ? theme.alertText : theme.successText }}>
                   {availability}
                 </ThemedText>
               </View>
@@ -222,7 +222,7 @@ export default function ProductDetailsScreen() {
                                     {value}
                                   </ThemedText>
                                   {!available ? (
-                                    <ThemedText className="text-[10px]" style={{ color: theme.destructive }}>
+                                    <ThemedText className="text-[10px]" style={{ color: theme.alertText }}>
                                       Out of stock
                                     </ThemedText>
                                   ) : null}

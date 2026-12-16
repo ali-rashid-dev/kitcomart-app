@@ -58,7 +58,7 @@ export default function OrdersScreen() {
           }
           ListHeaderComponent={
             <View className="mb-5 rounded-2xl border p-5" style={{ backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected }}>
-              <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primary }}>
+              <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primaryText }}>
                 ORDER HISTORY
               </ThemedText>
               <ThemedText type="subtitle" className="mt-1 text-[29px] leading-[37px]">Your orders</ThemedText>

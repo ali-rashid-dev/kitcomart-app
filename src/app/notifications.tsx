@@ -49,32 +49,32 @@ export default function NotificationsScreen() {
               </Pressable>
               <View className="flex-row items-end justify-between gap-3">
                 <View>
-                  <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primary }}>UPDATES</ThemedText>
+                  <ThemedText className="text-[11px] font-bold tracking-[1.8px]" style={{ color: theme.primaryText }}>UPDATES</ThemedText>
                   <ThemedText type="subtitle" className="mt-1 text-[29px] leading-[37px]">Notifications</ThemedText>
                 </View>
                 <Pressable accessibilityRole="button" disabled={markAll.isPending} onPress={() => markAll.mutate()} className="min-h-11 justify-center">
-                  <ThemedText className="font-bold" style={{ color: theme.primary }}>
+                  <ThemedText className="font-bold" style={{ color: theme.primaryText }}>
                     {markAll.isPending ? 'Marking...' : 'Mark all read'}
                   </ThemedText>
                 </Pressable>
               </View>
               {markAll.isError ? (
                 <View className="flex-row items-center justify-between gap-3 rounded-xl border p-3" style={{ borderColor: theme.destructive }}>
-                  <ThemedText accessibilityRole="alert" className="flex-1 text-sm" style={{ color: theme.destructive }}>
+                  <ThemedText accessibilityRole="alert" className="flex-1 text-sm" style={{ color: theme.alertText }}>
                     {markAll.error instanceof Error ? markAll.error.message : 'Unable to mark notifications read.'}
                   </ThemedText>
                   <Pressable accessibilityRole="button" onPress={() => markAll.mutate()} className="min-h-11 justify-center px-2">
-                    <ThemedText className="font-bold" style={{ color: theme.primary }}>Retry</ThemedText>
+                    <ThemedText className="font-bold" style={{ color: theme.primaryText }}>Retry</ThemedText>
                   </Pressable>
                 </View>
               ) : null}
               {markRead.isError ? (
                 <View className="flex-row items-center justify-between gap-3 rounded-xl border p-3" style={{ borderColor: theme.destructive }}>
-                  <ThemedText accessibilityRole="alert" className="flex-1 text-sm" style={{ color: theme.destructive }}>
+                  <ThemedText accessibilityRole="alert" className="flex-1 text-sm" style={{ color: theme.alertText }}>
                     {markRead.error instanceof Error ? markRead.error.message : 'Unable to mark the notification read.'}
                   </ThemedText>
                   <Pressable accessibilityRole="button" onPress={() => markRead.mutate(markRead.variables)} className="min-h-11 justify-center px-2">
-                    <ThemedText className="font-bold" style={{ color: theme.primary }}>Retry</ThemedText>
+                    <ThemedText className="font-bold" style={{ color: theme.primaryText }}>Retry</ThemedText>
                   </Pressable>
                 </View>
               ) : null}

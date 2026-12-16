@@ -6,6 +6,7 @@ export type ResolvedTheme = 'light' | 'dark';
 export type ThemeTokens = {
   background: string;
   surface: string;
+  surfaceRaised: string;
   border: string;
   textPrimary: string;
   textSecondary: string;
@@ -21,6 +22,7 @@ export const ThemeTokensByMode: Record<ResolvedTheme, ThemeTokens> = {
   light: {
     background: '#FAF6F0',
     surface: '#FFFFFF',
+    surfaceRaised: '#FFFFFF',
     border: '#F0E9DE',
     textPrimary: '#2B2420',
     textSecondary: '#7A6F63',
@@ -34,15 +36,16 @@ export const ThemeTokensByMode: Record<ResolvedTheme, ThemeTokens> = {
   dark: {
     background: '#1A1512',
     surface: '#241E1A',
+    surfaceRaised: '#2E2722',
     border: '#3A312B',
     textPrimary: '#F3EBE1',
     textSecondary: '#A89C8E',
-    primary: '#EF8A5E',
-    secondary: '#77A78F',
-    success: '#A4BE7A',
-    alert: '#F0786B',
-    primaryText: '#EF8A5E',
-    alertText: '#F0786B',
+    primary: '#E8804F',
+    secondary: '#5E8A77',
+    success: '#9CB174',
+    alert: '#E0614F',
+    primaryText: '#E8804F',
+    alertText: '#E0614F',
   },
 };
 

@@ -67,7 +67,7 @@ export type AppTheme = ThemeTokens & {
 function withAliases(tokens: ThemeTokens, mode: ResolvedTheme): AppTheme {
   return {
     ...tokens,
-    heroBackground: mode === 'dark' ? '#203B32' : tokens.secondary,
+    heroBackground: tokens.secondary,
     onBrand: '#FFFFFF',
     successForeground: mode === 'dark' ? '#17120F' : '#172015',
     alertForeground: mode === 'dark' ? '#17120F' : '#FFFFFF',
@@ -75,7 +75,7 @@ function withAliases(tokens: ThemeTokens, mode: ResolvedTheme): AppTheme {
     backgroundSelected: tokens.border,
     text: tokens.textPrimary,
     primaryForeground: '#211811',
-    secondaryForeground: mode === 'dark' ? tokens.background : tokens.surface,
+    secondaryForeground: '#FFFFFF',
     accent: tokens.surface,
     successText: mode === 'dark' ? tokens.textPrimary : tokens.secondary,
     destructive: tokens.alert,

@@ -96,7 +96,7 @@ export function AddToCartButton({
         accessibilityState={{ disabled: disabled || status === 'loading' || cartMutations.isPending }}
         disabled={disabled || status === 'loading' || cartMutations.isPending}
         onPress={() => void addItem()}
-        className={`min-h-[42px] rounded-xl px-2 ${
+        className={`min-h-11 rounded-xl px-2 ${
           status === 'error'
             ? ''
             : status === 'added'

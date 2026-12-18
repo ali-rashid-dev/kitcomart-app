@@ -4,13 +4,22 @@ import { Text } from '@/components/ui/text';
 import { useCartState } from '@/services/cart-queries';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Bell, Settings, ShoppingCart } from 'lucide-react-native';
+import { Bell, Moon, ShoppingCart, Sun } from 'lucide-react-native';
 import { View } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
+import { useThemeSettings } from '@/theme/theme-provider';
 
 export function StoreTopBar() {
   const theme = useTheme();
+  const { resolvedTheme, setMode } = useThemeSettings();
   const { totals } = useCartState();
+  const ThemeIcon = resolvedTheme === 'dark' ? Sun : Moon;
+
+  function toggleTheme() {
+    void setMode(resolvedTheme === 'dark' ? 'light' : 'dark').catch((error: unknown) => {
+      console.warn('Unable to change the theme.', error);
+    });
+  }
 
   return (
     <View className="w-full border-b border-border bg-background">
@@ -27,15 +36,15 @@ export function StoreTopBar() {
         <View className="flex-row items-center gap-1">
           <Button
             accessibilityLabel="Notifications"
-            className="h-10 w-10 rounded-xl"
-            onPress={() => router.push('/(tabs)/orders')}
+            className="h-11 w-11 rounded-xl"
+            onPress={() => router.push('/notifications')}
             size="icon"
             variant="ghost">
             <Bell color={theme.textSecondary} size={20} />
           </Button>
           <Button
             accessibilityLabel={`Shopping cart, ${totals.itemCount} items`}
-            className="relative h-10 w-10 rounded-xl"
+            className="relative h-11 w-11 rounded-xl"
             onPress={() => router.push('/cart')}
             size="icon"
             variant="ghost">
@@ -51,12 +60,12 @@ export function StoreTopBar() {
             ) : null}
           </Button>
           <Button
-            accessibilityLabel="Settings"
-            className="h-10 w-10 rounded-xl"
-            onPress={() => router.push('/settings')}
+            accessibilityLabel={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
+            className="h-11 w-11 rounded-xl"
+            onPress={toggleTheme}
             size="icon"
             variant="ghost">
-            <Settings color={theme.primary} size={20} />
+            <ThemeIcon color={theme.primary} size={20} />
           </Button>
         </View>
       </View>

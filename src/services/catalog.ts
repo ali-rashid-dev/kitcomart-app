@@ -20,6 +20,8 @@ export type CatalogProduct = {
   imageUrl: string | null;
   variantsEnabled: boolean;
   availability: 'available' | 'unavailable' | 'untracked';
+  createdAt: string;
+  updatedAt: string;
   category: { id: string; name: string; slug: string } | null;
   brand: { id: string; name: string } | null;
   variants: {
@@ -154,13 +156,13 @@ export async function getProduct(slug: string, signal?: AbortSignal): Promise<Ca
   return result.data;
 }
 
-export async function getAllProducts(): Promise<CatalogProduct[]> {
+export async function getAllProducts(signal?: AbortSignal): Promise<CatalogProduct[]> {
   const products: CatalogProduct[] = [];
   let page = 1;
   let hasNextPage = true;
 
   while (hasNextPage) {
-    const result = await getProducts(100, page);
+    const result = await getProducts(100, page, {}, signal);
     products.push(...result.data);
     hasNextPage = result.meta?.pagination?.hasNextPage ?? result.data.length === 100;
     page += 1;

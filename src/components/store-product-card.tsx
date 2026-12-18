@@ -90,12 +90,13 @@ export const StoreProductCard = memo(function StoreProductCard({
           ) : null}
         </View>
         <View className="gap-1 px-3 py-3">
-          <Text
-            numberOfLines={1}
-            className="text-[10px] font-bold uppercase text-muted-foreground">
-            {[product.brand?.name, product.category?.name].filter(Boolean).join(' · ') ||
-              'Kitcomart'}
-          </Text>
+          {product.brand || product.category ? (
+            <Text
+              numberOfLines={1}
+              className="text-[10px] font-bold uppercase text-muted-foreground">
+              {[product.brand?.name, product.category?.name].filter(Boolean).join(' · ')}
+            </Text>
+          ) : null}
           <Text numberOfLines={2} className="min-h-[42px] font-display text-[15px] leading-[21px]">
             {product.name}
           </Text>
@@ -134,7 +135,7 @@ export const StoreProductCard = memo(function StoreProductCard({
           <Button
             accessibilityLabel={`Choose options for ${product.name}`}
             accessibilityState={{ disabled: isUnavailable }}
-            className="min-h-[42px] flex-1 rounded-xl"
+            className="min-h-11 flex-1 rounded-xl"
             disabled={isUnavailable}
             onPress={() => openProduct(product.slug)}
             variant="outline">

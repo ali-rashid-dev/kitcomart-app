@@ -1,6 +1,6 @@
 import '../global.css';
 
-import { Stack, ThemeProvider, useRootNavigationState, useRouter, useSegments } from 'expo-router';
+import { Stack, ThemeProvider, usePathname, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Manrope_400Regular } from '@expo-google-fonts/manrope/400Regular';
@@ -44,13 +44,15 @@ function RootLayoutContent() {
   const { status, user } = useAuth();
   const rootNavigationState = useRootNavigationState();
   const segments = useSegments();
+  const pathname = usePathname();
   const router = useRouter();
   const isAuthenticated = status === 'authenticated';
+  const isPublicCatalogRoute = pathname === '/' || pathname === '/explore';
   const didResolveInitialAuth = useRef(false);
   const previousAccountId = useRef<string | null>(null);
   const [initialAuthResolved, setInitialAuthResolved] = useState(false);
   const isProtectedRoute = segments.some((segment) =>
-    ['account', 'cart', 'checkout', 'profile', 'notifications', 'order', 'settings'].includes(segment),
+    ['account', 'cart', 'checkout', 'orders', 'profile', 'notifications', 'order', 'settings'].includes(segment),
   );
 
   useEffect(() => {
@@ -85,7 +87,7 @@ function RootLayoutContent() {
 
     if (!didResolveInitialAuth.current) {
       didResolveInitialAuth.current = true;
-      if (segments[0] === '(tabs)' && !isAuthenticated) {
+      if (segments[0] === '(tabs)' && !isAuthenticated && !isPublicCatalogRoute) {
         router.replace('/(auth)/login');
       } else if (segments[0] === '(auth)' && isAuthenticated) {
         router.replace('/(tabs)');
@@ -103,6 +105,7 @@ function RootLayoutContent() {
   }, [
     initialAuthResolved,
     isAuthenticated,
+    isPublicCatalogRoute,
     isProtectedRoute,
     rootNavigationState?.key,
     router,
@@ -112,7 +115,10 @@ function RootLayoutContent() {
 
   const isStartupGroup = segments[0] === '(tabs)' || segments[0] === '(auth)';
   const initialRouteResolved =
-    !isStartupGroup || (isAuthenticated ? segments[0] !== '(auth)' : segments[0] === '(auth)');
+    !isStartupGroup ||
+    (isAuthenticated
+      ? segments[0] !== '(auth)'
+      : segments[0] === '(auth)' || isPublicCatalogRoute);
   const splashReady =
     themeReady &&
     Boolean(fontsLoaded || fontsError) &&

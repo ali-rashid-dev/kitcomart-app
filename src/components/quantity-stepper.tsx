@@ -22,14 +22,14 @@ export function QuantityStepper({
   const theme = useTheme();
 
   return (
-    <View className="min-h-[42px] flex-row items-center rounded-xl border" style={{ borderColor: theme.backgroundSelected }}>
+    <View className="min-h-11 flex-row items-center rounded-xl border" style={{ borderColor: theme.backgroundSelected }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Decrease ${label} quantity`}
         accessibilityState={{ disabled: disabled || value <= min }}
         disabled={disabled || value <= min}
         onPress={() => onChange(value - 1)}
-        className="h-10 w-10 items-center justify-center">
+        className="h-11 w-11 items-center justify-center">
         <MaterialCommunityIcons color={theme.text} name="minus" size={18} />
       </Pressable>
       <View accessibilityLiveRegion="polite" className="min-w-9 flex-1 flex-row items-center justify-center gap-1">
@@ -42,7 +42,7 @@ export function QuantityStepper({
         accessibilityState={{ disabled: disabled || value >= max }}
         disabled={disabled || value >= max}
         onPress={() => onChange(value + 1)}
-        className="h-10 w-10 items-center justify-center">
+        className="h-11 w-11 items-center justify-center">
         <MaterialCommunityIcons color={theme.text} name="plus" size={18} />
       </Pressable>
     </View>

@@ -7,6 +7,8 @@ export type ThemeTokens = {
   background: string;
   surface: string;
   surfaceRaised: string;
+  muted: string;
+  accent: string;
   border: string;
   textPrimary: string;
   textSecondary: string;
@@ -23,6 +25,8 @@ export const ThemeTokensByMode: Record<ResolvedTheme, ThemeTokens> = {
     background: '#FAF6F0',
     surface: '#FFFFFF',
     surfaceRaised: '#FFFFFF',
+    muted: '#FDFCF9',
+    accent: '#FBF0EC',
     border: '#F0E9DE',
     textPrimary: '#2B2420',
     textSecondary: '#7A6F63',
@@ -37,6 +41,8 @@ export const ThemeTokensByMode: Record<ResolvedTheme, ThemeTokens> = {
     background: '#1A1512',
     surface: '#241E1A',
     surfaceRaised: '#2E2722',
+    muted: '#1F1916',
+    accent: '#3F2C21',
     border: '#3A312B',
     textPrimary: '#F3EBE1',
     textSecondary: '#A89C8E',
@@ -59,7 +65,6 @@ export type AppTheme = ThemeTokens & {
   text: string;
   primaryForeground: string;
   secondaryForeground: string;
-  accent: string;
   successText: string;
   destructive: string;
 };
@@ -75,8 +80,7 @@ function withAliases(tokens: ThemeTokens, mode: ResolvedTheme): AppTheme {
     backgroundSelected: tokens.border,
     text: tokens.textPrimary,
     primaryForeground: '#211811',
-    secondaryForeground: '#FFFFFF',
-    accent: tokens.surface,
+    secondaryForeground: mode === 'dark' ? '#17120F' : '#FFFFFF',
     successText: mode === 'dark' ? tokens.textPrimary : tokens.secondary,
     destructive: tokens.alert,
   };
@@ -107,6 +111,23 @@ export const Spacing = {
   four: 24,
   five: 32,
   six: 64,
+} as const;
+
+export const Radii = {
+  sm: 6,
+  md: 8,
+  lg: 10,
+  xl: 12,
+  '2xl': 12,
+  '3xl': 12,
+  '4xl': 16,
+  full: 9999,
+} as const;
+
+export const ShadowMetrics = {
+  card: { opacity: 0.22, radius: 21, offset: { width: 0, height: 18 }, elevation: 4 },
+  soft: { opacity: 0.18, radius: 10, offset: { width: 0, height: 10 }, elevation: 2 },
+  button: { opacity: 0.32, radius: 12, offset: { width: 0, height: 10 }, elevation: 3 },
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;

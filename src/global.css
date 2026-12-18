@@ -27,9 +27,9 @@
     --popover-foreground: var(--text-primary);
     --primary-foreground: 33 24 17;
     --secondary-foreground: 255 255 255;
-    --muted: 245 239 231;
+    --muted: 253 252 249;
     --muted-foreground: var(--text-secondary);
-    --accent: 245 233 222;
+    --accent: 251 240 236;
     --accent-foreground: var(--text-primary);
     --destructive: var(--alert);
     --success-text: 45 74 62;
@@ -37,7 +37,7 @@
     --border-color: var(--border);
     --input: var(--border);
     --ring: var(--primary);
-    --radius: 0.75rem;
+    --radius: 0.625rem;
   }
 
   .dark,
@@ -65,9 +65,9 @@
     --popover-foreground: var(--text-primary);
     --primary-foreground: 33 24 17;
     --secondary-foreground: 23 18 15;
-    --muted: 48 40 34;
+    --muted: 31 25 22;
     --muted-foreground: var(--text-secondary);
-    --accent: 58 43 32;
+    --accent: 63 44 33;
     --accent-foreground: var(--text-primary);
     --destructive: var(--alert);
     --success-text: var(--success);

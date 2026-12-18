@@ -29,7 +29,7 @@ export default function AppTabs() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="orders">
-        <NativeTabs.Trigger.Label>Order</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Orders</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={<NativeTabs.Trigger.VectorIcon family={MaterialCommunityIcons} name="receipt" />}
         />

@@ -55,6 +55,10 @@ module.exports = {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+        xl: 'calc(var(--radius) * 1.2)',
+        '2xl': 'calc(var(--radius) * 1.2)',
+        '3xl': 'calc(var(--radius) * 1.2)',
+        '4xl': 'calc(var(--radius) * 1.6)',
       },
       fontFamily: {
         sans: ['Manrope'],

@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ArrowRight } from 'lucide-react-native';
+import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Svg, { Text as SvgText } from 'react-native-svg';
 
@@ -11,70 +12,113 @@ import { useTheme } from '@/hooks/use-theme';
 
 export function HomeHero() {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
-  const titleSize = Math.min(35.2, Math.max(25.6, width * 0.07));
-  return (
-    <LinearGradient
-      colors={['#2D4A3E', '#3F6B55', '#6FA383']}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      className="min-h-[200px] justify-end overflow-hidden rounded-2xl border py-5 pl-5"
-      style={{ borderWidth: 1.5, borderColor: 'rgba(111, 163, 131, 0.45)' }}>
-      <Svg
-        pointerEvents="none"
-        aria-hidden
-        style={{ position: 'absolute', top: '22%', left: 0 }}
-        width="100%"
-        height={110}>
-        <SvgText
-          x={-6}
-          y={92}
-          fontFamily="Fraunces"
-          fontSize={Math.min(128, Math.max(72, width * 0.28))}
-          fontWeight="700"
-          letterSpacing={-2}
-          fill="none"
-          stroke={theme.onBrand}
-          strokeOpacity={0.14}
-          strokeWidth={1}>
-          kitcomart
-        </SvgText>
-      </Svg>
+  const { width: screenWidth } = useWindowDimensions();
+  const [cardWidth, setCardWidth] = useState(screenWidth - 32);
 
-      <View className="z-10 w-[36%] gap-3">
-        <View>
-          <Text className="font-display font-bold leading-[1.05]" style={{ color: '#FFFFFF', fontSize: titleSize }}>
-            Ghar Ka Har
-          </Text>
-          <Text className="font-display font-bold leading-[1.05]" style={{ fontSize: titleSize }}>
-            <Text style={{ color: '#A8D5B8' }}>Zaroori</Text>
-            <Text style={{ color: '#FFFFFF' }}> Saaman.</Text>
-          </Text>
+  const titleSize = cardWidth * 0.066;
+  const lineHeight = titleSize * 1.08;
+  const watermarkSize = cardWidth * 0.34;
+  const btnHeight = cardWidth * 0.098;
+  const btnTextSize = cardWidth * 0.036;
+
+  return (
+    <View
+      onLayout={(e) => setCardWidth(e.nativeEvent.layout.width)}
+      style={{
+        aspectRatio: 643 / 360,
+        borderRadius: 20,
+        borderWidth: 1.5,
+        borderColor: 'rgba(111, 163, 131, 0.45)',
+        overflow: 'hidden',
+      }}>
+      <LinearGradient
+        colors={['#2D4A3E', '#3F6B55', '#6FA383']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1 }}>
+        {/* Outlined watermark */}
+        <Svg
+          pointerEvents="none"
+          aria-hidden
+          style={{ position: 'absolute', top: '25%', left: 0 }}
+          width="100%"
+          height={watermarkSize}>
+          <SvgText
+            x={-watermarkSize * 0.7}
+            y={watermarkSize * 0.8}
+            fontFamily="Fraunces"
+            fontSize={watermarkSize}
+            fontWeight="700"
+            letterSpacing={-2}
+            fill="none"
+            stroke={theme.onBrand}
+            strokeOpacity={0.14}
+            strokeWidth={1}>
+            kitcomart
+          </SvgText>
+        </Svg>
+
+        {/* Text block */}
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: cardWidth * 0.062,
+            justifyContent: 'center',
+            gap: cardWidth * 0.035,
+            zIndex: 10,
+          }}>
+          <View>
+            <Text
+              numberOfLines={1}
+              className="font-display font-bold"
+              style={{ color: '#FFFFFF', fontSize: titleSize, lineHeight }}>
+              Ghar Ka Har
+            </Text>
+            <Text
+              numberOfLines={1}
+              className="font-display font-bold"
+              style={{ color: '#A8D5B8', fontSize: titleSize, lineHeight }}>
+              Zaroori
+            </Text>
+            <Text
+              numberOfLines={1}
+              className="font-display font-bold"
+              style={{ color: '#FFFFFF', fontSize: titleSize, lineHeight }}>
+              Saaman.
+            </Text>
+          </View>
+
+          <Button
+            onPress={() => router.push('/(tabs)/explore')}
+            className="self-start rounded-2xl"
+            style={{
+              height: btnHeight,
+              paddingHorizontal: cardWidth * 0.045,
+              gap: 8,
+              backgroundColor: '#D96C3F',
+              shadowColor: '#D96C3F',
+              shadowOffset: { width: 0, height: 6 },
+              shadowOpacity: 0.28,
+              shadowRadius: 10,
+              elevation: 6,
+            }}>
+            <Text className="font-bold" style={{ color: '#FFFFFF', fontSize: btnTextSize }}>
+              Shop Now
+            </Text>
+            <ArrowRight color="#FFFFFF" size={btnTextSize + 2} />
+          </Button>
         </View>
 
-        <Button
-          onPress={() => router.push('/(tabs)/explore')}
-          className="min-h-11 self-start rounded-xl px-4"
-          style={{
-            backgroundColor: '#D96C3F',
-            shadowColor: '#D96C3F',
-            shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.28,
-            shadowRadius: 10,
-            elevation: 6,
-          }}>
-          <Text className="text-xs font-bold" style={{ color: '#FFFFFF' }}>Shop Now</Text>
-          <ArrowRight color="#FFFFFF" size={15} />
-        </Button>
-      </View>
-
-      <Image
-        accessibilityLabel="Kitcomart shopper with groceries"
-        contentFit="contain"
-        contentPosition="bottom right"
-        source={require('@/assets/images/kitcomart-hero.webp')}
-        style={{ position: 'absolute', width: '48%', height: '100%', right: 0, bottom: 0 }}
-      />
-    </LinearGradient>
+        <Image
+          accessibilityLabel="Kitcomart shopper with groceries"
+          contentFit="contain"
+          contentPosition="bottom right"
+          source={require('@/assets/images/kitcomart-hero.webp')}
+          style={{ position: 'absolute', width: '56%', height: '100%', right: 0, bottom: 0 }}
+        />
+      </LinearGradient>
+    </View>
   );
 }
